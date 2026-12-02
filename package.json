@@ -1,0 +1,17 @@
+{
+  "name": "bestlink-learning-web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "百利國際文化交流中心任務式學習平台（學生前台與老師／導遊後台原型）",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "reset-demo": "node src/seed.js --reset"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

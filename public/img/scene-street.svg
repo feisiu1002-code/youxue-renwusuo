@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-label="老街走讀：觀察招牌、顏色與街巷生活">
+
+  <defs>
+    <filter id="grain" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a"><feFuncA type="linear" slope="0.08"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+    </filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="620" fill="#eadfcb"/>
+  <g filter="url(#grain)">
+    <path d="M0 420 L800 400 L800 620 L0 620Z" fill="#cbbda4"/>
+    <!-- row of shophouses -->
+    <rect x="40" y="160" width="170" height="280" fill="#d9c3a0"/>
+    <rect x="210" y="120" width="190" height="320" fill="#e2c7a4"/>
+    <rect x="400" y="150" width="180" height="290" fill="#c9b38e"/>
+    <rect x="580" y="110" width="190" height="330" fill="#ddc09a"/>
+    <!-- tiled roofs -->
+    <path d="M30 160 L125 100 L220 160Z" fill="#6b4a38"/>
+    <path d="M200 120 L305 55 L410 120Z" fill="#5a3e30"/>
+    <path d="M390 150 L490 90 L590 150Z" fill="#6b4a38"/>
+    <path d="M570 110 L675 50 L780 110Z" fill="#51362b"/>
+    <!-- signs -->
+    <rect x="80" y="200" width="90" height="28" rx="2" fill="#c5664c"/>
+    <rect x="250" y="180" width="110" height="30" rx="2" fill="#315c45"/>
+    <rect x="430" y="200" width="100" height="28" rx="2" fill="#e8bd61"/>
+    <rect x="620" y="170" width="110" height="30" rx="2" fill="#607987"/>
+    <rect x="90" y="260" width="24" height="110" fill="#c5664c"/>
+    <rect x="630" y="230" width="24" height="120" fill="#244936"/>
+    <!-- lanterns -->
+    <ellipse cx="300" cy="230" rx="16" ry="22" fill="#c5664c"/>
+    <ellipse cx="500" cy="240" rx="16" ry="22" fill="#c5664c"/>
+    <path d="M300 200 v10 M500 210 v10" stroke="#25352e"/>
+    <!-- windows -->
+    <rect x="90" y="250" width="50" height="60" fill="#f4ead6"/>
+    <rect x="250" y="250" width="50" height="60" fill="#f4ead6"/>
+    <rect x="450" y="250" width="50" height="60" fill="#f4ead6"/>
+    <!-- walkers -->
+    <rect x="280" y="400" width="40" height="70" rx="12" fill="#315c45"/>
+    <circle cx="300" cy="390" r="13" fill="#efd0a8"/>
+    <rect x="470" y="405" width="42" height="68" rx="12" fill="#607987"/>
+    <circle cx="491" cy="393" r="13" fill="#e8c39a"/>
+    <rect x="360" y="430" width="46" height="50" rx="3" fill="#f8f5ee" stroke="#7a6b55"/>
+    <rect x="366" y="436" width="12" height="16" fill="#c5664c"/>
+    <rect x="380" y="436" width="12" height="16" fill="#e8bd61"/>
+    <rect x="366" y="454" width="12" height="16" fill="#315c45"/>
+    <rect x="380" y="454" width="12" height="16" fill="#607987"/>
+    <!-- hanging laundry / plants -->
+    <ellipse cx="150" cy="380" rx="30" ry="18" fill="#315c45" opacity=".45"/>
+    <ellipse cx="700" cy="360" rx="36" ry="20" fill="#315c45" opacity=".4"/>
+  </g>
+</svg>

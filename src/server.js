@@ -1,0 +1,989 @@
+const path = require("node:path");
+const express = require("express");
+const { openDatabase } = require("./db");
+const { seed } = require("./seed");
+const { verifyPassword, createToken, parseCookies } = require("./auth");
+
+const PORT = Number(process.env.PORT || 3050);
+const HOST = process.env.HOST || "0.0.0.0";
+const COOKIE = "bl_session";
+const cookieFlags = () => {
+  const secure = process.env.RENDER === "true" || process.env.COOKIE_SECURE === "1";
+  return `Path=/; HttpOnly; SameSite=Lax${secure ? "; Secure" : ""}`;
+};
+
+const SESSION_DAYS = 7;
+const PUBLIC_DIR = path.join(__dirname, "..", "public");
+
+const db = openDatabase();
+seed(db);
+ensureTeamCodes(db);
+
+function ensureTeamCodes(database) {
+  const defaults = { "第一組": "BL-DEMO", "第二組": "BL-DEMO-2" };
+  const groups = database.prepare("SELECT id, name, team_code FROM groups").all();
+  for (const group of groups) {
+    if (!group.team_code) {
+      const code = defaults[group.name] || `TEAM-${group.id}`;
+      database.prepare("UPDATE groups SET team_code = ? WHERE id = ?").run(code, group.id);
+    }
+  }
+}
+
+const app = express();
+app.disable("x-powered-by");
+app.use(express.json({ limit: "1mb" }));
+app.use(express.static(PUBLIC_DIR, { index: false, redirect: false }));
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function addDays(days) {
+  return new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+}
+
+function setSessionCookie(res, token) {
+  res.setHeader(
+    "Set-Cookie",
+    `${COOKIE}=${encodeURIComponent(token)}; ${cookieFlags()}; Max-Age=${SESSION_DAYS * 24 * 60 * 60}`
+  );
+}
+
+function clearSessionCookie(res) {
+  res.setHeader("Set-Cookie", `${COOKIE}=; ${cookieFlags()}; Max-Age=0`);
+}
+
+function publicUser(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    username: row.username,
+    displayName: row.display_name,
+    portal: row.portal,
+    tourId: row.tour_id,
+    tourCode: row.tour_code || null,
+    tourName: row.tour_name || null,
+    groupId: row.group_id,
+    groupName: row.group_name || null,
+    roleId: row.role_id,
+    roleKey: row.role_key || null,
+    roleName: row.role_name || null,
+  };
+}
+
+const USER_SELECT = `
+  SELECT u.id, u.username, u.display_name, u.portal, u.tour_id, u.group_id, u.role_id,
+         t.code AS tour_code, t.name AS tour_name, t.module_id,
+         g.name AS group_name,
+         r.key AS role_key, r.name AS role_name
+    FROM users u
+    LEFT JOIN tours t ON t.id = u.tour_id
+    LEFT JOIN groups g ON g.id = u.group_id
+    LEFT JOIN roles r ON r.id = u.role_id
+`;
+
+function findUserById(id) {
+  return db.prepare(`${USER_SELECT} WHERE u.id = ?`).get(id);
+}
+
+function loadSession(req) {
+  const token = parseCookies(req.headers.cookie)[COOKIE];
+  if (!token) return null;
+  const session = db
+    .prepare("SELECT token, user_id, expires_at FROM sessions WHERE token = ?")
+    .get(token);
+  if (!session) return null;
+  if (new Date(session.expires_at).getTime() <= Date.now()) {
+    db.prepare("DELETE FROM sessions WHERE token = ?").run(token);
+    return null;
+  }
+  const user = findUserById(session.user_id);
+  if (!user) return null;
+  return { token, user };
+}
+
+function requireAuth(portal) {
+  return (req, res, next) => {
+    const session = loadSession(req);
+    if (!session) {
+      return res.status(401).json({ error: "請先登入。" });
+    }
+    if (portal && session.user.portal !== portal) {
+      return res.status(403).json({ error: "此帳號不能使用這個入口。" });
+    }
+    req.session = session;
+    req.user = session.user;
+    next();
+  };
+}
+
+function parseJson(value, fallback) {
+  try {
+    return JSON.parse(value || "");
+  } catch {
+    return fallback;
+  }
+}
+
+function loadModuleBundle(moduleId) {
+  const moduleRow = db.prepare("SELECT * FROM modules WHERE id = ?").get(moduleId);
+  if (!moduleRow) return null;
+  const roles = db
+    .prepare("SELECT * FROM roles WHERE module_id = ? ORDER BY sort_order, id")
+    .all(moduleId);
+  const tools = db
+    .prepare("SELECT * FROM tools WHERE module_id = ? ORDER BY sort_order, id")
+    .all(moduleId);
+  const tasks = db
+    .prepare("SELECT * FROM tasks WHERE module_id = ? ORDER BY sort_order, id")
+    .all(moduleId);
+  const schedule = db
+    .prepare("SELECT * FROM forum_schedule WHERE module_id = ? ORDER BY sort_order, id")
+    .all(moduleId);
+  const structure = db
+    .prepare("SELECT * FROM forum_structure WHERE module_id = ? ORDER BY sort_order, id")
+    .all(moduleId);
+  const questions = db
+    .prepare("SELECT * FROM forum_questions WHERE module_id = ? ORDER BY sort_order, id")
+    .all(moduleId);
+  return {
+    id: moduleRow.id,
+    slug: moduleRow.slug,
+    title: moduleRow.title,
+    subtitle: moduleRow.subtitle,
+    intro: moduleRow.intro,
+    conceptText: moduleRow.concept_text,
+    isDemo: Boolean(moduleRow.is_demo),
+    dayFlow: parseJson(moduleRow.day_flow_json, []),
+    fieldRules: parseJson(moduleRow.field_rules_json, []),
+    packing: parseJson(moduleRow.packing_json, []),
+    roles: roles.map(mapRole),
+    tools: tools.map(mapTool),
+    tasks: tasks.map(mapTask),
+    forum: {
+      schedule: schedule.map(mapSchedule),
+      structure: structure.map(mapStructure),
+      questions: questions.map(mapQuestion),
+    },
+  };
+}
+
+function mapRole(row) {
+  return {
+    id: row.id,
+    key: row.key,
+    name: row.name,
+    mission: row.mission,
+    focus: row.focus,
+    collect: row.collect,
+    deliverable: row.deliverable,
+    tools: row.tools,
+    tip: row.tip,
+    sortOrder: row.sort_order,
+  };
+}
+
+function mapTool(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    users: row.users,
+    usage: row.usage,
+    sortOrder: row.sort_order,
+  };
+}
+
+function mapTask(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    roleKey: row.role_key,
+    detail: row.detail,
+    sortOrder: row.sort_order,
+  };
+}
+
+function mapSchedule(row) {
+  return {
+    id: row.id,
+    timeRange: row.time_range,
+    duration: row.duration,
+    content: row.content,
+    sortOrder: row.sort_order,
+  };
+}
+
+function mapStructure(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    detail: row.detail,
+    sortOrder: row.sort_order,
+  };
+}
+
+function mapQuestion(row) {
+  return { id: row.id, content: row.content, sortOrder: row.sort_order };
+}
+
+function currentModuleId(user) {
+  const tour = db.prepare("SELECT module_id FROM tours WHERE id = ?").get(user.tour_id);
+  return tour ? tour.module_id : null;
+}
+
+function ensureReport(groupId, userId) {
+  const existing = db.prepare("SELECT * FROM reports WHERE group_id = ?").get(groupId);
+  if (existing) return existing;
+  const now = nowIso();
+  db.prepare(
+    "INSERT INTO reports (group_id, opening, evidence_json, conclusion, submitted_at, updated_at, updated_by) VALUES (?, '', '{}', '', NULL, ?, ?)"
+  ).run(groupId, now, userId || null);
+  return db.prepare("SELECT * FROM reports WHERE group_id = ?").get(groupId);
+}
+
+function mapReport(row) {
+  return {
+    id: row.id,
+    groupId: row.group_id,
+    opening: row.opening,
+    evidence: parseJson(row.evidence_json, {}),
+    conclusion: row.conclusion,
+    submittedAt: row.submitted_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+app.get("/api/health", (_req, res) => {
+  res.json({ ok: true, name: "bestlink-learning-web" });
+});
+
+app.get("/api/demo-info", (_req, res) => {
+  res.json({
+    tourCode: "BL-DEMO",
+    tourName: "任務式學習示範團（非真實出團）",
+    passwordHint: "xuexi2026",
+    admin: { username: "daoyou", displayName: "示範導遊" },
+    teams: db
+      .prepare("SELECT name, team_code FROM groups ORDER BY sort_order, id")
+      .all()
+      .map((row) => ({ name: row.name, teamCode: row.team_code })),
+  });
+});
+
+app.post("/api/auth/login", (req, res) => {
+  const portal = req.body?.portal === "admin" ? "admin" : "student";
+  const password = String(req.body?.password || "");
+  const username = String(req.body?.username || "").trim();
+  const tourCode = String(req.body?.tourCode || "").trim();
+  const name = String(req.body?.name || "").trim();
+
+  if (!password) {
+    return res.status(400).json({ error: "請輸入密碼。" });
+  }
+
+  let row = null;
+  if (username) {
+    row = db.prepare("SELECT * FROM users WHERE username = ?").get(username);
+  } else if (portal === "student" && tourCode && name) {
+    row = db
+      .prepare(
+        `SELECT u.* FROM users u
+           JOIN tours t ON t.id = u.tour_id
+          WHERE u.portal = 'student' AND t.code = ? AND u.display_name = ?`
+      )
+      .get(tourCode, name);
+  } else {
+    return res.status(400).json({
+      error: portal === "student" ? "請輸入登入名稱，或輸入團號與姓名。" : "請輸入登入名稱。",
+    });
+  }
+
+  if (!row || row.portal !== portal || !verifyPassword(password, row.password_hash)) {
+    return res.status(401).json({ error: "登入資料不正確，請再試一次。" });
+  }
+
+  const token = createToken();
+  db.prepare("INSERT INTO sessions (token, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").run(
+    token,
+    row.id,
+    nowIso(),
+    addDays(SESSION_DAYS)
+  );
+  setSessionCookie(res, token);
+  res.json({ user: publicUser(findUserById(row.id)) });
+});
+
+app.post("/api/auth/logout", (req, res) => {
+  const session = loadSession(req);
+  if (session) db.prepare("DELETE FROM sessions WHERE token = ?").run(session.token);
+  clearSessionCookie(res);
+  res.json({ ok: true });
+});
+
+app.get("/api/me", requireAuth(), (req, res) => {
+  res.json({ user: publicUser(req.user) });
+});
+
+app.get("/api/student/home", requireAuth("student"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  if (!moduleId) return res.status(404).json({ error: "尚未設定考察模組。" });
+  const bundle = loadModuleBundle(moduleId);
+  const myRole = bundle.roles.find((role) => role.id === req.user.role_id) || null;
+  const notes = db
+    .prepare("SELECT task_id, body, updated_at FROM notes WHERE user_id = ?")
+    .all(req.user.id)
+    .map((row) => ({ taskId: row.task_id, body: row.body, updatedAt: row.updated_at }));
+  let report = null;
+  let feedback = null;
+  if (req.user.group_id) {
+    const reportRow = db.prepare("SELECT * FROM reports WHERE group_id = ?").get(req.user.group_id);
+    if (reportRow) report = mapReport(reportRow);
+    const fb = db.prepare("SELECT * FROM feedback WHERE group_id = ?").get(req.user.group_id);
+    if (fb) {
+      feedback = { level: fb.level, comment: fb.comment, updatedAt: fb.updated_at };
+    }
+  }
+  res.json({
+    user: publicUser(req.user),
+    module: bundle,
+    myRole,
+    notes,
+    report,
+    feedback,
+  });
+});
+
+app.put("/api/student/notes", requireAuth("student"), (req, res) => {
+  const taskId = req.body?.taskId == null || req.body.taskId === "" ? null : Number(req.body.taskId);
+  const body = String(req.body?.body || "");
+  if (taskId != null && Number.isNaN(taskId)) {
+    return res.status(400).json({ error: "任務編號不正確。" });
+  }
+  if (taskId != null) {
+    const task = db.prepare("SELECT id FROM tasks WHERE id = ?").get(taskId);
+    if (!task) return res.status(404).json({ error: "找不到此任務。" });
+  }
+  const now = nowIso();
+  const existing = taskId == null
+    ? db.prepare("SELECT id FROM notes WHERE user_id = ? AND task_id IS NULL").get(req.user.id)
+    : db.prepare("SELECT id FROM notes WHERE user_id = ? AND task_id = ?").get(req.user.id, taskId);
+  if (existing) {
+    db.prepare("UPDATE notes SET body = ?, updated_at = ? WHERE id = ?").run(body, now, existing.id);
+  } else {
+    db.prepare("INSERT INTO notes (user_id, task_id, body, updated_at) VALUES (?, ?, ?, ?)").run(
+      req.user.id,
+      taskId,
+      body,
+      now
+    );
+  }
+  const saved = taskId == null
+    ? db.prepare("SELECT task_id, body, updated_at FROM notes WHERE user_id = ? AND task_id IS NULL").get(req.user.id)
+    : db.prepare("SELECT task_id, body, updated_at FROM notes WHERE user_id = ? AND task_id = ?").get(req.user.id, taskId);
+  res.json({ note: { taskId: saved.task_id, body: saved.body, updatedAt: saved.updated_at } });
+});
+
+app.put("/api/student/report", requireAuth("student"), (req, res) => {
+  if (!req.user.group_id) return res.status(400).json({ error: "尚未分配組別。" });
+  const report = ensureReport(req.user.group_id, req.user.id);
+  const opening = req.body?.opening != null ? String(req.body.opening) : report.opening;
+  const conclusion = req.body?.conclusion != null ? String(req.body.conclusion) : report.conclusion;
+  const evidence = parseJson(report.evidence_json, {});
+  const incoming = req.body?.evidence && typeof req.body.evidence === "object" ? req.body.evidence : null;
+  const roleKey = req.user.role_key;
+  if (incoming) {
+    if (roleKey && incoming[roleKey] != null) {
+      evidence[roleKey] = String(incoming[roleKey]);
+    }
+    // Shared fields may be edited by any group member; role-specific fields only by that role.
+    for (const key of Object.keys(incoming)) {
+      if (key === roleKey) continue;
+      if (incoming[key] != null && evidence[key] == null) evidence[key] = String(incoming[key]);
+    }
+    if (roleKey) evidence[roleKey] = incoming[roleKey] != null ? String(incoming[roleKey]) : evidence[roleKey] || "";
+  }
+  const now = nowIso();
+  const submit = Boolean(req.body?.submit);
+  const submittedAt = submit ? now : report.submitted_at;
+  db.prepare(
+    "UPDATE reports SET opening = ?, evidence_json = ?, conclusion = ?, submitted_at = ?, updated_at = ?, updated_by = ? WHERE id = ?"
+  ).run(opening, JSON.stringify(evidence), conclusion, submittedAt, now, req.user.id, report.id);
+  const saved = db.prepare("SELECT * FROM reports WHERE id = ?").get(report.id);
+  res.json({ report: mapReport(saved) });
+});
+
+app.get("/api/admin/home", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  if (!moduleId) return res.status(404).json({ error: "尚未設定考察模組。" });
+  const bundle = loadModuleBundle(moduleId);
+  const groups = loadAdminGroups(req.user.tour_id);
+  const submissions = loadSubmissions(req.user.tour_id);
+  res.json({
+    user: publicUser(req.user),
+    module: bundle,
+    groups,
+    submissions,
+  });
+});
+
+function loadAdminGroups(tourId) {
+  const groups = db
+    .prepare("SELECT id, name, team_code, sort_order FROM groups WHERE tour_id = ? ORDER BY sort_order, id")
+    .all(tourId);
+  const students = db
+    .prepare(
+      `${USER_SELECT} WHERE u.portal = 'student' AND u.tour_id = ? ORDER BY g.sort_order, r.sort_order, u.id`
+    )
+    .all(tourId);
+  return groups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    teamCode: group.team_code,
+    sortOrder: group.sort_order,
+    members: students.filter((row) => row.group_id === group.id).map(publicUser),
+  }));
+}
+
+function loadSubmissions(tourId) {
+  const students = db
+    .prepare(
+      `${USER_SELECT} WHERE u.portal = 'student' AND u.tour_id = ? ORDER BY g.sort_order, r.sort_order, u.id`
+    )
+    .all(tourId);
+  const notes = db
+    .prepare(
+      `SELECT n.group_id, n.role_key, n.task_id, n.body, n.updated_at,
+              t.title AS task_title, g.name AS group_name
+         FROM team_notes n
+         JOIN groups g ON g.id = n.group_id
+         LEFT JOIN tasks t ON t.id = n.task_id
+        WHERE g.tour_id = ?`
+    )
+    .all(tourId);
+  const reports = db
+    .prepare(
+      `SELECT r.*, g.name AS group_name
+         FROM reports r
+         JOIN groups g ON g.id = r.group_id
+        WHERE g.tour_id = ?`
+    )
+    .all(tourId);
+  const feedback = db
+    .prepare(
+      `SELECT f.*, g.name AS group_name
+         FROM feedback f
+         JOIN groups g ON g.id = f.group_id
+        WHERE g.tour_id = ?`
+    )
+    .all(tourId);
+  return {
+    notes: notes.map((row) => ({
+      groupId: row.group_id,
+      groupName: row.group_name,
+      roleKey: row.role_key,
+      taskId: row.task_id,
+      taskTitle: row.task_title || "其他觀察",
+      body: row.body,
+      updatedAt: row.updated_at,
+    })),
+    reports: reports.map((row) => ({ ...mapReport(row), groupName: row.group_name })),
+    feedback: feedback.map((row) => ({
+      groupId: row.group_id,
+      groupName: row.group_name,
+      level: row.level,
+      comment: row.comment,
+      updatedAt: row.updated_at,
+    })),
+    students: students.map(publicUser),
+  };
+}
+
+app.put("/api/admin/module", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const current = db.prepare("SELECT * FROM modules WHERE id = ?").get(moduleId);
+  const title = req.body?.title != null ? String(req.body.title).trim() : current.title;
+  const subtitle = req.body?.subtitle != null ? String(req.body.subtitle) : current.subtitle;
+  const intro = req.body?.intro != null ? String(req.body.intro) : current.intro;
+  const conceptText = req.body?.conceptText != null ? String(req.body.conceptText) : current.concept_text;
+  const dayFlow = req.body?.dayFlow != null ? req.body.dayFlow : parseJson(current.day_flow_json, []);
+  const fieldRules = req.body?.fieldRules != null ? req.body.fieldRules : parseJson(current.field_rules_json, []);
+  const packing = req.body?.packing != null ? req.body.packing : parseJson(current.packing_json, []);
+  if (!title) return res.status(400).json({ error: "請填寫模組名稱。" });
+  db.prepare(
+    `UPDATE modules
+        SET title = ?, subtitle = ?, intro = ?, concept_text = ?, day_flow_json = ?, field_rules_json = ?, packing_json = ?
+      WHERE id = ?`
+  ).run(
+    title,
+    subtitle,
+    intro,
+    conceptText,
+    JSON.stringify(dayFlow),
+    JSON.stringify(fieldRules),
+    JSON.stringify(packing),
+    moduleId
+  );
+  res.json({ module: loadModuleBundle(moduleId) });
+});
+
+app.put("/api/admin/roles/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const role = db.prepare("SELECT * FROM roles WHERE id = ? AND module_id = ?").get(Number(req.params.id), moduleId);
+  if (!role) return res.status(404).json({ error: "找不到此角色卡。" });
+  const fields = ["name", "mission", "focus", "collect", "deliverable", "tools", "tip"];
+  const next = { ...role };
+  for (const field of fields) {
+    if (req.body?.[field] != null) next[field] = String(req.body[field]);
+  }
+  if (!next.name.trim()) return res.status(400).json({ error: "角色名稱不能空白。" });
+  db.prepare(
+    "UPDATE roles SET name = ?, mission = ?, focus = ?, collect = ?, deliverable = ?, tools = ?, tip = ? WHERE id = ?"
+  ).run(next.name, next.mission, next.focus, next.collect, next.deliverable, next.tools, next.tip, role.id);
+  res.json({ role: mapRole(db.prepare("SELECT * FROM roles WHERE id = ?").get(role.id)) });
+});
+
+app.put("/api/admin/tools/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const tool = db.prepare("SELECT * FROM tools WHERE id = ? AND module_id = ?").get(Number(req.params.id), moduleId);
+  if (!tool) return res.status(404).json({ error: "找不到此工具。" });
+  const name = req.body?.name != null ? String(req.body.name) : tool.name;
+  const users = req.body?.users != null ? String(req.body.users) : tool.users;
+  const usage = req.body?.usage != null ? String(req.body.usage) : tool.usage;
+  if (!name.trim()) return res.status(400).json({ error: "工具名稱不能空白。" });
+  db.prepare("UPDATE tools SET name = ?, users = ?, usage = ? WHERE id = ?").run(name, users, usage, tool.id);
+  res.json({ tool: mapTool(db.prepare("SELECT * FROM tools WHERE id = ?").get(tool.id)) });
+});
+
+app.post("/api/admin/tools", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const name = String(req.body?.name || "").trim();
+  if (!name) return res.status(400).json({ error: "請填寫工具名稱。" });
+  const max = db.prepare("SELECT COALESCE(MAX(sort_order), 0) AS n FROM tools WHERE module_id = ?").get(moduleId).n;
+  const result = db
+    .prepare("INSERT INTO tools (module_id, name, users, usage, sort_order) VALUES (?, ?, ?, ?, ?)")
+    .run(moduleId, name, String(req.body?.users || ""), String(req.body?.usage || ""), max + 1);
+  res.status(201).json({ tool: mapTool(db.prepare("SELECT * FROM tools WHERE id = ?").get(result.lastInsertRowid)) });
+});
+
+app.delete("/api/admin/tools/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const tool = db.prepare("SELECT * FROM tools WHERE id = ? AND module_id = ?").get(Number(req.params.id), moduleId);
+  if (!tool) return res.status(404).json({ error: "找不到此工具。" });
+  db.prepare("DELETE FROM tools WHERE id = ?").run(tool.id);
+  res.json({ ok: true });
+});
+
+app.put("/api/admin/tasks/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const task = db.prepare("SELECT * FROM tasks WHERE id = ? AND module_id = ?").get(Number(req.params.id), moduleId);
+  if (!task) return res.status(404).json({ error: "找不到此任務。" });
+  const title = req.body?.title != null ? String(req.body.title) : task.title;
+  const detail = req.body?.detail != null ? String(req.body.detail) : task.detail;
+  const roleKey = req.body?.roleKey != null ? String(req.body.roleKey) : task.role_key;
+  if (!title.trim()) return res.status(400).json({ error: "任務標題不能空白。" });
+  db.prepare("UPDATE tasks SET title = ?, detail = ?, role_key = ? WHERE id = ?").run(title, detail, roleKey, task.id);
+  res.json({ task: mapTask(db.prepare("SELECT * FROM tasks WHERE id = ?").get(task.id)) });
+});
+
+app.post("/api/admin/tasks", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const title = String(req.body?.title || "").trim();
+  if (!title) return res.status(400).json({ error: "請填寫任務標題。" });
+  const max = db.prepare("SELECT COALESCE(MAX(sort_order), 0) AS n FROM tasks WHERE module_id = ?").get(moduleId).n;
+  const result = db
+    .prepare("INSERT INTO tasks (module_id, title, role_key, detail, sort_order) VALUES (?, ?, ?, ?, ?)")
+    .run(moduleId, title, String(req.body?.roleKey || ""), String(req.body?.detail || ""), max + 1);
+  res.status(201).json({ task: mapTask(db.prepare("SELECT * FROM tasks WHERE id = ?").get(result.lastInsertRowid)) });
+});
+
+app.delete("/api/admin/tasks/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const task = db.prepare("SELECT * FROM tasks WHERE id = ? AND module_id = ?").get(Number(req.params.id), moduleId);
+  if (!task) return res.status(404).json({ error: "找不到此任務。" });
+  db.prepare("DELETE FROM tasks WHERE id = ?").run(task.id);
+  res.json({ ok: true });
+});
+
+app.put("/api/admin/forum/schedule/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const row = db
+    .prepare("SELECT * FROM forum_schedule WHERE id = ? AND module_id = ?")
+    .get(Number(req.params.id), moduleId);
+  if (!row) return res.status(404).json({ error: "找不到此時段。" });
+  const timeRange = req.body?.timeRange != null ? String(req.body.timeRange) : row.time_range;
+  const duration = req.body?.duration != null ? String(req.body.duration) : row.duration;
+  const content = req.body?.content != null ? String(req.body.content) : row.content;
+  db.prepare("UPDATE forum_schedule SET time_range = ?, duration = ?, content = ? WHERE id = ?").run(
+    timeRange,
+    duration,
+    content,
+    row.id
+  );
+  res.json({ item: mapSchedule(db.prepare("SELECT * FROM forum_schedule WHERE id = ?").get(row.id)) });
+});
+
+app.post("/api/admin/forum/schedule", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const max = db.prepare("SELECT COALESCE(MAX(sort_order), 0) AS n FROM forum_schedule WHERE module_id = ?").get(moduleId).n;
+  const result = db
+    .prepare(
+      "INSERT INTO forum_schedule (module_id, time_range, duration, content, sort_order) VALUES (?, ?, ?, ?, ?)"
+    )
+    .run(
+      moduleId,
+      String(req.body?.timeRange || ""),
+      String(req.body?.duration || ""),
+      String(req.body?.content || ""),
+      max + 1
+    );
+  res.status(201).json({
+    item: mapSchedule(db.prepare("SELECT * FROM forum_schedule WHERE id = ?").get(result.lastInsertRowid)),
+  });
+});
+
+app.delete("/api/admin/forum/schedule/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const row = db
+    .prepare("SELECT * FROM forum_schedule WHERE id = ? AND module_id = ?")
+    .get(Number(req.params.id), moduleId);
+  if (!row) return res.status(404).json({ error: "找不到此時段。" });
+  db.prepare("DELETE FROM forum_schedule WHERE id = ?").run(row.id);
+  res.json({ ok: true });
+});
+
+app.put("/api/admin/forum/structure/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const row = db
+    .prepare("SELECT * FROM forum_structure WHERE id = ? AND module_id = ?")
+    .get(Number(req.params.id), moduleId);
+  if (!row) return res.status(404).json({ error: "找不到此匯報步驟。" });
+  const title = req.body?.title != null ? String(req.body.title) : row.title;
+  const detail = req.body?.detail != null ? String(req.body.detail) : row.detail;
+  db.prepare("UPDATE forum_structure SET title = ?, detail = ? WHERE id = ?").run(title, detail, row.id);
+  res.json({ item: mapStructure(db.prepare("SELECT * FROM forum_structure WHERE id = ?").get(row.id)) });
+});
+
+app.put("/api/admin/forum/questions/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const row = db
+    .prepare("SELECT * FROM forum_questions WHERE id = ? AND module_id = ?")
+    .get(Number(req.params.id), moduleId);
+  if (!row) return res.status(404).json({ error: "找不到此提問。" });
+  const content = req.body?.content != null ? String(req.body.content) : row.content;
+  db.prepare("UPDATE forum_questions SET content = ? WHERE id = ?").run(content, row.id);
+  res.json({ item: mapQuestion(db.prepare("SELECT * FROM forum_questions WHERE id = ?").get(row.id)) });
+});
+
+app.post("/api/admin/forum/questions", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const content = String(req.body?.content || "").trim();
+  if (!content) return res.status(400).json({ error: "請填寫提問內容。" });
+  const max = db.prepare("SELECT COALESCE(MAX(sort_order), 0) AS n FROM forum_questions WHERE module_id = ?").get(moduleId).n;
+  const result = db
+    .prepare("INSERT INTO forum_questions (module_id, content, sort_order) VALUES (?, ?, ?)")
+    .run(moduleId, content, max + 1);
+  res.status(201).json({
+    item: mapQuestion(db.prepare("SELECT * FROM forum_questions WHERE id = ?").get(result.lastInsertRowid)),
+  });
+});
+
+app.delete("/api/admin/forum/questions/:id", requireAuth("admin"), (req, res) => {
+  const moduleId = currentModuleId(req.user);
+  const row = db
+    .prepare("SELECT * FROM forum_questions WHERE id = ? AND module_id = ?")
+    .get(Number(req.params.id), moduleId);
+  if (!row) return res.status(404).json({ error: "找不到此提問。" });
+  db.prepare("DELETE FROM forum_questions WHERE id = ?").run(row.id);
+  res.json({ ok: true });
+});
+
+app.post("/api/admin/groups", requireAuth("admin"), (req, res) => {
+  const name = String(req.body?.name || "").trim();
+  if (!name) return res.status(400).json({ error: "請填寫組別名稱。" });
+  let teamCode = String(req.body?.teamCode || "").trim().toUpperCase();
+  if (!teamCode) teamCode = `TEAM-${Date.now().toString(36).toUpperCase()}`;
+  const taken = db.prepare("SELECT id FROM groups WHERE team_code = ?").get(teamCode);
+  if (taken) return res.status(400).json({ error: "這個隊伍代碼已被使用。" });
+  const max = db.prepare("SELECT COALESCE(MAX(sort_order), 0) AS n FROM groups WHERE tour_id = ?").get(req.user.tour_id).n;
+  const result = db.prepare("INSERT INTO groups (tour_id, name, team_code, sort_order) VALUES (?, ?, ?, ?)").run(
+    req.user.tour_id,
+    name,
+    teamCode,
+    max + 1
+  );
+  res.status(201).json({ groups: loadAdminGroups(req.user.tour_id), id: Number(result.lastInsertRowid) });
+});
+
+app.put("/api/admin/groups/:id", requireAuth("admin"), (req, res) => {
+  const group = db
+    .prepare("SELECT * FROM groups WHERE id = ? AND tour_id = ?")
+    .get(Number(req.params.id), req.user.tour_id);
+  if (!group) return res.status(404).json({ error: "找不到此組別。" });
+  const name = req.body?.name != null ? String(req.body.name).trim() : group.name;
+  if (!name) return res.status(400).json({ error: "組別名稱不能空白。" });
+  let teamCode = group.team_code;
+  if (req.body?.teamCode != null) {
+    teamCode = String(req.body.teamCode).trim().toUpperCase();
+    if (!teamCode) return res.status(400).json({ error: "隊伍代碼不能空白。" });
+    const taken = db.prepare("SELECT id FROM groups WHERE team_code = ? AND id != ?").get(teamCode, group.id);
+    if (taken) return res.status(400).json({ error: "這個隊伍代碼已被另一組使用。" });
+  }
+  db.prepare("UPDATE groups SET name = ?, team_code = ? WHERE id = ?").run(name, teamCode, group.id);
+  res.json({ groups: loadAdminGroups(req.user.tour_id) });
+});
+
+app.put("/api/admin/students/:id", requireAuth("admin"), (req, res) => {
+  const student = db
+    .prepare("SELECT * FROM users WHERE id = ? AND portal = 'student' AND tour_id = ?")
+    .get(Number(req.params.id), req.user.tour_id);
+  if (!student) return res.status(404).json({ error: "找不到此學生。" });
+  let groupId = student.group_id;
+  let roleId = student.role_id;
+  if (req.body?.groupId !== undefined) {
+    if (req.body.groupId === null || req.body.groupId === "") {
+      groupId = null;
+    } else {
+      const group = db
+        .prepare("SELECT id FROM groups WHERE id = ? AND tour_id = ?")
+        .get(Number(req.body.groupId), req.user.tour_id);
+      if (!group) return res.status(400).json({ error: "組別不正確。" });
+      groupId = group.id;
+    }
+  }
+  if (req.body?.roleId !== undefined) {
+    if (req.body.roleId === null || req.body.roleId === "") {
+      roleId = null;
+    } else {
+      const moduleId = currentModuleId(req.user);
+      const role = db
+        .prepare("SELECT id FROM roles WHERE id = ? AND module_id = ?")
+        .get(Number(req.body.roleId), moduleId);
+      if (!role) return res.status(400).json({ error: "角色不正確。" });
+      roleId = role.id;
+    }
+  }
+  db.prepare("UPDATE users SET group_id = ?, role_id = ? WHERE id = ?").run(groupId, roleId, student.id);
+  res.json({ groups: loadAdminGroups(req.user.tour_id) });
+});
+
+app.get("/api/admin/submissions", requireAuth("admin"), (req, res) => {
+  res.json(loadSubmissions(req.user.tour_id));
+});
+
+app.put("/api/admin/feedback/:groupId", requireAuth("admin"), (req, res) => {
+  const group = db
+    .prepare("SELECT * FROM groups WHERE id = ? AND tour_id = ?")
+    .get(Number(req.params.groupId), req.user.tour_id);
+  if (!group) return res.status(404).json({ error: "找不到此組別。" });
+  const level = String(req.body?.level || "");
+  if (!["supplement", "met", "excellent"].includes(level)) {
+    return res.status(400).json({ error: "請選擇回饋層次：尚待補充、已達標或表現出色。" });
+  }
+  const comment = String(req.body?.comment || "");
+  const now = nowIso();
+  const existing = db.prepare("SELECT id FROM feedback WHERE group_id = ?").get(group.id);
+  if (existing) {
+    db.prepare("UPDATE feedback SET level = ?, comment = ?, given_by = ?, updated_at = ? WHERE id = ?").run(
+      level,
+      comment,
+      req.user.id,
+      now,
+      existing.id
+    );
+  } else {
+    db.prepare(
+      "INSERT INTO feedback (group_id, level, comment, given_by, updated_at) VALUES (?, ?, ?, ?, ?)"
+    ).run(group.id, level, comment, req.user.id, now);
+  }
+  const saved = db.prepare("SELECT * FROM feedback WHERE group_id = ?").get(group.id);
+  res.json({
+    feedback: {
+      groupId: saved.group_id,
+      level: saved.level,
+      comment: saved.comment,
+      updatedAt: saved.updated_at,
+    },
+  });
+});
+
+
+const TEAM_COOKIE = "bl_team";
+
+function setTeamCookie(res, token) {
+  res.setHeader(
+    "Set-Cookie",
+    `${TEAM_COOKIE}=${encodeURIComponent(token)}; ${cookieFlags()}; Max-Age=${SESSION_DAYS * 24 * 60 * 60}`
+  );
+}
+
+function clearTeamCookie(res) {
+  res.setHeader("Set-Cookie", `${TEAM_COOKIE}=; ${cookieFlags()}; Max-Age=0`);
+}
+
+function loadTeamSession(req) {
+  const token = parseCookies(req.headers.cookie)[TEAM_COOKIE];
+  if (!token) return null;
+  const session = db
+    .prepare(
+      `SELECT s.token, s.group_id, s.expires_at, g.name AS group_name, g.team_code, g.tour_id
+         FROM team_sessions s
+         JOIN groups g ON g.id = s.group_id
+        WHERE s.token = ?`
+    )
+    .get(token);
+  if (!session) return null;
+  if (new Date(session.expires_at).getTime() <= Date.now()) {
+    db.prepare("DELETE FROM team_sessions WHERE token = ?").run(token);
+    return null;
+  }
+  return session;
+}
+
+function requireTeam(req, res, next) {
+  const session = loadTeamSession(req);
+  if (!session) return res.status(401).json({ error: "請先輸入隊伍代碼。" });
+  req.team = session;
+  next();
+}
+
+function mapTeamNote(row) {
+  return {
+    roleKey: row.role_key,
+    taskId: row.task_id,
+    body: row.body,
+    updatedAt: row.updated_at,
+  };
+}
+
+app.post("/api/team/enter", (req, res) => {
+  const code = String(req.body?.code || "").trim().toUpperCase();
+  if (!code) return res.status(400).json({ error: "請輸入隊伍代碼。" });
+  const group = db.prepare("SELECT * FROM groups WHERE team_code = ?").get(code);
+  if (!group) return res.status(401).json({ error: "找不到這個隊伍代碼，請向導遊確認。" });
+  const token = createToken();
+  db.prepare("INSERT INTO team_sessions (token, group_id, created_at, expires_at) VALUES (?, ?, ?, ?)").run(
+    token,
+    group.id,
+    nowIso(),
+    addDays(SESSION_DAYS)
+  );
+  setTeamCookie(res, token);
+  res.json({
+    team: { id: group.id, name: group.name, teamCode: group.team_code },
+  });
+});
+
+app.post("/api/team/leave", (req, res) => {
+  const session = loadTeamSession(req);
+  if (session) db.prepare("DELETE FROM team_sessions WHERE token = ?").run(session.token);
+  clearTeamCookie(res);
+  res.json({ ok: true });
+});
+
+app.get("/api/team/home", requireTeam, (req, res) => {
+  const tour = db.prepare("SELECT * FROM tours WHERE id = ?").get(req.team.tour_id);
+  if (!tour) return res.status(404).json({ error: "尚未設定考察模組。" });
+  const bundle = loadModuleBundle(tour.module_id);
+  const notes = db
+    .prepare("SELECT role_key, task_id, body, updated_at FROM team_notes WHERE group_id = ?")
+    .all(req.team.group_id)
+    .map(mapTeamNote);
+  const reportRow = db.prepare("SELECT * FROM reports WHERE group_id = ?").get(req.team.group_id);
+  const fb = db.prepare("SELECT * FROM feedback WHERE group_id = ?").get(req.team.group_id);
+  res.json({
+    team: { id: req.team.group_id, name: req.team.group_name, teamCode: req.team.team_code },
+    tour: { code: tour.code, name: tour.name, note: tour.note },
+    module: bundle,
+    notes,
+    report: reportRow ? mapReport(reportRow) : null,
+    feedback: fb ? { level: fb.level, comment: fb.comment, updatedAt: fb.updated_at } : null,
+  });
+});
+
+app.put("/api/team/notes", requireTeam, (req, res) => {
+  const roleKey = String(req.body?.roleKey || "").trim();
+  if (!roleKey) return res.status(400).json({ error: "請選擇角色。" });
+  const taskId = req.body?.taskId == null || req.body.taskId === "" ? null : Number(req.body.taskId);
+  const body = String(req.body?.body || "");
+  const now = nowIso();
+  const existing = taskId == null
+    ? db.prepare("SELECT id FROM team_notes WHERE group_id = ? AND role_key = ? AND task_id IS NULL").get(req.team.group_id, roleKey)
+    : db.prepare("SELECT id FROM team_notes WHERE group_id = ? AND role_key = ? AND task_id = ?").get(req.team.group_id, roleKey, taskId);
+  if (existing) {
+    db.prepare("UPDATE team_notes SET body = ?, updated_at = ? WHERE id = ?").run(body, now, existing.id);
+  } else {
+    db.prepare("INSERT INTO team_notes (group_id, role_key, task_id, body, updated_at) VALUES (?, ?, ?, ?, ?)").run(
+      req.team.group_id,
+      roleKey,
+      taskId,
+      body,
+      now
+    );
+  }
+  const saved = taskId == null
+    ? db.prepare("SELECT role_key, task_id, body, updated_at FROM team_notes WHERE group_id = ? AND role_key = ? AND task_id IS NULL").get(req.team.group_id, roleKey)
+    : db.prepare("SELECT role_key, task_id, body, updated_at FROM team_notes WHERE group_id = ? AND role_key = ? AND task_id = ?").get(req.team.group_id, roleKey, taskId);
+  res.json({ note: mapTeamNote(saved) });
+});
+
+app.put("/api/team/report", requireTeam, (req, res) => {
+  const report = ensureReport(req.team.group_id, null);
+  const opening = req.body?.opening != null ? String(req.body.opening) : report.opening;
+  const conclusion = req.body?.conclusion != null ? String(req.body.conclusion) : report.conclusion;
+  const evidence = parseJson(report.evidence_json, {});
+  const incoming = req.body?.evidence && typeof req.body.evidence === "object" ? req.body.evidence : null;
+  if (incoming) {
+    for (const key of Object.keys(incoming)) {
+      evidence[key] = String(incoming[key] ?? "");
+    }
+  }
+  const now = nowIso();
+  const submit = Boolean(req.body?.submit);
+  const submittedAt = submit ? now : report.submitted_at;
+  db.prepare(
+    "UPDATE reports SET opening = ?, evidence_json = ?, conclusion = ?, submitted_at = ?, updated_at = ?, updated_by = ? WHERE id = ?"
+  ).run(opening, JSON.stringify(evidence), conclusion, submittedAt, now, null, report.id);
+  const saved = db.prepare("SELECT * FROM reports WHERE id = ?").get(report.id);
+  res.json({ report: mapReport(saved) });
+});
+
+app.get(["/", "/index.html"], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
+});
+
+app.get(["/guide", "/guide/"], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "guide", "index.html"));
+});
+
+app.get(["/student", "/student/"], (_req, res) => {
+  res.redirect("/team");
+});
+
+app.get(["/team", "/team/"], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "team", "index.html"));
+});
+
+app.get(["/admin", "/admin/"], (_req, res) => {
+  res.sendFile(path.join(PUBLIC_DIR, "admin", "index.html"));
+});
+
+function requirePageAuth(portal) {
+  return (req, res, next) => {
+    const session = loadSession(req);
+    if (!session) return res.redirect(`/?portal=${portal}`);
+    if (session.user.portal !== portal) {
+      return res.redirect(session.user.portal === "admin" ? "/admin" : "/student");
+    }
+    next();
+  };
+}
+
+app.use((err, _req, res, _next) => {
+  console.error(err);
+  res.status(500).json({ error: "伺服器出現問題，請稍後再試。" });
+});
+
+app.listen(PORT, HOST, () => {
+  console.log(`百利任務式學習平台已啟動：http://127.0.0.1:${PORT}/`);
+});

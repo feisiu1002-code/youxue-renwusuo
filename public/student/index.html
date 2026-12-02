@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>學生學習端 · 任務式學習平台</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body data-portal="student">
+  <header class="site-header">
+    <a class="brand" href="/student">
+      <span class="brand-mark">百利國際文化交流中心</span>
+      <span class="brand-sub">學生學習端</span>
+    </a>
+    <div class="header-meta">
+      <span class="pill" id="tour-pill">示範團</span>
+      <span class="user-chip" id="user-chip"></span>
+      <button class="btn secondary small" type="button" id="logout-btn">登出</button>
+    </div>
+  </header>
+  <nav class="app-nav" aria-label="學習端頁面">
+    <button type="button" data-view="home" aria-current="page">今日概覽</button>
+    <button type="button" data-view="role">我的角色卡</button>
+    <button type="button" data-view="tasks">實體任務</button>
+    <button type="button" data-view="notes">考察紀錄</button>
+    <button type="button" data-view="forum">研學論壇</button>
+  </nav>
+  <main class="wrap" id="app">正在載入……</main>
+  <p class="footer-note">網站配合實體工具包使用，並不取代現場任務。本頁為示範學習端，並非政府網站。</p>
+  <script type="module" src="/student/app.js"></script>
+</body>
+</html>

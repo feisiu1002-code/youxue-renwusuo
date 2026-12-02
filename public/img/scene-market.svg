@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 620" role="img" aria-label="市場採訪：在攤檔觀察食物並訪問">
+
+  <defs>
+    <filter id="grain" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="4" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a"><feFuncA type="linear" slope="0.08"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+    </filter>
+    <filter id="soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="0.6"/>
+    </filter>
+  </defs>
+
+  <rect width="800" height="620" fill="#efe3cc"/>
+  <g filter="url(#grain)">
+    <path d="M0 360 C200 300 400 340 800 280 L800 620 L0 620Z" fill="#d9c7a6"/>
+    <!-- awnings -->
+    <path d="M40 160 L390 130 L390 250 L40 260Z" fill="#c5664c"/>
+    <path d="M40 160 L390 130 L390 150 L40 180Z" fill="#9c4a36"/>
+    <path d="M410 140 L780 110 L780 240 L410 250Z" fill="#315c45"/>
+    <path d="M410 140 L780 110 L780 128 L410 158Z" fill="#244936"/>
+    <!-- stall tables -->
+    <rect x="70" y="300" width="300" height="90" rx="6" fill="#cbb192"/>
+    <rect x="450" y="290" width="290" height="90" rx="6" fill="#cbb192"/>
+    <!-- produce -->
+    <ellipse cx="130" cy="330" rx="28" ry="20" fill="#c5664c"/>
+    <ellipse cx="180" cy="336" rx="26" ry="18" fill="#e8bd61"/>
+    <ellipse cx="230" cy="328" rx="24" ry="18" fill="#315c45"/>
+    <ellipse cx="280" cy="338" rx="30" ry="20" fill="#d27a4a"/>
+    <ellipse cx="150" cy="355" rx="22" ry="14" fill="#7aa06a"/>
+    <ellipse cx="520" cy="320" rx="28" ry="18" fill="#c5664c"/>
+    <ellipse cx="570" cy="328" rx="24" ry="16" fill="#e8bd61"/>
+    <ellipse cx="620" cy="318" rx="26" ry="18" fill="#7aa06a"/>
+    <rect x="660" y="310" width="50" height="36" rx="4" fill="#f8f5ee"/>
+    <!-- baskets -->
+    <ellipse cx="200" cy="400" rx="40" ry="16" fill="#8a6a40"/>
+    <ellipse cx="600" cy="400" rx="40" ry="16" fill="#8a6a40"/>
+    <!-- vendor -->
+    <rect x="210" y="250" width="48" height="70" rx="14" fill="#607987"/>
+    <circle cx="234" cy="240" r="15" fill="#eac39a"/>
+    <!-- student interviewer with notebook -->
+    <rect x="330" y="390" width="50" height="80" rx="16" fill="#e8bd61"/>
+    <circle cx="355" cy="376" r="16" fill="#f0d0aa"/>
+    <rect x="300" y="420" width="40" height="28" rx="2" fill="#f8f5ee" stroke="#6d6254"/>
+    <!-- student with color card / tasting notes -->
+    <rect x="500" y="400" width="50" height="78" rx="16" fill="#c5664c"/>
+    <circle cx="525" cy="386" r="16" fill="#e8c39a"/>
+    <rect x="555" y="410" width="30" height="40" fill="#f8f5ee" stroke="#7a6b55"/>
+    <!-- hanging scale / signs -->
+    <rect x="120" y="210" width="70" height="22" fill="#f8f5ee"/>
+    <rect x="500" y="200" width="80" height="22" fill="#f8f5ee"/>
+  </g>
+</svg>
