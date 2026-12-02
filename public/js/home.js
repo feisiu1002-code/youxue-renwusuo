@@ -65,6 +65,7 @@ const roles = (Array.isArray(window.ROUTE_ROLES) && window.ROUTE_ROLES.length
       bring: role.bring || "",
       tone: role.tone || `r${(index % 4) + 1}`,
       icon: role.icon || ["⌕", "▭", "◎", "◉"][index % 4],
+      techElement: role.techElement || "",
     }))
   : defaultRoles);
 
@@ -132,13 +133,16 @@ function renderRoles() {
     });
   });
   const role = roles[currentRole];
+  const accent = ((Number(currentRole) % 4) + 1);
   panel.className = `role-panel ${role.tone}`;
   panel.innerHTML = `
     <div class="role-meta"><span>Role card ${escapeHtml(role.no)}</span><span>${escapeHtml(role.tools)}</span></div>
+    <figure class="role-panel-art"><img src="/img/routes/role-accent-${accent}.jpg" alt=""></figure>
     <div class="role-ico" style="background:rgba(255,255,255,.55);font-size:22px">${escapeHtml(role.icon)}</div>
     <p class="kicker">你的任務</p>
     <h3>${escapeHtml(role.name)}</h3>
     <p>${escapeHtml(role.mission)}</p>
+    ${role.techElement ? `<div class="tech-element"><strong>創新科技元素</strong><p>${escapeHtml(role.techElement)}</p></div>` : ""}
     <p style="margin-top:28px;padding-top:16px;border-top:1px dashed var(--line-strong)"><strong>✓ 帶回隊上的發現</strong><br>${escapeHtml(role.bring)}</p>
   `;
 }

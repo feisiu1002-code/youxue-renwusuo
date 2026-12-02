@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="有機農場示意插圖，並非某一指定農場的實景">
+  <defs>
+    <filter id="illust_farm_grain" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a"><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+    </filter>
+  </defs>
+  <g filter="url(#illust_farm_grain)">
+
+    <rect width="800" height="500" fill="#efe6d4"/>
+    <path d="M0 280 C200 250 400 300 800 240 L800 500 L0 500Z" fill="#d9cbb3"/>
+    <path d="M0 360 C160 330 300 380 500 350 C650 328 740 360 800 340 L800 500 L0 500Z" fill="#b7c4a0"/>
+    <!-- rows -->
+    <g stroke="#315c45" stroke-width="2" opacity=".45" fill="none">
+      <path d="M40 400 C160 380 280 410 420 390"/><path d="M60 430 C180 410 300 440 440 420"/>
+      <path d="M80 460 C200 440 320 470 460 450"/>
+    </g>
+    <g fill="#315c45">
+      <ellipse cx="120" cy="392" rx="7" ry="11"/><ellipse cx="170" cy="400" rx="7" ry="11"/>
+      <ellipse cx="230" cy="396" rx="7" ry="11"/><ellipse cx="280" cy="408" rx="6" ry="10"/>
+      <ellipse cx="140" cy="424" rx="7" ry="11"/><ellipse cx="200" cy="430" rx="7" ry="11"/>
+    </g>
+    <!-- greenhouse -->
+    <path d="M500 230 L640 160 L780 230 L780 340 L500 340Z" fill="#dfe6dd" opacity=".9"/>
+    <path d="M500 230 L640 160 L780 230" fill="none" stroke="#7a5a48" stroke-width="5"/>
+    <path d="M640 160 V340" stroke="#7a5a48" stroke-width="3"/>
+    <g stroke="#315c45" stroke-width="1.5" opacity=".35">
+      <path d="M540 230 V340 M580 210 V340 M700 210 V340 M740 230 V340"/>
+    </g>
+    <rect x="600" y="280" width="50" height="60" fill="#6a5340"/>
+    <ellipse cx="180" cy="180" rx="70" ry="50" fill="#315c45" opacity=".25"/>
+    <rect x="168" y="200" width="14" height="80" fill="#6a5340"/>
+
+  </g>
+</svg>

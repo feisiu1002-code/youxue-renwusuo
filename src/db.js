@@ -189,6 +189,7 @@ function migrate(db) {
       learning_points_json TEXT NOT NULL DEFAULT '[]',
       alternative_group TEXT NOT NULL DEFAULT '',
       alternative_label TEXT NOT NULL DEFAULT '',
+      tech_element TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0
     );
 
@@ -203,9 +204,22 @@ function migrate(db) {
       bring TEXT NOT NULL DEFAULT '',
       tone TEXT NOT NULL DEFAULT '',
       icon TEXT NOT NULL DEFAULT '',
+      tech_element TEXT,
       sort_order INTEGER NOT NULL DEFAULT 0,
       UNIQUE (route_code, key)
     );
+
+    CREATE TABLE IF NOT EXISTS route_answers (
+      id INTEGER PRIMARY KEY,
+      route_code TEXT NOT NULL REFERENCES exchange_routes(code),
+      task_id INTEGER REFERENCES route_tasks(id) ON DELETE SET NULL,
+      visit_point TEXT NOT NULL DEFAULT '',
+      display_name TEXT NOT NULL,
+      body TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS route_answers_route_created
+      ON route_answers (route_code, created_at DESC, id DESC);
   `);
 
   const groupCols = db.prepare("PRAGMA table_info(groups)").all();
@@ -213,6 +227,26 @@ function migrate(db) {
     db.exec("ALTER TABLE groups ADD COLUMN team_code TEXT;");
   }
   db.exec("CREATE UNIQUE INDEX IF NOT EXISTS groups_team_code_unique ON groups (team_code) WHERE team_code IS NOT NULL;");
+
+  addNullableColumn(db, "route_tasks", "tech_element");
+  addNullableColumn(db, "route_roles", "tech_element");
+  for (const column of [
+    "photo_src",
+    "photo_alt",
+    "photo_kind",
+    "photo_credit",
+    "photo_source_url",
+    "photo_license_url",
+  ]) {
+    addNullableColumn(db, "route_tasks", column);
+  }
+}
+
+function addNullableColumn(db, table, column) {
+  const cols = db.prepare(`PRAGMA table_info(${table})`).all();
+  if (!cols.some((col) => col.name === column)) {
+    db.exec(`ALTER TABLE ${table} ADD COLUMN ${column} TEXT;`);
+  }
 }
 
 function tableExists(db, name) {

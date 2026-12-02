@@ -119,6 +119,29 @@ function paintNav() {
 function panel() { return document.getElementById("panel"); }
 
 
+const METHOD_TECH_ELEMENT = "請以數碼方式（相片或文字筆記）記錄觀察，並在本頁的網上作答區提交，與其他隊伍即時分享。此為學習方法，並不表示本行程另設科技場館。";
+
+function formatShareTime(iso) {
+  return formatTime(iso);
+}
+
+function answerListHtml(answers) {
+  const items = answers || [];
+  if (!items.length) {
+    return `<p class="footer-note">尚未有隊伍在此線路提交分享。</p>`;
+  }
+  return items
+    .map(
+      (item) => `
+        <article class="route-answer-item" data-answer-id="${escapeHtml(item.id)}">
+          <p><strong>${escapeHtml(item.displayName)}</strong>　<span class="footer-note">${escapeHtml(item.visitPoint || "本線路觀察")}　${escapeHtml(formatShareTime(item.createdAt))}</span></p>
+          <p>${escapeHtml(item.body)}</p>
+          <button class="btn ghost small" type="button" data-delete-answer>刪除這則分享</button>
+        </article>`
+    )
+    .join("");
+}
+
 function taskEditorHtml(task = {}) {
   return `
         <div class="task-edit">
@@ -128,6 +151,15 @@ function taskEditorHtml(task = {}) {
           </div>
           <div class="field"><label>任務指示</label><textarea name="taskText" style="min-height:90px">${escapeHtml(task.taskText || "")}</textarea></div>
           <div class="field"><label>建議學習重點（一行一項）</label><textarea name="learningPoints" style="min-height:90px">${escapeHtml((task.learningPoints || []).join("\n"))}</textarea></div>
+          <div class="field"><label>創新科技元素</label><textarea name="techElement" style="min-height:70px">${escapeHtml(task.techElement || "")}</textarea></div>
+          <div class="route-edit-grid">
+            <div class="field"><label>圖片路徑</label><input type="text" name="photoSrc" value="${escapeHtml(task.photoSrc || "")}" placeholder="例如：/img/routes/n1-gugong.jpg"></div>
+            <div class="field"><label>出處說明</label><input type="text" name="photoCredit" value="${escapeHtml(task.photoCredit || "")}" placeholder="顯示在圖片下方的出處"></div>
+          </div>
+          <input type="hidden" name="photoAlt" value="${escapeHtml(task.photoAlt || "")}">
+          <input type="hidden" name="photoKind" value="${escapeHtml(task.photoKind || "")}">
+          <input type="hidden" name="photoSourceUrl" value="${escapeHtml(task.photoSourceUrl || "")}">
+          <input type="hidden" name="photoLicenseUrl" value="${escapeHtml(task.photoLicenseUrl || "")}">
           <div class="route-edit-grid">
             <div class="field"><label>選項組別（同一組即為「選一」）</label><input type="text" name="alternativeGroup" value="${escapeHtml(task.alternativeGroup || "")}" placeholder="例如：G1-D1-PM"></div>
             <div class="field"><label>選項標籤</label><input type="text" name="alternativeLabel" value="${escapeHtml(task.alternativeLabel || "")}" placeholder="例如：選項一"></div>
@@ -147,6 +179,13 @@ function collectRouteTasks(form) {
       .filter(Boolean),
     alternativeGroup: block.querySelector('[name="alternativeGroup"]').value.trim(),
     alternativeLabel: block.querySelector('[name="alternativeLabel"]').value.trim(),
+    techElement: block.querySelector('[name="techElement"]').value,
+    photoSrc: block.querySelector('[name="photoSrc"]').value.trim(),
+    photoCredit: block.querySelector('[name="photoCredit"]').value,
+    photoAlt: block.querySelector('[name="photoAlt"]').value,
+    photoKind: block.querySelector('[name="photoKind"]').value.trim(),
+    photoSourceUrl: block.querySelector('[name="photoSourceUrl"]').value.trim(),
+    photoLicenseUrl: block.querySelector('[name="photoLicenseUrl"]').value.trim(),
     sortOrder: index + 1,
   }));
 }
@@ -164,6 +203,7 @@ function roleEditorHtml(role = {}) {
           <div class="field"><label>工具行</label><input type="text" name="roleTools" value="${escapeHtml(role.tools || "")}" placeholder="例如：觀察卡 × 筆記本"></div>
           <div class="field"><label>你的任務</label><textarea name="roleMission" style="min-height:90px">${escapeHtml(role.mission || "")}</textarea></div>
           <div class="field"><label>帶回隊上的發現</label><textarea name="roleBring" style="min-height:70px">${escapeHtml(role.bring || "")}</textarea></div>
+          <div class="field"><label>創新科技元素</label><textarea name="roleTechElement" style="min-height:70px">${escapeHtml(role.techElement || "")}</textarea></div>
           <button class="btn ghost small" type="button" data-remove-role>移除此角色卡</button>
         </div>`;
 }
@@ -176,6 +216,7 @@ function collectRouteRoles(form) {
     tools: block.querySelector('[name="roleTools"]').value,
     mission: block.querySelector('[name="roleMission"]').value,
     bring: block.querySelector('[name="roleBring"]').value,
+    techElement: block.querySelector('[name="roleTechElement"]').value,
     tone: block.querySelector('[name="roleTone"]').value.trim(),
     icon: block.querySelector('[name="roleIcon"]').value.trim(),
     sortOrder: index + 1,
@@ -203,15 +244,20 @@ function renderRoutes() {
         <div class="field"><label>學習目標（一行一項）</label><textarea name="objectives" style="min-height:140px">${escapeHtml((route.objectives || []).join("\n"))}</textarea></div>
         <div class="route-task-editor">
           <h4>本線路學習任務</h4>
-          <p class="footer-note">可修改參訪點、日程標示、任務指示與學習重點。同一選項組別的任務會在學習頁顯示為「由學校選一」。儲存後，該線路的任務學習頁會同步更新。</p>
+          <p class="footer-note">可修改參訪點、日程標示、任務指示、學習重點、「創新科技元素」，以及任務圖片路徑與出處說明。同一選項組別的任務會在學習頁顯示為「由學校選一」。儲存後，該線路的任務學習頁會同步更新。重新啟動服務時，不會覆蓋已儲存的文案或已填寫的圖片路徑。</p>
           <div class="task-edit-list">${tasks}</div>
           <button class="btn ghost small" type="button" data-add-task>新增任務</button>
         </div>
         <div class="route-task-editor route-role-editor">
           <h4>本線路角色卡</h4>
-          <p class="footer-note">可修改角色名稱、簡短說明、工具行、任務指示與「帶回隊上的發現」。儲存後，該線路的任務學習頁角色卡會同步更新。角色任務應只使用本線路的參訪點與建議學習重點；由學校選一的地點請以選項方式寫出。</p>
+          <p class="footer-note">可修改角色名稱、簡短說明、工具行、任務指示、「帶回隊上的發現」與「創新科技元素」。儲存後，該線路的任務學習頁角色卡會同步更新。角色任務應只使用本線路的參訪點與建議學習重點；由學校選一的地點請以選項方式寫出。重新啟動服務時，不會覆蓋已儲存的文案。</p>
           <div class="role-edit-list">${roles}</div>
           <button class="btn ghost small" type="button" data-add-role>新增角色卡</button>
+        </div>
+        <div class="route-task-editor route-answer-editor">
+          <h4>本線路即時分享</h4>
+          <p class="footer-note">學生在該線路學習頁提交的觀察會顯示在這裏，可用於移除不當內容。分享只屬於這條線路。</p>
+          <div class="route-answer-list" data-answer-list>${answerListHtml(route.answers)}</div>
         </div>
         <button class="btn small" type="submit">儲存</button>
         <p class="okmsg" hidden></p><p class="error" hidden></p>
@@ -221,18 +267,18 @@ function renderRoutes() {
   panel().innerHTML = `
     <p class="kicker">後台</p>
     <h2>交流線路入口</h2>
-    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註、學習目標，以及各線路的學習任務與角色卡。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
+    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註、學習目標，以及各線路的學習任務、角色卡與「創新科技元素」，亦可查看或刪除該線路的即時分享。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
     <div class="stack">${forms || "<p>尚未載入線路。</p>"}</div>
     <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。修改儲存後，首頁目錄、線路入口與任務學習頁會同步更新。</p>`;
   panel().querySelectorAll("form[data-code]").forEach((form) => {
     form.addEventListener("click", (event) => {
       if (event.target.closest("[data-add-task]")) {
         event.preventDefault();
-        form.querySelector(".task-edit-list").insertAdjacentHTML("beforeend", taskEditorHtml());
+        form.querySelector(".task-edit-list").insertAdjacentHTML("beforeend", taskEditorHtml({ techElement: METHOD_TECH_ELEMENT }));
       }
       if (event.target.closest("[data-add-role]")) {
         event.preventDefault();
-        form.querySelector(".role-edit-list").insertAdjacentHTML("beforeend", roleEditorHtml());
+        form.querySelector(".role-edit-list").insertAdjacentHTML("beforeend", roleEditorHtml({ techElement: METHOD_TECH_ELEMENT }));
       }
       const removeTask = event.target.closest("[data-remove-task]");
       if (removeTask) {
@@ -243,6 +289,32 @@ function renderRoutes() {
       if (removeRole) {
         event.preventDefault();
         removeRole.closest("[data-role-edit]")?.remove();
+      }
+      const deleteAnswer = event.target.closest("[data-delete-answer]");
+      if (deleteAnswer) {
+        event.preventDefault();
+        const card = deleteAnswer.closest("[data-answer-id]");
+        const id = card?.dataset.answerId;
+        if (!id) return;
+        deleteAnswer.disabled = true;
+        api(`/api/admin/route-answers/${encodeURIComponent(id)}`, { method: "DELETE" })
+          .then(() => {
+            const list = state.routes || [];
+            const route = list.find((row) => row.code === form.dataset.code);
+            if (route) {
+              route.answers = (route.answers || []).filter((item) => String(item.id) !== String(id));
+              const holder = form.querySelector("[data-answer-list]");
+              if (holder) holder.innerHTML = answerListHtml(route.answers);
+            } else {
+              card.remove();
+            }
+          })
+          .catch((error) => {
+            deleteAnswer.disabled = false;
+            const err = form.querySelector(".error");
+            err.hidden = false;
+            err.textContent = error.message;
+          });
       }
     });
     form.addEventListener("submit", async (event) => {
@@ -272,8 +344,10 @@ function renderRoutes() {
         });
         const list = state.routes || [];
         const i = list.findIndex((row) => row.code === result.route.code);
-        if (i >= 0) list[i] = result.route;
-        else list.push(result.route);
+        const previousAnswers = i >= 0 ? list[i].answers : [];
+        const saved = { ...result.route, answers: previousAnswers };
+        if (i >= 0) list[i] = saved;
+        else list.push(saved);
         state.routes = list;
         ok.hidden = false;
         ok.textContent = "已儲存。";

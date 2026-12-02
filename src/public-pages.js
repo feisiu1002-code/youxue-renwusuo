@@ -1,5 +1,7 @@
 "use strict";
 
+const { mediaForTask } = require("./route-media-data");
+
 function escapeHtml(value) {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -119,7 +121,44 @@ function groupRouteTasks(tasks) {
   return groups;
 }
 
-function renderTaskCard(task, { optionLabel } = {}) {
+function renderTechElement(text) {
+  const value = String(text || "").trim();
+  if (!value) return "";
+  return `<div class="tech-element">
+        <img class="tech-element-art" src="/img/routes/accent-tech.jpg" alt="" width="280" height="160">
+        <div><strong>創新科技元素</strong><p>${escapeHtml(value)}</p></div>
+      </div>`;
+}
+
+function renderTaskMedia(task, routeCode) {
+  const fallback = mediaForTask(routeCode, task?.visitPoint) || {};
+  const src = String(task?.photoSrc || fallback.src || "").trim();
+  if (!src) return "";
+  const kind = String(task?.photoKind || fallback.kind || "illustration");
+  const alt = String(task?.photoAlt || fallback.alt || task?.visitPoint || "");
+  const credit = String(task?.photoCredit || fallback.credit || "").trim();
+  const caption = credit ? `<figcaption class="photo-credit">${escapeHtml(credit)}</figcaption>` : "";
+  return `<figure class="task-media${kind === "illustration" ? " is-illustration" : ""}">
+        <img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy">
+        ${caption}
+      </figure>`;
+}
+
+function renderTaskAnswerForm(task) {
+  if (!task?.id) return "";
+  return `
+      <form class="task-answer" data-task-id="${escapeHtml(task.id)}" data-visit-point="${escapeHtml(task.visitPoint || "")}">
+        <p class="task-answer-label">網上作答</p>
+        <p class="footer-note">請填寫隊伍或小組的顯示名稱，不必輸入隊伍代碼。</p>
+        <div class="field"><label for="answer-name-${escapeHtml(task.id)}">顯示名稱</label><input id="answer-name-${escapeHtml(task.id)}" name="displayName" type="text" maxlength="40" required placeholder="例如：第一組"></div>
+        <div class="field"><label for="answer-body-${escapeHtml(task.id)}">觀察紀錄</label><textarea id="answer-body-${escapeHtml(task.id)}" name="body" maxlength="2000" required placeholder="寫下你在此參訪點的觀察與認識"></textarea></div>
+        <button class="btn small" type="submit">提交分享</button>
+        <p class="okmsg" hidden></p>
+        <p class="error" hidden></p>
+      </form>`;
+}
+
+function renderTaskCard(task, { optionLabel, routeCode } = {}) {
   const points = (task.learningPoints || [])
     .map((point) => `<li>${escapeHtml(point)}</li>`)
     .join("");
@@ -134,12 +173,15 @@ function renderTaskCard(task, { optionLabel } = {}) {
       ${option}
       ${day}
       <h3>${escapeHtml(task.visitPoint)}</h3>
+      ${renderTaskMedia(task, routeCode)}
       <div class="scene-box"><strong>任務指示</strong><p>${escapeHtml(task.taskText)}</p></div>
       ${points ? `<div class="task-points"><strong>建議學習重點</strong><ul>${points}</ul></div>` : ""}
+      ${renderTechElement(task.techElement)}
+      ${renderTaskAnswerForm(task)}
     </article>`;
 }
 
-function renderRouteTaskList(tasks) {
+function renderRouteTaskList(tasks, routeCode) {
   if (!tasks || !tasks.length) {
     return `<p class="lede">本線路的學習任務尚未載入。</p>`;
   }
@@ -148,7 +190,7 @@ function renderRouteTaskList(tasks) {
     .map((group) => {
       if (group.type === "alternatives" && group.items.length > 1) {
         const cards = group.items
-          .map((item) => renderTaskCard(item, { optionLabel: item.alternativeLabel || "選項" }))
+          .map((item) => renderTaskCard(item, { optionLabel: item.alternativeLabel || "選項", routeCode }))
           .join("");
         const day = group.dayLabel ? `<p class="task-day">${escapeHtml(group.dayLabel)}</p>` : "";
         return `
@@ -158,7 +200,7 @@ function renderRouteTaskList(tasks) {
           <div class="learn-alt-grid">${cards}</div>
         </div>`;
       }
-      return group.items.map((item) => renderTaskCard(item)).join("");
+      return group.items.map((item) => renderTaskCard(item, { routeCode })).join("");
     })
     .join("\n");
   const marks = (tasks || []).map((item) => item.visitPoint || "").join("");
@@ -170,6 +212,21 @@ function renderRouteTaskList(tasks) {
   if (marks.includes("#")) notes.push("與國家地理相關的行程以「#」標示。");
   const noteHtml = `<ul class="task-footnotes">${notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>`;
   return `<div class="learn-task-list">${html}${noteHtml}</div>`;
+}
+
+function renderRouteShare(route) {
+  return `
+        <aside class="route-share" id="route-share" data-route-code="${escapeHtml(route.code)}">
+          <div class="share-head">
+            <div>
+          <p class="kicker">本線路即時分享</p>
+          <h3>看看其他隊伍看到什麼。</h3>
+            </div>
+            <img class="share-art" src="/img/routes/accent-share.jpg" alt="" width="280" height="160">
+          </div>
+          <p class="footer-note">這裡只顯示 ${escapeHtml(route.code)} 的觀察，按最新排列，約每五秒自動更新。不同線路的分享不會混在一起。提交時只需顯示名稱，不必輸入隊伍代碼。</p>
+          <div id="route-share-list"><p class="share-empty">正在載入分享…</p></div>
+        </aside>`;
 }
 
 function renderRouteEntrance(route) {
@@ -208,6 +265,7 @@ function serializeRouteRoles(roles) {
     tools: role.tools || "",
     mission: role.mission || "",
     bring: role.bring || "",
+    techElement: role.techElement || "",
     tone: role.tone || `r${(index % 4) + 1}`,
     icon: role.icon || ["⌕", "▭", "◎", "◉"][index % 4],
   }));
@@ -245,9 +303,13 @@ function renderRouteLearn(route) {
             <p class="kicker">本線路學習任務</p>
             <h2>按這條線路的參訪點，<br><span class="gold">一步一步展開。</span></h2>
           </div>
-          <p class="section-copy" style="color:#d8d0c2">以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。</p>
+          <figure class="section-illust">
+            <img src="/img/routes/header-tasks.jpg" alt="學生在參訪點觀察與記錄">
+          </figure>
         </div>
-        ${renderRouteTaskList(route.tasks)}
+        <p class="section-copy" style="color:#d8d0c2;max-width:62ch;margin-bottom:22px">以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。</p>
+        ${renderRouteTaskList(route.tasks, route.code)}
+        ${renderRouteShare(route)}
       </div>
     </section>
 
@@ -278,8 +340,11 @@ function renderRouteLearn(route) {
             <p class="kicker">把好奇心，分成不同專長。</p>
             <h2>每個角色，<br>都是重要線索。</h2>
           </div>
-          <p class="section-copy">以下角色卡按本線路的參訪點與建議學習重點編成。分組後抽一張角色卡，按你的任務在現場觀察與記錄。若行程註明由學校選一，角色卡會以選項方式列出，不會當成全部都去。</p>
+          <figure class="section-illust on-paper">
+            <img src="/img/routes/header-roles.jpg" alt="同學按角色分工觀察">
+          </figure>
         </div>
+        <p class="section-copy" style="max-width:62ch;margin:0 0 8px">以下角色卡按本線路的參訪點與建議學習重點編成。分組後抽一張角色卡，按你的任務在現場觀察與記錄。若行程註明由學校選一，角色卡會以選項方式列出，不會當成全部都去。</p>
       </div>
       <div class="wrap roles-layout">
         <div class="role-list" role="tablist" aria-label="角色卡" id="role-tabs"></div>
@@ -364,8 +429,9 @@ function renderRouteLearn(route) {
       </div>
     </section>
   </main>
-  <script>window.ROUTE_ROLES = ${serializeRouteRoles(route.roles)};</script>
+  <script>window.ROUTE_CODE = ${JSON.stringify(route.code)}; window.ROUTE_ROLES = ${serializeRouteRoles(route.roles)};</script>
   <script type="module" src="/js/home.js"></script>
+  <script type="module" src="/js/route-share.js"></script>
   ${siteFooter()}`;
 }
 

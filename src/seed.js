@@ -4,6 +4,8 @@ const { hashPassword } = require("./auth");
 const { EXCHANGE_ROUTES } = require("./routes-data");
 const { ROUTE_LEARNING_TASKS } = require("./route-tasks-data");
 const { ROUTE_ROLE_CARDS } = require("./route-roles-data");
+const { techElementForTask, techElementForRole } = require("./route-tech-data");
+const { mediaForTask } = require("./route-media-data");
 
 const DEMO_PASSWORD = "xuexi2026";
 
@@ -237,6 +239,7 @@ function seed(db, { reset = false } = {}) {
     seedExchangeRoutes(db);
     seedRouteTasks(db);
     seedRouteRoles(db);
+    fillRouteTaskMedia(db);
     return { seeded: false, reason: "already-populated" };
   }
   if (reset) clearAll(db);
@@ -356,6 +359,7 @@ function seed(db, { reset = false } = {}) {
   seedExchangeRoutes(db);
   seedRouteTasks(db);
   seedRouteRoles(db);
+  fillRouteTaskMedia(db);
   return { seeded: true, reset };
 }
 
@@ -392,14 +396,16 @@ function seedRouteTasks(db) {
   const insert = db.prepare(`
     INSERT INTO route_tasks (
       route_code, day_label, visit_point, task_text, learning_points_json,
-      alternative_group, alternative_label, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      alternative_group, alternative_label, tech_element, sort_order,
+      photo_src, photo_alt, photo_kind, photo_credit, photo_source_url, photo_license_url
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   db.exec("BEGIN");
   try {
     for (const [code, tasks] of Object.entries(ROUTE_LEARNING_TASKS)) {
       if (existing.has(code)) continue;
       tasks.forEach((item, index) => {
+        const media = mediaForTask(code, item.visitPoint) || {};
         insert.run(
           code,
           item.dayLabel || "",
@@ -408,7 +414,14 @@ function seedRouteTasks(db) {
           JSON.stringify(item.learningPoints || []),
           item.alternativeGroup || "",
           item.alternativeLabel || "",
-          index + 1
+          item.techElement || techElementForTask(code, item.visitPoint),
+          index + 1,
+          media.src || "",
+          media.alt || "",
+          media.kind || "",
+          media.credit || "",
+          media.sourceUrl || "",
+          media.licenseUrl || ""
         );
       });
     }
@@ -428,8 +441,8 @@ function seedRouteRoles(db) {
   );
   const insert = db.prepare(`
     INSERT INTO route_roles (
-      route_code, key, name, brief, tools, mission, bring, tone, icon, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      route_code, key, name, brief, tools, mission, bring, tone, icon, tech_element, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   db.exec("BEGIN");
   try {
@@ -446,9 +459,179 @@ function seedRouteRoles(db) {
           item.bring || "",
           item.tone || ROLE_TONES[index % ROLE_TONES.length],
           item.icon || ROLE_ICONS[index % ROLE_ICONS.length],
+          item.techElement || techElementForRole(code, item.key),
           index + 1
         );
       });
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+function fillRouteTechElements(db) {
+  const updateTask = db.prepare(
+    `UPDATE route_tasks
+        SET tech_element = ?
+      WHERE route_code = ? AND visit_point = ? AND tech_element IS NULL`
+  );
+  const updateRole = db.prepare(
+    `UPDATE route_roles
+        SET tech_element = ?
+      WHERE route_code = ? AND key = ? AND tech_element IS NULL`
+  );
+  db.exec("BEGIN");
+  try {
+    for (const [code, tasks] of Object.entries(ROUTE_LEARNING_TASKS)) {
+      for (const item of tasks) {
+        updateTask.run(techElementForTask(code, item.visitPoint), code, item.visitPoint);
+      }
+    }
+    for (const [code, roles] of Object.entries(ROUTE_ROLE_CARDS)) {
+      for (const item of roles) {
+        updateRole.run(techElementForRole(code, item.key), code, item.key);
+      }
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+const PREVIOUS_TASK_MEDIA_SRC = {
+  N1: {
+    "奧林匹克公園*（外觀鳥巢及水立方）": "/img/routes/n1-olympic-park.jpg",
+    "前門大街／王府井": "/img/routes/n1-qianmen.jpg",
+    "居庸關長城": "/img/routes/n1-juyongguan.jpg",
+    "當地一間小學": "/img/routes/illust-school.svg",
+    "孔廟和國子監博物館": "/img/routes/n1-guozijian.jpg",
+    "北京故宮博物院": "/img/routes/n1-gugong.jpg",
+    "周口店遺址博物館": "/img/routes/n1-zhoukoudian.jpg",
+    "中國考古博物館": "/img/routes/n1-archaeology.jpg",
+    "北京自然博物館": "/img/routes/n1-natural-history.jpg",
+    "北京植物園": "/img/routes/n1-botanical.jpg"
+  },
+  G1: {
+    "可持續發展企業（如垃圾焚燒發電廠或太陽能技術應用企業等）": "/img/routes/illust-enterprise.svg",
+    "廣州市海珠濕地公園#": "/img/routes/g1-haizhu.jpg",
+    "其他位於廣州的濕地公園#": "/img/routes/illust-wetland.svg",
+    "當地一間小學": "/img/routes/illust-school.svg",
+    "雲溪植物園": "/img/routes/g1-yunxi.jpg",
+    "有機種植農場（如東升有機農場）／農業企業": "/img/routes/illust-farm.svg"
+  },
+  G2: {
+    "綠色農產品企業": "/img/routes/illust-agri-tech.svg",
+    "惠東海龜國家級自然保護區#": "/img/routes/g2-turtle.jpg",
+    "惠州西湖#": "/img/routes/g2-westlake.jpg",
+    "惠州科技館": "/img/routes/g2-science-museum.jpg"
+  },
+  G3: {
+    "大鵬半島國家地質公園博物館#": "/img/routes/g3-geopark-museum.jpg",
+    "大鵬古城及大鵬古城博物館": "/img/routes/g3-dapeng-fortress.jpg"
+  },
+  G4: {
+    "南風古灶及製陶廳（參與製作陶藝）": "/img/routes/g4-nanfeng.jpg",
+    "佛山祖廟": "/img/routes/g4-zumiao.jpg"
+  },
+  G5: {
+    "粵劇藝術博物館（位於廣州市荔灣區新館）": "/img/routes/g5-opera-museum.jpg",
+    "粵劇活動中心（紅線女藝術中心）": "/img/routes/illust-art-center.svg",
+    "廣東省博物館（新館）": "/img/routes/g5-gd-museum.jpg",
+    "南風古灶、廣東石灣陶瓷博物館及石灣公仔街": "/img/routes/g4-nanfeng.jpg",
+    "佛山祖廟": "/img/routes/g4-zumiao.jpg"
+  },
+  G6: {
+    "黃埔古港、黃埔及歷史陳列館": "/img/routes/g6-huangpu-port.jpg",
+    "廣州十三行博物館": "/img/routes/g6-thirteen-hongs.jpg",
+    "南越王博物院": "/img/routes/g6-nanyue.jpg",
+    "南漢二陵博物館": "/img/routes/g6-nanhan.jpg",
+    "先賢寺": "/img/routes/g6-xianxian.jpg",
+    "懷聖寺": "/img/routes/g6-huaisheng.jpg"
+  },
+  G7: {
+    "黃埔軍校舊址*": "/img/routes/g7-whampoa.jpg",
+    "辛亥革命紀念館*": "/img/routes/g7-xinhai.jpg",
+    "孫中山大元帥府紀念館*": "/img/routes/g7-marshal.jpg",
+    "中山紀念堂*": "/img/routes/g7-memorial-hall.jpg",
+    "黃花崗七十二烈士陵園*": "/img/routes/g7-huanghuagang.jpg",
+    "廣州市文化館": "/img/routes/g7-cultural-center.jpg"
+  },
+  G8: {
+    "中山紀念堂*": "/img/routes/g7-memorial-hall.jpg",
+    "沙面建築群": "/img/routes/g8-shamian.jpg",
+    "廣州近代史博物館*": "/img/routes/g8-modern-history.jpg",
+    "陳家祠": "/img/routes/g8-chen-clan.jpg",
+    "嶺南印象園": "/img/routes/g8-lingnan.jpg",
+    "城隍廟": "/img/routes/g8-chenghuang.jpg",
+    "廣州博物館": "/img/routes/g8-zhenhai.jpg",
+    "廣州大佛寺": "/img/routes/g8-dafo.jpg",
+    "西關大屋": "/img/routes/g8-xiguan.jpg"
+  },
+  G10: {
+    "威遠炮台*": "/img/routes/g10-weiyuan.jpg",
+    "虎門林則徐紀念館*及銷煙池": "/img/routes/g10-linzexu.jpg",
+    "海戰博物館": "/img/routes/g10-seabattle.jpg",
+    "當地一間小學／中學": "/img/routes/illust-school.svg",
+    "詹園": "/img/routes/illust-garden.svg",
+    "中山故居紀念館（翠亨村）*": "/img/routes/g10-cuiheng.jpg"
+  },
+  G11: {
+    "大芬美術館": "/img/routes/g11-dafen-museum.jpg",
+    "大芬油畫村": "/img/routes/g11-dafen-village.jpg",
+    "深圳當代藝術館與城市規劃館*": "/img/routes/g11-mocape.jpg",
+    "關山月美術館": "/img/routes/g11-guan.jpg"
+  },
+  G13: {
+    "澹浮院": "/img/routes/illust-garden.svg",
+    "陳慈黌故居": "/img/routes/g13-chen-cihong.jpg",
+    "韓文公祠": "/img/routes/g13-hanyu.jpg",
+    "大吳泥塑博物館": "/img/routes/illust-workshop.svg",
+    "百師園創意館及陶瓷工作坊": "/img/routes/illust-workshop.svg",
+    "廣濟橋": "/img/routes/g13-guangji.jpg",
+    "牌坊街及古城": "/img/routes/g13-paifang.jpg",
+    "當地一間小學／中學": "/img/routes/illust-school.svg"
+  },
+  G14: {
+    "陽元山及天生橋#（全程需步行約2小時）": "/img/routes/g14-yangyuan.jpg",
+    "韶關市五馬寨農業科技推廣中心": "/img/routes/illust-agri-tech.svg",
+    "臥龍崗原始森林景區#（全程需步行約2.5小時）": "/img/routes/illust-forest.svg",
+    "地質博物館": "/img/routes/illust-museum.svg",
+    "當地一間中學": "/img/routes/illust-school.svg",
+    "生態保育機構／企業（如南嶺生態系統與生物多樣性研究院（韶關）、粵北生態環境研究院或生態循環工廠等）": "/img/routes/illust-eco.svg",
+    "錦石岩（全程需步行約2小時）": "/img/routes/g14-jinshi.jpg"
+  }
+};
+
+function fillRouteTaskMedia(db) {
+  const update = db.prepare(
+    `UPDATE route_tasks
+        SET photo_src = ?, photo_alt = ?, photo_kind = ?, photo_credit = ?,
+            photo_source_url = ?, photo_license_url = ?
+      WHERE route_code = ? AND visit_point = ?
+        AND (photo_src IS NULL OR photo_src = '' OR photo_src = ?)`
+  );
+  db.exec("BEGIN");
+  try {
+    for (const [code, tasks] of Object.entries(ROUTE_LEARNING_TASKS)) {
+      for (const item of tasks) {
+        const media = mediaForTask(code, item.visitPoint);
+        if (!media?.src) continue;
+        const previousSrc = (PREVIOUS_TASK_MEDIA_SRC[code] || {})[item.visitPoint] || "";
+        update.run(
+          media.src,
+          media.alt || "",
+          media.kind || "",
+          media.credit || "",
+          media.sourceUrl || "",
+          media.licenseUrl || "",
+          code,
+          item.visitPoint,
+          previousSrc
+        );
+      }
     }
     db.exec("COMMIT");
   } catch (error) {
@@ -481,7 +664,7 @@ function runCli() {
   db.close();
 }
 
-module.exports = { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, DEMO_PASSWORD };
+module.exports = { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia, DEMO_PASSWORD };
 
 if (require.main === module) {
   runCli();

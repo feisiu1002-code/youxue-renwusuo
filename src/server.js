@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
 const { openDatabase } = require("./db");
-const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles } = require("./seed");
+const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia } = require("./seed");
 const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
 const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid } = require("./public-pages");
@@ -23,6 +23,8 @@ seed(db);
 seedExchangeRoutes(db);
 seedRouteTasks(db);
 seedRouteRoles(db);
+fillRouteTechElements(db);
+fillRouteTaskMedia(db);
 ensureTeamCodes(db);
 
 function ensureTeamCodes(database) {
@@ -294,6 +296,13 @@ function mapRouteTask(row) {
     learningPoints: parseJson(row.learning_points_json, []),
     alternativeGroup: row.alternative_group || "",
     alternativeLabel: row.alternative_label || "",
+    techElement: row.tech_element || "",
+    photoSrc: row.photo_src || "",
+    photoAlt: row.photo_alt || "",
+    photoKind: row.photo_kind || "",
+    photoCredit: row.photo_credit || "",
+    photoSourceUrl: row.photo_source_url || "",
+    photoLicenseUrl: row.photo_license_url || "",
     sortOrder: row.sort_order,
   };
 }
@@ -319,6 +328,7 @@ function mapRouteRole(row) {
     bring: row.bring || "",
     tone: row.tone || `r${(index % 4) + 1}`,
     icon: row.icon || ["⌕", "▭", "◎", "◉"][index % 4],
+    techElement: row.tech_element || "",
     sortOrder,
   };
 }
@@ -349,6 +359,90 @@ app.get("/api/routes/:code", (req, res) => {
   const route = findRouteByCode(req.params.code);
   if (!route) return res.status(404).json({ error: "找不到這條交流線路。" });
   res.json({ route });
+});
+
+function mapRouteAnswer(row) {
+  return {
+    id: row.id,
+    routeCode: row.route_code,
+    taskId: row.task_id,
+    visitPoint: row.visit_point || "",
+    displayName: row.display_name,
+    body: row.body,
+    createdAt: row.created_at,
+  };
+}
+
+function loadRouteAnswers(code) {
+  return db
+    .prepare(
+      `SELECT * FROM route_answers
+        WHERE route_code = ?
+        ORDER BY datetime(created_at) DESC, id DESC`
+    )
+    .all(code)
+    .map(mapRouteAnswer);
+}
+
+app.get("/api/routes/:code/answers", (req, res) => {
+  const route = findRouteByCode(req.params.code);
+  if (!route) return res.status(404).json({ error: "找不到這條交流線路。" });
+  res.json({ answers: loadRouteAnswers(route.code) });
+});
+
+app.post("/api/routes/:code/answers", (req, res) => {
+  const route = findRouteByCode(req.params.code);
+  if (!route) return res.status(404).json({ error: "找不到這條交流線路。" });
+  const displayName = String(req.body?.displayName ?? req.body?.display_name ?? "").trim();
+  const body = String(req.body?.body ?? "").trim();
+  if (!displayName) return res.status(400).json({ error: "請填寫顯示名稱（隊伍或小組名稱）。" });
+  if (displayName.length > 40) return res.status(400).json({ error: "顯示名稱請勿超過 40 個字。" });
+  if (!body) return res.status(400).json({ error: "請填寫觀察紀錄。" });
+  if (body.length > 2000) return res.status(400).json({ error: "觀察紀錄請勿超過 2000 個字。" });
+  let taskId = null;
+  let visitPoint = String(req.body?.visitPoint ?? req.body?.visit_point ?? "").trim();
+  const rawTaskId = req.body?.taskId ?? req.body?.task_id;
+  if (rawTaskId != null && rawTaskId !== "") {
+    const parsedId = Number(rawTaskId);
+    if (!Number.isInteger(parsedId) || parsedId <= 0) {
+      return res.status(400).json({ error: "任務編號不正確。" });
+    }
+    const task = db
+      .prepare("SELECT id, visit_point FROM route_tasks WHERE id = ? AND route_code = ?")
+      .get(parsedId, route.code);
+    if (!task) return res.status(400).json({ error: "找不到這項本線路任務。" });
+    taskId = task.id;
+    visitPoint = task.visit_point || visitPoint;
+  }
+  const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
+  const recent = db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM route_answers
+        WHERE route_code = ? AND display_name = ? AND created_at >= ?`
+    )
+    .get(route.code, displayName, since);
+  if (recent.n >= 20) {
+    return res.status(429).json({ error: "提交次數較多，請稍後再試。" });
+  }
+  const result = db
+    .prepare(
+      `INSERT INTO route_answers (route_code, task_id, visit_point, display_name, body, created_at)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    )
+    .run(route.code, taskId, visitPoint, displayName, body, nowIso());
+  const row = db.prepare("SELECT * FROM route_answers WHERE id = ?").get(result.lastInsertRowid);
+  res.status(201).json({ answer: mapRouteAnswer(row) });
+});
+
+app.delete("/api/admin/route-answers/:id", requireAuth("admin"), (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id <= 0) {
+    return res.status(400).json({ error: "找不到這則分享。" });
+  }
+  const row = db.prepare("SELECT * FROM route_answers WHERE id = ?").get(id);
+  if (!row) return res.status(404).json({ error: "找不到這則分享。" });
+  db.prepare("DELETE FROM route_answers WHERE id = ?").run(id);
+  res.json({ deleted: true, id, routeCode: row.route_code });
 });
 
 app.post("/api/auth/login", (req, res) => {
@@ -508,6 +602,7 @@ app.get("/api/admin/home", requireAuth("admin"), (req, res) => {
       ...route,
       tasks: loadRouteTasks(route.code),
       roles: loadRouteRoles(route.code),
+      answers: loadRouteAnswers(route.code),
     })),
   });
 });
@@ -569,6 +664,13 @@ function parseRouteTasks(items) {
     const taskText = String(item?.taskText ?? item?.task_text ?? "");
     const alternativeGroup = String(item?.alternativeGroup ?? item?.alternative_group ?? "").trim();
     const alternativeLabel = String(item?.alternativeLabel ?? item?.alternative_label ?? "").trim();
+    const techElement = String(item?.techElement ?? item?.tech_element ?? "");
+    const photoSrc = String(item?.photoSrc ?? item?.photo_src ?? "").trim();
+    const photoAlt = String(item?.photoAlt ?? item?.photo_alt ?? "");
+    const photoKind = String(item?.photoKind ?? item?.photo_kind ?? "").trim();
+    const photoCredit = String(item?.photoCredit ?? item?.photo_credit ?? "");
+    const photoSourceUrl = String(item?.photoSourceUrl ?? item?.photo_source_url ?? "").trim();
+    const photoLicenseUrl = String(item?.photoLicenseUrl ?? item?.photo_license_url ?? "").trim();
     const learningPoints = parseObjectives(item?.learningPoints ?? item?.learning_points, []);
     if (!visitPoint) {
       return { error: `請填寫第 ${index + 1} 項任務的參訪點。` };
@@ -580,6 +682,13 @@ function parseRouteTasks(items) {
       learningPoints,
       alternativeGroup,
       alternativeLabel,
+      techElement,
+      photoSrc,
+      photoAlt,
+      photoKind,
+      photoCredit,
+      photoSourceUrl,
+      photoLicenseUrl,
       sortOrder: Number.isFinite(Number(item?.sortOrder)) ? Number(item.sortOrder) : index + 1,
     });
   }
@@ -590,8 +699,9 @@ function replaceRouteTasks(code, tasks) {
   const insert = db.prepare(`
     INSERT INTO route_tasks (
       route_code, day_label, visit_point, task_text, learning_points_json,
-      alternative_group, alternative_label, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      alternative_group, alternative_label, tech_element, sort_order,
+      photo_src, photo_alt, photo_kind, photo_credit, photo_source_url, photo_license_url
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   db.exec("BEGIN");
   try {
@@ -605,7 +715,14 @@ function replaceRouteTasks(code, tasks) {
         JSON.stringify(item.learningPoints || []),
         item.alternativeGroup || "",
         item.alternativeLabel || "",
-        item.sortOrder || index + 1
+        item.techElement || "",
+        item.sortOrder || index + 1,
+        item.photoSrc || "",
+        item.photoAlt || "",
+        item.photoKind || "",
+        item.photoCredit || "",
+        item.photoSourceUrl || "",
+        item.photoLicenseUrl || ""
       );
     }
     db.exec("COMMIT");
@@ -626,6 +743,7 @@ function parseRouteRoles(items) {
     const bring = String(item?.bring ?? "");
     const tone = String(item?.tone ?? "").trim();
     const icon = String(item?.icon ?? "").trim();
+    const techElement = String(item?.techElement ?? item?.tech_element ?? "");
     let key = String(item?.key ?? "").trim();
     if (!name) {
       return { error: `請填寫第 ${index + 1} 張角色卡的名稱。` };
@@ -642,6 +760,7 @@ function parseRouteRoles(items) {
       bring,
       tone,
       icon,
+      techElement,
       sortOrder: Number.isFinite(Number(item?.sortOrder)) ? Number(item.sortOrder) : index + 1,
     });
   }
@@ -654,8 +773,8 @@ const ROLE_ICONS = ["⌕", "▭", "◎", "◉"];
 function replaceRouteRoles(code, roles) {
   const insert = db.prepare(`
     INSERT INTO route_roles (
-      route_code, key, name, brief, tools, mission, bring, tone, icon, sort_order
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      route_code, key, name, brief, tools, mission, bring, tone, icon, tech_element, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `);
   db.exec("BEGIN");
   try {
@@ -671,6 +790,7 @@ function replaceRouteRoles(code, roles) {
         item.bring || "",
         item.tone || ROLE_TONES[index % ROLE_TONES.length],
         item.icon || ROLE_ICONS[index % ROLE_ICONS.length],
+        item.techElement || "",
         item.sortOrder || index + 1
       );
     }

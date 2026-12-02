@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 280" width="640" height="280" role="img" aria-label="四位同學分工觀察的插圖">
+  <defs>
+    <filter id="header_roles_grain" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a"><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+    </filter>
+  </defs>
+  <g filter="url(#header_roles_grain)">
+
+    <rect width="640" height="280" fill="#f3eee3"/>
+    <path d="M0 200 C200 170 400 210 640 180 L640 280 L0 280Z" fill="#d9cbb3"/>
+    <g>
+      <rect x="70" y="110" width="44" height="72" rx="14" fill="#315c45"/>
+      <circle cx="92" cy="98" r="14" fill="#efd0a8"/>
+      <rect x="200" y="120" width="44" height="72" rx="14" fill="#5b6f80"/>
+      <circle cx="222" cy="108" r="14" fill="#f0d0aa"/>
+      <rect x="340" y="112" width="44" height="72" rx="14" fill="#c5664c"/>
+      <circle cx="362" cy="100" r="14" fill="#e8c39a"/>
+      <rect x="470" y="118" width="44" height="72" rx="14" fill="#e8bd61"/>
+      <circle cx="492" cy="106" r="14" fill="#f3d2ad"/>
+    </g>
+    <rect x="160" y="160" width="36" height="24" rx="2" fill="#f7f1e4" stroke="#7a6b55"/>
+    <circle cx="400" cy="150" r="12" fill="none" stroke="#244936" stroke-width="4"/>
+    <rect x="520" y="150" width="28" height="36" rx="2" fill="#f8f5ee" stroke="#8a7b66"/>
+
+  </g>
+</svg>

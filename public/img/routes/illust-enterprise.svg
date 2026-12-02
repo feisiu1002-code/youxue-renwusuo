@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" width="800" height="500" role="img" aria-label="可持續發展企業示意插圖，並非某一指定工廠的實景">
+  <defs>
+    <filter id="illust_enterprise_grain" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n"/>
+      <feColorMatrix type="saturate" values="0" in="n" result="g"/>
+      <feComponentTransfer in="g" result="a"><feFuncA type="linear" slope="0.07"/></feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="a" mode="multiply"/>
+    </filter>
+  </defs>
+  <g filter="url(#illust_enterprise_grain)">
+
+    <rect width="800" height="500" fill="#e7dcc8"/>
+    <path d="M0 340 C200 300 400 320 800 280 L800 500 L0 500Z" fill="#d4c6ad"/>
+    <rect x="80" y="220" width="220" height="160" fill="#c9b89a"/>
+    <rect x="300" y="180" width="180" height="200" fill="#d8c3a4"/>
+    <rect x="480" y="240" width="160" height="140" fill="#c9b496"/>
+    <rect x="110" y="250" width="40" height="50" fill="#607987" opacity=".7"/>
+    <rect x="170" y="250" width="40" height="50" fill="#607987" opacity=".7"/>
+    <rect x="230" y="250" width="40" height="50" fill="#607987" opacity=".7"/>
+    <rect x="330" y="210" width="50" height="60" fill="#8b9aa3"/>
+    <rect x="410" y="210" width="50" height="60" fill="#8b9aa3"/>
+    <polygon points="90,220 190,160 290,220" fill="#7a5a48"/>
+    <polygon points="300,180 390,120 480,180" fill="#6b4a3a"/>
+    <!-- solar -->
+    <g transform="translate(520,150)">
+      <rect x="0" y="20" width="90" height="50" fill="#315c45" transform="skewX(-18)"/>
+      <path d="M0 20 l90 0 l-20 50 l-90 0z" fill="#244936" opacity=".0"/>
+      <g stroke="#e8bd61" stroke-width="1.2" opacity=".7" fill="none">
+        <path d="M8 28 h70 M8 40 h70 M8 52 h70"/>
+        <path d="M25 22 v50 M48 22 v50 M70 22 v50"/>
+      </g>
+    </g>
+    <rect x="150" y="140" width="16" height="80" fill="#7a5a48"/>
+    <ellipse cx="158" cy="130" rx="22" ry="16" fill="#315c45" opacity=".45"/>
+    <ellipse cx="700" cy="200" rx="70" ry="50" fill="#315c45" opacity=".2"/>
+    <rect x="690" y="230" width="12" height="80" fill="#6a5340"/>
+
+  </g>
+</svg>
