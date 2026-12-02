@@ -2,6 +2,8 @@ const fs = require("node:fs");
 const { openDatabase, DB_PATH } = require("./db");
 const { hashPassword } = require("./auth");
 const { EXCHANGE_ROUTES } = require("./routes-data");
+const { ROUTE_LEARNING_TASKS } = require("./route-tasks-data");
+const { ROUTE_ROLE_CARDS } = require("./route-roles-data");
 
 const DEMO_PASSWORD = "xuexi2026";
 
@@ -220,6 +222,8 @@ function clearAll(db) {
     "roles",
     "tours",
     "modules",
+    "route_tasks",
+    "route_roles",
     "exchange_routes",
   ];
   db.exec("PRAGMA foreign_keys = OFF;");
@@ -231,6 +235,8 @@ function seed(db, { reset = false } = {}) {
   const count = db.prepare("SELECT COUNT(*) AS n FROM users").get().n;
   if (count > 0 && !reset) {
     seedExchangeRoutes(db);
+    seedRouteTasks(db);
+    seedRouteRoles(db);
     return { seeded: false, reason: "already-populated" };
   }
   if (reset) clearAll(db);
@@ -348,6 +354,8 @@ function seed(db, { reset = false } = {}) {
   }
 
   seedExchangeRoutes(db);
+  seedRouteTasks(db);
+  seedRouteRoles(db);
   return { seeded: true, reset };
 }
 
@@ -376,6 +384,79 @@ function seedExchangeRoutes(db) {
   return { count: EXCHANGE_ROUTES.length };
 }
 
+
+function seedRouteTasks(db) {
+  const existing = new Set(
+    db.prepare("SELECT DISTINCT route_code FROM route_tasks").all().map((row) => row.route_code)
+  );
+  const insert = db.prepare(`
+    INSERT INTO route_tasks (
+      route_code, day_label, visit_point, task_text, learning_points_json,
+      alternative_group, alternative_label, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  db.exec("BEGIN");
+  try {
+    for (const [code, tasks] of Object.entries(ROUTE_LEARNING_TASKS)) {
+      if (existing.has(code)) continue;
+      tasks.forEach((item, index) => {
+        insert.run(
+          code,
+          item.dayLabel || "",
+          item.visitPoint,
+          item.taskText || "",
+          JSON.stringify(item.learningPoints || []),
+          item.alternativeGroup || "",
+          item.alternativeLabel || "",
+          index + 1
+        );
+      });
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+const ROLE_TONES = ["r1", "r2", "r3", "r4"];
+const ROLE_ICONS = ["⌕", "▭", "◎", "◉"];
+
+function seedRouteRoles(db) {
+  const existing = new Set(
+    db.prepare("SELECT DISTINCT route_code FROM route_roles").all().map((row) => row.route_code)
+  );
+  const insert = db.prepare(`
+    INSERT INTO route_roles (
+      route_code, key, name, brief, tools, mission, bring, tone, icon, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  db.exec("BEGIN");
+  try {
+    for (const [code, roles] of Object.entries(ROUTE_ROLE_CARDS)) {
+      if (existing.has(code)) continue;
+      roles.forEach((item, index) => {
+        insert.run(
+          code,
+          item.key,
+          item.name,
+          item.brief || "",
+          item.tools || "",
+          item.mission || "",
+          item.bring || "",
+          item.tone || ROLE_TONES[index % ROLE_TONES.length],
+          item.icon || ROLE_ICONS[index % ROLE_ICONS.length],
+          index + 1
+        );
+      });
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
 function runCli() {
   const reset = process.argv.includes("--reset");
   if (reset && fs.existsSync(DB_PATH)) {
@@ -400,7 +481,7 @@ function runCli() {
   db.close();
 }
 
-module.exports = { seed, seedExchangeRoutes, DEMO_PASSWORD };
+module.exports = { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, DEMO_PASSWORD };
 
 if (require.main === module) {
   runCli();

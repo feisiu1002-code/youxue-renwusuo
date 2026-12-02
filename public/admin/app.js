@@ -119,14 +119,79 @@ function paintNav() {
 function panel() { return document.getElementById("panel"); }
 
 
+function taskEditorHtml(task = {}) {
+  return `
+        <div class="task-edit">
+          <div class="route-edit-grid">
+            <div class="field"><label>日程標示</label><input type="text" name="dayLabel" value="${escapeHtml(task.dayLabel || "")}" placeholder="例如：第一天上午"></div>
+            <div class="field"><label>參訪點</label><input type="text" name="visitPoint" value="${escapeHtml(task.visitPoint || "")}" required placeholder="參訪點名稱"></div>
+          </div>
+          <div class="field"><label>任務指示</label><textarea name="taskText" style="min-height:90px">${escapeHtml(task.taskText || "")}</textarea></div>
+          <div class="field"><label>建議學習重點（一行一項）</label><textarea name="learningPoints" style="min-height:90px">${escapeHtml((task.learningPoints || []).join("\n"))}</textarea></div>
+          <div class="route-edit-grid">
+            <div class="field"><label>選項組別（同一組即為「選一」）</label><input type="text" name="alternativeGroup" value="${escapeHtml(task.alternativeGroup || "")}" placeholder="例如：G1-D1-PM"></div>
+            <div class="field"><label>選項標籤</label><input type="text" name="alternativeLabel" value="${escapeHtml(task.alternativeLabel || "")}" placeholder="例如：選項一"></div>
+          </div>
+          <button class="btn ghost small" type="button" data-remove-task>移除此任務</button>
+        </div>`;
+}
+
+function collectRouteTasks(form) {
+  return [...form.querySelectorAll(".task-edit")].map((block, index) => ({
+    dayLabel: block.querySelector('[name="dayLabel"]').value.trim(),
+    visitPoint: block.querySelector('[name="visitPoint"]').value.trim(),
+    taskText: block.querySelector('[name="taskText"]').value,
+    learningPoints: String(block.querySelector('[name="learningPoints"]').value || "")
+      .split("\n")
+      .map((item) => item.trim())
+      .filter(Boolean),
+    alternativeGroup: block.querySelector('[name="alternativeGroup"]').value.trim(),
+    alternativeLabel: block.querySelector('[name="alternativeLabel"]').value.trim(),
+    sortOrder: index + 1,
+  }));
+}
+
+function roleEditorHtml(role = {}) {
+  return `
+        <div class="task-edit" data-role-edit>
+          <input type="hidden" name="roleKey" value="${escapeHtml(role.key || "")}">
+          <input type="hidden" name="roleTone" value="${escapeHtml(role.tone || "")}">
+          <input type="hidden" name="roleIcon" value="${escapeHtml(role.icon || "")}">
+          <div class="route-edit-grid">
+            <div class="field"><label>角色名稱</label><input type="text" name="roleName" value="${escapeHtml(role.name || "")}" required placeholder="例如：濕地生態觀察員"></div>
+            <div class="field"><label>簡短說明</label><input type="text" name="roleBrief" value="${escapeHtml(role.brief || "")}" placeholder="一句話說明這個角色"></div>
+          </div>
+          <div class="field"><label>工具行</label><input type="text" name="roleTools" value="${escapeHtml(role.tools || "")}" placeholder="例如：觀察卡 × 筆記本"></div>
+          <div class="field"><label>你的任務</label><textarea name="roleMission" style="min-height:90px">${escapeHtml(role.mission || "")}</textarea></div>
+          <div class="field"><label>帶回隊上的發現</label><textarea name="roleBring" style="min-height:70px">${escapeHtml(role.bring || "")}</textarea></div>
+          <button class="btn ghost small" type="button" data-remove-role>移除此角色卡</button>
+        </div>`;
+}
+
+function collectRouteRoles(form) {
+  return [...form.querySelectorAll("[data-role-edit]")].map((block, index) => ({
+    key: block.querySelector('[name="roleKey"]').value.trim(),
+    name: block.querySelector('[name="roleName"]').value.trim(),
+    brief: block.querySelector('[name="roleBrief"]').value,
+    tools: block.querySelector('[name="roleTools"]').value,
+    mission: block.querySelector('[name="roleMission"]').value,
+    bring: block.querySelector('[name="roleBring"]').value,
+    tone: block.querySelector('[name="roleTone"]').value.trim(),
+    icon: block.querySelector('[name="roleIcon"]').value.trim(),
+    sortOrder: index + 1,
+  }));
+}
+
 function renderRoutes() {
   const routes = state.routes || [];
   const forms = routes
-    .map(
-      (route) => `
+    .map((route) => {
+      const tasks = (route.tasks || []).map((item) => taskEditorHtml(item)).join("");
+      const roles = (route.roles || []).map((item) => roleEditorHtml(item)).join("");
+      return `
       <form class="card route-edit-card" data-code="${escapeHtml(route.code)}">
         <h3>${escapeHtml(route.code)}　${escapeHtml(route.title)}</h3>
-        <p class="footer-note">入口路徑（不能更改）：<code>${escapeHtml(route.path)}</code>　<a href="${escapeHtml(route.path)}" target="_blank" rel="noopener">開啟入口</a></p>
+        <p class="footer-note">入口路徑（不能更改）：<code>${escapeHtml(route.path)}</code>　<a href="${escapeHtml(route.path)}" target="_blank" rel="noopener">開啟入口</a>　·　<a href="${escapeHtml(route.learnPath)}" target="_blank" rel="noopener">開啟任務學習頁</a></p>
         <div class="field"><label>線路名稱</label><input type="text" name="title" value="${escapeHtml(route.title)}" required></div>
         <div class="route-edit-grid">
           <div class="field"><label>顯示編號</label><input type="text" name="codeLabel" value="${escapeHtml(route.codeLabel || route.code)}" placeholder="例如：G1A / G1B"></div>
@@ -136,29 +201,70 @@ function renderRoutes() {
         </div>
         <div class="field"><label>備註</label><textarea name="note">${escapeHtml(route.note || "")}</textarea></div>
         <div class="field"><label>學習目標（一行一項）</label><textarea name="objectives" style="min-height:140px">${escapeHtml((route.objectives || []).join("\n"))}</textarea></div>
+        <div class="route-task-editor">
+          <h4>本線路學習任務</h4>
+          <p class="footer-note">可修改參訪點、日程標示、任務指示與學習重點。同一選項組別的任務會在學習頁顯示為「由學校選一」。儲存後，該線路的任務學習頁會同步更新。</p>
+          <div class="task-edit-list">${tasks}</div>
+          <button class="btn ghost small" type="button" data-add-task>新增任務</button>
+        </div>
+        <div class="route-task-editor route-role-editor">
+          <h4>本線路角色卡</h4>
+          <p class="footer-note">可修改角色名稱、簡短說明、工具行、任務指示與「帶回隊上的發現」。儲存後，該線路的任務學習頁角色卡會同步更新。角色任務應只使用本線路的參訪點與建議學習重點；由學校選一的地點請以選項方式寫出。</p>
+          <div class="role-edit-list">${roles}</div>
+          <button class="btn ghost small" type="button" data-add-role>新增角色卡</button>
+        </div>
         <button class="btn small" type="submit">儲存</button>
         <p class="okmsg" hidden></p><p class="error" hidden></p>
-      </form>`
-    )
+      </form>`;
+    })
     .join("");
   panel().innerHTML = `
     <p class="kicker">後台</p>
     <h2>交流線路入口</h2>
-    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註與學習目標。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
+    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註、學習目標，以及各線路的學習任務與角色卡。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
     <div class="stack">${forms || "<p>尚未載入線路。</p>"}</div>
     <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。修改儲存後，首頁目錄、線路入口與任務學習頁會同步更新。</p>`;
   panel().querySelectorAll("form[data-code]").forEach((form) => {
+    form.addEventListener("click", (event) => {
+      if (event.target.closest("[data-add-task]")) {
+        event.preventDefault();
+        form.querySelector(".task-edit-list").insertAdjacentHTML("beforeend", taskEditorHtml());
+      }
+      if (event.target.closest("[data-add-role]")) {
+        event.preventDefault();
+        form.querySelector(".role-edit-list").insertAdjacentHTML("beforeend", roleEditorHtml());
+      }
+      const removeTask = event.target.closest("[data-remove-task]");
+      if (removeTask) {
+        event.preventDefault();
+        removeTask.closest(".task-edit")?.remove();
+      }
+      const removeRole = event.target.closest("[data-remove-role]");
+      if (removeRole) {
+        event.preventDefault();
+        removeRole.closest("[data-role-edit]")?.remove();
+      }
+    });
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const ok = form.querySelector(".okmsg");
       const err = form.querySelector(".error");
       ok.hidden = true;
       err.hidden = true;
-      const body = Object.fromEntries(new FormData(form).entries());
-      body.objectives = String(body.objectives || "")
-        .split("\n")
-        .map((item) => item.trim())
-        .filter(Boolean);
+      const body = {
+        title: form.querySelector('[name="title"]').value,
+        codeLabel: form.querySelector('[name="codeLabel"]').value,
+        place: form.querySelector('[name="place"]').value,
+        duration: form.querySelector('[name="duration"]').value,
+        audience: form.querySelector('[name="audience"]').value,
+        note: form.querySelector('[name="note"]').value,
+        objectives: String(form.querySelector('[name="objectives"]').value || "")
+          .split("\n")
+          .map((item) => item.trim())
+          .filter(Boolean),
+        tasks: collectRouteTasks(form),
+        roles: collectRouteRoles(form),
+      };
       try {
         const result = await api(`/api/admin/routes/${encodeURIComponent(form.dataset.code)}`, {
           method: "PUT",

@@ -770,6 +770,79 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
   padding-bottom: 8px;
 }
 .admin-route-table td code { font-size: 13px; }
+
+.learn-task-list { display: grid; gap: 22px; margin-top: 8px; }
+.learn-task {
+  background: #f8f5ee;
+  color: var(--ink);
+  border-radius: 0.7rem;
+  padding: 22px 22px 18px;
+}
+.learn-task h3 {
+  font-size: 22px;
+  margin: 4px 0 0;
+  color: var(--moss-dark);
+}
+.learn-task .scene-box { margin-top: 14px; }
+.task-day {
+  margin: 0 0 4px;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+.task-option-label {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f3e7df;
+  color: var(--terracotta);
+  font-size: 12px;
+  font-weight: 700;
+}
+.task-points { margin-top: 14px; }
+.task-points strong { display: block; font-size: 13px; margin-bottom: 6px; }
+.task-points ul { margin: 0; padding-left: 1.2em; }
+.task-points li { margin: 4px 0; color: var(--ink-soft); }
+.learn-alt-group {
+  background: rgba(248, 245, 238, 0.12);
+  border: 1px dashed #7d8b82;
+  border-radius: 0.8rem;
+  padding: 18px;
+}
+.moss-block .learn-alt-group > .task-day { color: #d8d0c2; }
+.task-alt-banner {
+  margin: 0 0 14px;
+  font-weight: 700;
+  color: #f3e7df;
+}
+.learn-alt-grid { display: grid; gap: 16px; }
+@media (min-width: 901px) {
+  .learn-alt-grid { grid-template-columns: 1fr 1fr; }
+  .learn-alt-grid:has(> :nth-child(3)) { grid-template-columns: 1fr; }
+}
+.task-footnotes {
+  margin: 8px 0 0;
+  padding-left: 1.2em;
+  color: #d8d0c2;
+  font-size: 13px;
+}
+.task-footnotes li { margin: 4px 0; }
+.route-task-editor {
+  margin: 20px 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+.route-task-editor h4 { margin: 0 0 8px; }
+.task-edit-list { display: grid; gap: 14px; margin: 12px 0; }
+.role-edit-list { display: grid; gap: 14px; margin: 12px 0; }
+.task-edit {
+  background: #f8f5ee;
+  border: 1px solid var(--line);
+  border-radius: 0.6rem;
+  padding: 8px 14px 14px;
+}
 .route-edit-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;

@@ -93,6 +93,85 @@ function routeMeta(route) {
     </ul>`;
 }
 
+
+function alternativeCountLabel(count) {
+  if (count === 3) return "由學校從以下三項選一";
+  if (count === 2) return "由學校從以下兩項選一";
+  return `由學校從以下${count}項選一`;
+}
+
+function groupRouteTasks(tasks) {
+  const groups = [];
+  const seen = new Map();
+  for (const item of tasks || []) {
+    const key = item.alternativeGroup || "";
+    if (key) {
+      if (!seen.has(key)) {
+        const group = { type: "alternatives", key, dayLabel: item.dayLabel || "", items: [] };
+        seen.set(key, group);
+        groups.push(group);
+      }
+      seen.get(key).items.push(item);
+    } else {
+      groups.push({ type: "single", dayLabel: item.dayLabel || "", items: [item] });
+    }
+  }
+  return groups;
+}
+
+function renderTaskCard(task, { optionLabel } = {}) {
+  const points = (task.learningPoints || [])
+    .map((point) => `<li>${escapeHtml(point)}</li>`)
+    .join("");
+  const option = optionLabel
+    ? `<p class="task-option-label">${escapeHtml(optionLabel)}</p>`
+    : "";
+  const day = task.dayLabel
+    ? `<p class="task-day">${escapeHtml(task.dayLabel)}</p>`
+    : "";
+  return `
+    <article class="learn-task">
+      ${option}
+      ${day}
+      <h3>${escapeHtml(task.visitPoint)}</h3>
+      <div class="scene-box"><strong>任務指示</strong><p>${escapeHtml(task.taskText)}</p></div>
+      ${points ? `<div class="task-points"><strong>建議學習重點</strong><ul>${points}</ul></div>` : ""}
+    </article>`;
+}
+
+function renderRouteTaskList(tasks) {
+  if (!tasks || !tasks.length) {
+    return `<p class="lede">本線路的學習任務尚未載入。</p>`;
+  }
+  const groups = groupRouteTasks(tasks);
+  const html = groups
+    .map((group) => {
+      if (group.type === "alternatives" && group.items.length > 1) {
+        const cards = group.items
+          .map((item) => renderTaskCard(item, { optionLabel: item.alternativeLabel || "選項" }))
+          .join("");
+        const day = group.dayLabel ? `<p class="task-day">${escapeHtml(group.dayLabel)}</p>` : "";
+        return `
+        <div class="learn-alt-group">
+          ${day}
+          <p class="task-alt-banner">${escapeHtml(alternativeCountLabel(group.items.length))}</p>
+          <div class="learn-alt-grid">${cards}</div>
+        </div>`;
+      }
+      return group.items.map((item) => renderTaskCard(item)).join("");
+    })
+    .join("\n");
+  const marks = (tasks || []).map((item) => item.visitPoint || "").join("");
+  const notes = [
+    "以上日程如有變動，以承辦機構安排為準。",
+    "如以上參訪點因閉館或其他合理原因，以致未能按計劃參訪，將改為到訪其他類近的參訪點。",
+  ];
+  if (marks.includes("*")) notes.push("行程涵蓋相關「紅色資源」╱建國歷史體驗以「*」標示。");
+  if (marks.includes("#")) notes.push("與國家地理相關的行程以「#」標示。");
+  const noteHtml = `<ul class="task-footnotes">${notes.map((note) => `<li>${escapeHtml(note)}</li>`).join("")}</ul>`;
+  return `<div class="learn-task-list">${html}${noteHtml}</div>`;
+}
+
 function renderRouteEntrance(route) {
   const title = `${route.code} ${route.title}｜遊學任務所`;
   const description = `${route.badge}。對象：${route.audience}。由遊學任務所提供的線路任務學習入口。`;
@@ -120,9 +199,24 @@ function renderRouteEntrance(route) {
   ${siteFooter()}`;
 }
 
+function serializeRouteRoles(roles) {
+  const payload = (roles || []).map((role, index) => ({
+    key: role.key || `role-${index + 1}`,
+    no: role.no || String(index + 1).padStart(2, "0"),
+    name: role.name || "",
+    brief: role.brief || "",
+    tools: role.tools || "",
+    mission: role.mission || "",
+    bring: role.bring || "",
+    tone: role.tone || `r${(index % 4) + 1}`,
+    icon: role.icon || ["⌕", "▭", "◎", "◉"][index % 4],
+  }));
+  return JSON.stringify(payload).replace(/</g, "\\u003c");
+}
+
 function renderRouteLearn(route) {
   const title = `${route.code} 任務學習｜遊學任務所`;
-  const description = `${route.title}的任務式學習區。學習目標屬於本線路；現場任務為共用方法示範。`;
+  const description = `${route.title}的任務式學習區。現場任務按本線路的學習活動及學習重點編排。`;
   return `${siteHead({ title, description })}
 <body>
   ${siteHeader({ current: "/#routes" })}
@@ -140,12 +234,29 @@ function renderRouteLearn(route) {
       </div>
     </section>
 
+    <section class="section moss-block" id="tasks">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index" style="color:#d8d0c2"><span class="index-ring" style="border-color:#7d8b82;color:#d8d0c2">01</span> Field tasks</p>
+          <p class="aside" style="color:#d8d0c2">本線路專屬現場任務</p>
+        </div>
+        <div class="section-head">
+          <div>
+            <p class="kicker">本線路學習任務</p>
+            <h2>按這條線路的參訪點，<br><span class="gold">一步一步展開。</span></h2>
+          </div>
+          <p class="section-copy" style="color:#d8d0c2">以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。</p>
+        </div>
+        ${renderRouteTaskList(route.tasks)}
+      </div>
+    </section>
+
     <section class="section" id="method">
       <div class="wrap">
         <div class="method-banner">
-          <p class="kicker">共用任務式學習方法／示範</p>
-          <h2>角色、工具與論壇流程，可沿用於本線路。</h2>
-          <p class="lede" style="max-width:58ch">以下現場任務以「古建築／文化考察」作為共用方法示範，並不是本線路的專屬行程或現場任務，亦沒有另行編造本線路的考察點。</p>
+          <p class="kicker">可沿用的任務式學習方法</p>
+          <h2>按本線路領取角色，再用工具與論壇完成發現。</h2>
+          <p class="lede" style="max-width:58ch">上方是本線路的專屬現場任務。以下角色卡按本線路的參訪點與建議學習重點編成。工具包與晚間論壇是可沿用的學習方法，方便隊伍分工觀察、記錄與分享。</p>
         </div>
         <div class="steps">
           <article class="step"><div class="step-num">01</div><h3>領取角色</h3><p>每個人都是隊上的專家</p></article>
@@ -160,14 +271,14 @@ function renderRouteLearn(route) {
       <div class="wrap">
         <div class="section-head">
           <p class="section-index"><span class="index-ring">02</span> Pick your role</p>
-          <p class="aside">示範角色卡，可沿用此分工</p>
+          <p class="aside">本線路專屬角色卡</p>
         </div>
         <div class="section-head">
           <div>
             <p class="kicker">把好奇心，分成不同專長。</p>
             <h2>每個角色，<br>都是重要線索。</h2>
           </div>
-          <p class="section-copy">分組後抽一張角色卡。看一看你的專屬任務，想想白天能為隊伍帶回什麼發現。</p>
+          <p class="section-copy">以下角色卡按本線路的參訪點與建議學習重點編成。分組後抽一張角色卡，按你的任務在現場觀察與記錄。若行程註明由學校選一，角色卡會以選項方式列出，不會當成全部都去。</p>
         </div>
       </div>
       <div class="wrap roles-layout">
@@ -176,29 +287,11 @@ function renderRouteLearn(route) {
       </div>
     </section>
 
-    <section class="section moss-block" id="scenes">
-      <div class="wrap">
-        <div class="section-head">
-          <p class="section-index" style="color:#d8d0c2"><span class="index-ring" style="border-color:#7d8b82;color:#d8d0c2">03</span> Shared method demo</p>
-          <p class="aside" style="color:#d8d0c2">示範任務，並非本線路專屬行程</p>
-        </div>
-        <div class="section-head">
-          <div>
-            <p class="kicker">共用方法示範 · 古建築／文化考察</p>
-            <h2>任務跟著現場，<br><span class="gold">一步一步展開。</span></h2>
-          </div>
-          <p class="section-copy" style="color:#d8d0c2">這些是任務式學習的示範場景，用來說明怎麼觀察、怎麼記錄。實際考察內容須按本線路的學習目標，由帶隊老師按行程另行安排。</p>
-        </div>
-        <div class="scene-tabs" role="tablist" aria-label="示範現場任務" id="scene-tabs"></div>
-        <div class="scene-board" id="scene-board"></div>
-      </div>
-    </section>
-
     <section class="section" id="toolkit">
       <div class="wrap">
         <div class="kit-top">
           <div>
-            <p class="section-index"><span class="index-ring">04</span> The field kit</p>
+            <p class="section-index"><span class="index-ring">03</span> The field kit</p>
             <p class="kicker" style="margin-top:28px">簡單、實在，交到學生手上就能出發。</p>
             <h2>把好奇心，<br>裝進任務包。</h2>
             <p class="lede">不用螢幕，也能留下真實觀察。每件工具都有一個用處，每個用處都連著一個學習任務。</p>
@@ -215,21 +308,21 @@ function renderRouteLearn(route) {
           <article class="kit-item"><span class="step-num">03</span><span class="role-ico" style="background:#e9efe8">◎</span><div><h3 style="font-size:18px">放大鏡</h3><p>發現小小線索。看清碑文刻痕與不易察覺的紋理</p></div></article>
           <article class="kit-item"><span class="step-num">04</span><span class="role-ico" style="background:#f3edd8">✎</span><div><h3 style="font-size:18px">速寫板</h3><p>把觀察畫下來。不用畫得完美，畫出值得記住的細節</p></div></article>
         </div>
-        <p class="kit-foot">✳ 少一點螢幕，多一點現場。以上為共用工具包示範，並非本線路專屬裝備清單。</p>
+        <p class="kit-foot">✳ 少一點螢幕，多一點現場。以上為可沿用的工具包，並非本線路專屬裝備清單。</p>
       </div>
     </section>
 
     <section class="section paper-deep" id="forum">
       <div class="wrap">
         <div class="section-head">
-          <p class="section-index"><span class="index-ring">05</span> The evening forum</p>
-          <p class="aside">共用論壇流程，可沿用於本線路</p>
+          <p class="section-index"><span class="index-ring">04</span> The evening forum</p>
+          <p class="aside">可沿用於本線路的論壇流程</p>
         </div>
         <div class="forum-grid">
           <div>
             <p class="kicker">天黑了，探索還沒有結束。</p>
             <h2>晚上，不只寫工作紙。<br><span class="title-gold">一起把故事講出來。</span></h2>
-            <p class="lede" style="max-width:46ch">各組帶著白天收集的線索、速寫和觀察，參加晚間「研學論壇」。這是共用的論壇流程示範，可沿用於本線路。</p>
+            <p class="lede" style="max-width:46ch">各組帶著白天收集的線索、速寫和觀察，參加晚間「研學論壇」。這是可沿用的論壇流程，用來分享本線路現場任務的發現。</p>
             <ul class="check">
               <li>每組 5 分鐘成果匯報</li>
               <li>導遊引導交流討論</li>
@@ -271,6 +364,7 @@ function renderRouteLearn(route) {
       </div>
     </section>
   </main>
+  <script>window.ROUTE_ROLES = ${serializeRouteRoles(route.roles)};</script>
   <script type="module" src="/js/home.js"></script>
   ${siteFooter()}`;
 }

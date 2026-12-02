@@ -179,6 +179,33 @@ function migrate(db) {
       objectives_json TEXT NOT NULL DEFAULT '[]',
       sort_order INTEGER NOT NULL DEFAULT 0
     );
+
+    CREATE TABLE IF NOT EXISTS route_tasks (
+      id INTEGER PRIMARY KEY,
+      route_code TEXT NOT NULL REFERENCES exchange_routes(code),
+      day_label TEXT NOT NULL DEFAULT '',
+      visit_point TEXT NOT NULL,
+      task_text TEXT NOT NULL DEFAULT '',
+      learning_points_json TEXT NOT NULL DEFAULT '[]',
+      alternative_group TEXT NOT NULL DEFAULT '',
+      alternative_label TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
+
+    CREATE TABLE IF NOT EXISTS route_roles (
+      id INTEGER PRIMARY KEY,
+      route_code TEXT NOT NULL REFERENCES exchange_routes(code),
+      key TEXT NOT NULL,
+      name TEXT NOT NULL,
+      brief TEXT NOT NULL DEFAULT '',
+      tools TEXT NOT NULL DEFAULT '',
+      mission TEXT NOT NULL DEFAULT '',
+      bring TEXT NOT NULL DEFAULT '',
+      tone TEXT NOT NULL DEFAULT '',
+      icon TEXT NOT NULL DEFAULT '',
+      sort_order INTEGER NOT NULL DEFAULT 0,
+      UNIQUE (route_code, key)
+    );
   `);
 
   const groupCols = db.prepare("PRAGMA table_info(groups)").all();

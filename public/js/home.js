@@ -1,4 +1,4 @@
-const roles = [
+const defaultRoles = [
   {
     key: "detective",
     no: "01",
@@ -44,7 +44,29 @@ const roles = [
     icon: " rec",
   },
 ];
-roles[3].icon = "◉";
+defaultRoles[3].icon = "◉";
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+const roles = (Array.isArray(window.ROUTE_ROLES) && window.ROUTE_ROLES.length
+  ? window.ROUTE_ROLES.map((role, index) => ({
+      key: role.key || `role-${index + 1}`,
+      no: role.no || String(index + 1).padStart(2, "0"),
+      name: role.name || "",
+      brief: role.brief || "",
+      tools: role.tools || "",
+      mission: role.mission || "",
+      bring: role.bring || "",
+      tone: role.tone || `r${(index % 4) + 1}`,
+      icon: role.icon || ["⌕", "▭", "◎", "◉"][index % 4],
+    }))
+  : defaultRoles);
 
 const scenes = [
   {
@@ -97,7 +119,7 @@ function renderRoles() {
       <button type="button" role="tab" aria-selected="${index === currentRole}" data-i="${index}">
         <span class="n">${role.no}</span>
         <span class="role-ico" style="background:${["#f3e7df","#e5eee6","#f3edd8","#e4ecec"][index]}">${role.icon}</span>
-        <span><strong>${role.name}</strong><small>${role.brief}</small></span>
+        <span><strong>${escapeHtml(role.name)}</strong><small>${escapeHtml(role.brief)}</small></span>
         <span aria-hidden="true">${index === currentRole ? "↗" : ""}</span>
       </button>`
     )
@@ -112,12 +134,12 @@ function renderRoles() {
   const role = roles[currentRole];
   panel.className = `role-panel ${role.tone}`;
   panel.innerHTML = `
-    <div class="role-meta"><span>Role card ${role.no}</span><span>${role.tools}</span></div>
-    <div class="role-ico" style="background:rgba(255,255,255,.55);font-size:22px">${role.icon}</div>
+    <div class="role-meta"><span>Role card ${escapeHtml(role.no)}</span><span>${escapeHtml(role.tools)}</span></div>
+    <div class="role-ico" style="background:rgba(255,255,255,.55);font-size:22px">${escapeHtml(role.icon)}</div>
     <p class="kicker">你的任務</p>
-    <h3>${role.name}</h3>
-    <p>${role.mission}</p>
-    <p style="margin-top:28px;padding-top:16px;border-top:1px dashed var(--line-strong)"><strong>✓ 帶回隊上的發現</strong><br>${role.bring}</p>
+    <h3>${escapeHtml(role.name)}</h3>
+    <p>${escapeHtml(role.mission)}</p>
+    <p style="margin-top:28px;padding-top:16px;border-top:1px dashed var(--line-strong)"><strong>✓ 帶回隊上的發現</strong><br>${escapeHtml(role.bring)}</p>
   `;
 }
 

@@ -2,7 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
 const { openDatabase } = require("./db");
-const { seed, seedExchangeRoutes } = require("./seed");
+const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles } = require("./seed");
 const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
 const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid } = require("./public-pages");
@@ -21,6 +21,8 @@ const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const db = openDatabase();
 seed(db);
 seedExchangeRoutes(db);
+seedRouteTasks(db);
+seedRouteRoles(db);
 ensureTeamCodes(db);
 
 function ensureTeamCodes(database) {
@@ -283,11 +285,60 @@ function listPublicRoutes() {
     .map(publicRoute);
 }
 
+function mapRouteTask(row) {
+  return {
+    id: row.id,
+    dayLabel: row.day_label,
+    visitPoint: row.visit_point,
+    taskText: row.task_text,
+    learningPoints: parseJson(row.learning_points_json, []),
+    alternativeGroup: row.alternative_group || "",
+    alternativeLabel: row.alternative_label || "",
+    sortOrder: row.sort_order,
+  };
+}
+
+function loadRouteTasks(code) {
+  return db
+    .prepare("SELECT * FROM route_tasks WHERE route_code = ? ORDER BY sort_order, id")
+    .all(code)
+    .map(mapRouteTask);
+}
+
+function mapRouteRole(row) {
+  const sortOrder = row.sort_order;
+  const index = Number.isFinite(Number(sortOrder)) ? Math.max(0, Number(sortOrder) - 1) : 0;
+  return {
+    id: row.id,
+    key: row.key,
+    no: String(index + 1).padStart(2, "0"),
+    name: row.name,
+    brief: row.brief || "",
+    tools: row.tools || "",
+    mission: row.mission || "",
+    bring: row.bring || "",
+    tone: row.tone || `r${(index % 4) + 1}`,
+    icon: row.icon || ["⌕", "▭", "◎", "◉"][index % 4],
+    sortOrder,
+  };
+}
+
+function loadRouteRoles(code) {
+  return db
+    .prepare("SELECT * FROM route_roles WHERE route_code = ? ORDER BY sort_order, id")
+    .all(code)
+    .map(mapRouteRole);
+}
+
 function findRouteByCode(code) {
   const normalized = normalizeRouteCode(code);
   if (!normalized) return null;
   const row = db.prepare("SELECT * FROM exchange_routes WHERE code = ?").get(normalized);
-  return row ? publicRoute(row) : null;
+  if (!row) return null;
+  const route = publicRoute(row);
+  route.tasks = loadRouteTasks(row.code);
+  route.roles = loadRouteRoles(row.code);
+  return route;
 }
 
 app.get("/api/routes", (_req, res) => {
@@ -453,7 +504,11 @@ app.get("/api/admin/home", requireAuth("admin"), (req, res) => {
     module: bundle,
     groups,
     submissions,
-    routes: listPublicRoutes(),
+    routes: listPublicRoutes().map((route) => ({
+      ...route,
+      tasks: loadRouteTasks(route.code),
+      roles: loadRouteRoles(route.code),
+    })),
   });
 });
 
@@ -493,8 +548,138 @@ app.put("/api/admin/routes/:code", requireAuth("admin"), (req, res) => {
     JSON.stringify(objectives),
     existing.code
   );
+  if (Array.isArray(req.body?.tasks)) {
+    const parsed = parseRouteTasks(req.body.tasks);
+    if (parsed.error) return res.status(400).json({ error: parsed.error });
+    replaceRouteTasks(existing.code, parsed.tasks);
+  }
+  if (Array.isArray(req.body?.roles)) {
+    const parsedRoles = parseRouteRoles(req.body.roles);
+    if (parsedRoles.error) return res.status(400).json({ error: parsedRoles.error });
+    replaceRouteRoles(existing.code, parsedRoles.roles);
+  }
   res.json({ route: findRouteByCode(existing.code) });
 });
+
+function parseRouteTasks(items) {
+  const tasks = [];
+  for (const [index, item] of items.entries()) {
+    const visitPoint = String(item?.visitPoint ?? item?.visit_point ?? "").trim();
+    const dayLabel = String(item?.dayLabel ?? item?.day_label ?? "").trim();
+    const taskText = String(item?.taskText ?? item?.task_text ?? "");
+    const alternativeGroup = String(item?.alternativeGroup ?? item?.alternative_group ?? "").trim();
+    const alternativeLabel = String(item?.alternativeLabel ?? item?.alternative_label ?? "").trim();
+    const learningPoints = parseObjectives(item?.learningPoints ?? item?.learning_points, []);
+    if (!visitPoint) {
+      return { error: `請填寫第 ${index + 1} 項任務的參訪點。` };
+    }
+    tasks.push({
+      dayLabel,
+      visitPoint,
+      taskText,
+      learningPoints,
+      alternativeGroup,
+      alternativeLabel,
+      sortOrder: Number.isFinite(Number(item?.sortOrder)) ? Number(item.sortOrder) : index + 1,
+    });
+  }
+  return { tasks };
+}
+
+function replaceRouteTasks(code, tasks) {
+  const insert = db.prepare(`
+    INSERT INTO route_tasks (
+      route_code, day_label, visit_point, task_text, learning_points_json,
+      alternative_group, alternative_label, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM route_tasks WHERE route_code = ?").run(code);
+    for (const [index, item] of tasks.entries()) {
+      insert.run(
+        code,
+        item.dayLabel || "",
+        item.visitPoint,
+        item.taskText || "",
+        JSON.stringify(item.learningPoints || []),
+        item.alternativeGroup || "",
+        item.alternativeLabel || "",
+        item.sortOrder || index + 1
+      );
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
+
+function parseRouteRoles(items) {
+  const roles = [];
+  const usedKeys = new Set();
+  for (const [index, item] of items.entries()) {
+    const name = String(item?.name ?? "").trim();
+    const brief = String(item?.brief ?? "");
+    const tools = String(item?.tools ?? "");
+    const mission = String(item?.mission ?? "");
+    const bring = String(item?.bring ?? "");
+    const tone = String(item?.tone ?? "").trim();
+    const icon = String(item?.icon ?? "").trim();
+    let key = String(item?.key ?? "").trim();
+    if (!name) {
+      return { error: `請填寫第 ${index + 1} 張角色卡的名稱。` };
+    }
+    if (!key) key = `role-${index + 1}`;
+    if (usedKeys.has(key)) key = `${key}-${index + 1}`;
+    usedKeys.add(key);
+    roles.push({
+      key,
+      name,
+      brief,
+      tools,
+      mission,
+      bring,
+      tone,
+      icon,
+      sortOrder: Number.isFinite(Number(item?.sortOrder)) ? Number(item.sortOrder) : index + 1,
+    });
+  }
+  return { roles };
+}
+
+const ROLE_TONES = ["r1", "r2", "r3", "r4"];
+const ROLE_ICONS = ["⌕", "▭", "◎", "◉"];
+
+function replaceRouteRoles(code, roles) {
+  const insert = db.prepare(`
+    INSERT INTO route_roles (
+      route_code, key, name, brief, tools, mission, bring, tone, icon, sort_order
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  db.exec("BEGIN");
+  try {
+    db.prepare("DELETE FROM route_roles WHERE route_code = ?").run(code);
+    for (const [index, item] of roles.entries()) {
+      insert.run(
+        code,
+        item.key,
+        item.name,
+        item.brief || "",
+        item.tools || "",
+        item.mission || "",
+        item.bring || "",
+        item.tone || ROLE_TONES[index % ROLE_TONES.length],
+        item.icon || ROLE_ICONS[index % ROLE_ICONS.length],
+        item.sortOrder || index + 1
+      );
+    }
+    db.exec("COMMIT");
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
+}
 
 function loadAdminGroups(tourId) {
   const groups = db
