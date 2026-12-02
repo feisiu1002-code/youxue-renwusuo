@@ -1087,3 +1087,599 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
   display: block;
   margin-bottom: 4px;
 }
+
+/* N1 field game sample */
+.game-entry, .n1-game-entry {
+  margin: 14px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.game-entry a, .n1-game-entry a {
+  color: var(--moss-dark);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #8aa3ad;
+}
+.game-entry a:hover, .n1-game-entry a:hover { color: var(--moss); }
+
+.game-page {
+  background: #eef2f1;
+}
+.game-open {
+  background: #1e3a3f;
+  color: #e8eef0;
+  padding: 36px 0 48px;
+}
+.game-open h1 {
+  color: #f4f7f7;
+  max-width: 18em;
+}
+.game-open .programme-name { color: #c5d4d6; }
+.game-open .route-kicker a { color: #c5d4d6; text-decoration: none; }
+.game-open .route-kicker a:hover { color: #f4f7f7; }
+.game-open .route-code-badge { color: #d5e3e6; }
+.game-kicker {
+  margin: 10px 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: none;
+  color: #9eb8b8;
+  font-weight: 600;
+}
+.game-lede { max-width: 58ch; color: #d7e2e3; }
+.game-how {
+  max-width: 68ch;
+  margin: 22px 0 28px;
+  padding-left: 1.3em;
+}
+.game-how li { margin: 8px 0; }
+.game-how strong { color: #f4f7f7; }
+
+.game-role-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 8px 0 28px;
+}
+.game-role-chip {
+  background: rgba(232, 238, 240, 0.08);
+  border: 1px solid rgba(197, 212, 214, 0.28);
+  border-radius: 0.7rem;
+  padding: 14px 14px 12px;
+  border-top: 3px solid #7f9aa3;
+}
+.game-role-chip.game-tone-1, .game-role-chip.game-role-historian { border-top-color: #7f9aa3; }
+.game-role-chip.game-tone-2, .game-role-chip.game-role-architect { border-top-color: #6f8f7a; }
+.game-role-chip.game-tone-3, .game-role-chip.game-role-citylife { border-top-color: #6a8ca8; }
+.game-role-chip.game-tone-4, .game-role-chip.game-role-naturalist { border-top-color: #5e8b86; }
+.game-role-name {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 16px;
+  color: #f4f7f7;
+}
+.game-role-brief, .game-role-tools {
+  margin: 6px 0 0;
+  font-size: 13px;
+  color: #c5d4d6;
+  line-height: 1.5;
+}
+.game-role-tools { color: #9eb8b8; }
+
+.game-map {
+  background: rgba(232, 238, 240, 0.08);
+  border-radius: 0.7rem;
+  padding: 16px 18px 10px;
+}
+.game-map-title {
+  margin: 0 0 8px;
+  font-weight: 700;
+  color: #f4f7f7;
+}
+.game-map ol {
+  margin: 0;
+  padding-left: 1.2em;
+  columns: 2;
+  gap: 12px 32px;
+}
+.game-map li { margin: 4px 0; break-inside: avoid; }
+.game-map a {
+  color: #d7e2e3;
+  text-decoration: none;
+  font-size: 14px;
+}
+.game-map a:hover { color: #fff; }
+
+.game-levels {
+  padding: 36px 0 48px;
+}
+.game-level {
+  background: #f5f7f6;
+  border-radius: 0.85rem;
+  padding: 0 0 20px;
+  margin: 0 0 28px;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(30, 58, 63, 0.06);
+  border: 1px solid #d5dddc;
+}
+.game-level-head {
+  padding: 20px 22px 8px;
+}
+.game-level-no {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #1e3a3f;
+  color: #e8eef0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.game-level-head h2 {
+  margin: 0;
+  font-size: 26px;
+  color: #1e3a3f;
+}
+.game-option-label {
+  display: inline-block;
+  margin: 0 8px 8px 0;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #d9e4e6;
+  color: #315864;
+  font-size: 12px;
+  font-weight: 700;
+}
+.game-level-art { margin: 12px 0 0; }
+.game-level-art img {
+  width: 100%;
+  height: 280px;
+  object-fit: cover;
+}
+.game-level-art figcaption {
+  margin: 6px 22px 0;
+  font-size: 12px;
+  color: #5c6f70;
+}
+.game-action-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 18px 22px 0;
+}
+.game-action {
+  background: #fff;
+  border-radius: 0.6rem;
+  padding: 14px 14px 12px;
+  border: 1px solid #dce4e3;
+  border-left: 4px solid #7f9aa3;
+}
+.game-action.game-tone-1, .game-action.game-role-historian { border-left-color: #5d7d8a; }
+.game-action.game-tone-2, .game-action.game-role-architect { border-left-color: #4e7a62; }
+.game-action.game-tone-3, .game-action.game-role-citylife { border-left-color: #4a6f8a; }
+.game-action.game-tone-4, .game-action.game-role-naturalist { border-left-color: #3f7a74; }
+.game-role-tag {
+  margin: 0 0 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #315864;
+}
+.game-action p:last-child { margin: 0; color: var(--ink); }
+
+.game-together {
+  margin: 16px 22px 4px;
+  padding: 12px 14px;
+  background: #e4eeec;
+  border-radius: 0.55rem;
+  color: #1e3a3f;
+}
+.game-together strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+  color: #315864;
+}
+
+.game-alt-group {
+  border: 1px dashed #7d8b82;
+  border-radius: 0.9rem;
+  padding: 16px 16px 4px;
+  margin-bottom: 28px;
+  background: rgba(30, 58, 63, 0.03);
+}
+.game-alt-banner {
+  margin: 0 0 14px;
+  font-weight: 700;
+  color: #315864;
+}
+.game-alt-grid { display: grid; gap: 16px; }
+.game-alt-group .game-level { margin-bottom: 16px; }
+.game-footnotes {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+  color: #5c6f70;
+  font-size: 13px;
+}
+.game-footnotes li { margin: 4px 0; }
+
+.game-forum {
+  background: #1e3a3f;
+  color: #e8eef0;
+  padding: 72px 0 88px;
+}
+.game-forum h2 { color: #f4f7f7; margin: 0 0 12px; }
+.game-forum .lede { color: #d7e2e3; }
+.game-forum-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 0.9fr;
+  gap: 28px;
+  align-items: start;
+}
+.game-forum-card {
+  background: rgba(232, 238, 240, 0.08);
+  border: 1px solid rgba(197, 212, 214, 0.28);
+  border-radius: 0.8rem;
+  padding: 22px 22px 16px;
+}
+.game-forum-label {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 20px;
+  color: #f4f7f7;
+}
+.game-forum-card ul { margin: 0; padding-left: 1.2em; }
+.game-forum-card li { margin: 8px 0; }
+
+@media (max-width: 900px) {
+  .game-role-row,
+  .game-action-grid,
+  .game-forum-grid,
+  .game-map ol {
+    grid-template-columns: 1fr;
+    columns: 1;
+  }
+  .game-alt-grid { grid-template-columns: 1fr; }
+  .game-level-art img { height: 200px; }
+}
+@media (min-width: 901px) {
+  .game-alt-grid { grid-template-columns: 1fr 1fr; }
+  .game-alt-grid .game-level-art img { height: 200px; }
+}
+
+/* Opening card draw */
+.game-draw {
+  background: #e6eef0;
+  color: #1e3a3f;
+  padding: 40px 0 48px;
+  border-top: 1px solid #d3dfe0;
+}
+.game-draw-kicker { color: #4a6d72; margin-top: 0; }
+.game-draw h2 {
+  margin: 0 0 8px;
+  color: #1e3a3f;
+  font-size: 28px;
+}
+.game-draw-lede {
+  max-width: 58ch;
+  margin: 0 0 18px;
+  color: #3d565a;
+}
+
+.draw-table {
+  --draw-card-w: 110px;
+  --draw-card-h: 158px;
+  --draw-result-w: 224px;
+  --draw-result-h: 322px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(1200px 420px at 50% 0%, rgba(255, 255, 255, 0.65), transparent 70%),
+    linear-gradient(180deg, #eef4f5 0%, #e2ecee 100%);
+  border: 1px solid #c5d5d6;
+  border-radius: 1.1rem;
+  box-shadow: 0 18px 40px rgba(30, 58, 63, 0.08);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.draw-hint {
+  margin: 0;
+  padding: 14px 16px 0;
+  text-align: center;
+  font-weight: 600;
+  font-size: 15px;
+  color: #315864;
+  min-height: 1.5em;
+  pointer-events: none;
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+}
+.draw-stage {
+  position: relative;
+  height: min(70vh, 660px);
+  min-height: 620px;
+  cursor: grab;
+  flex: 1 1 auto;
+}
+.draw-stage.is-shuffling { cursor: grabbing; }
+.draw-stage.is-fan,
+.draw-stage.is-slotted,
+.draw-stage.is-flipped,
+.draw-stage.is-complete { cursor: default; }
+
+.draw-slot {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--draw-result-w, 224px);
+  height: var(--draw-result-h, 322px);
+  transform: translate(-50%, -50%);
+  border-radius: 16px;
+  border: 2px dashed #8aa3a8;
+  background: rgba(255, 255, 255, 0.28);
+  box-sizing: border-box;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: opacity 0.35s ease;
+}
+.draw-slot.is-ready { opacity: 1; }
+.draw-slot-label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: #6a8589;
+  margin-bottom: 10px;
+}
+.draw-slot.has-card {
+  border-color: transparent;
+  background: transparent;
+}
+.draw-slot.has-card .draw-slot-label { opacity: 0; }
+
+.draw-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--draw-card-w, 110px);
+  height: var(--draw-card-h, 158px);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -50%);
+  transform-origin: center center;
+  perspective: 1200px;
+  -webkit-perspective: 1200px;
+  pointer-events: none;
+  will-change: transform;
+}
+.draw-card.is-result {
+  width: var(--draw-result-w, 224px);
+  height: var(--draw-result-h, 322px);
+}
+.draw-card.is-live { pointer-events: auto; cursor: pointer; }
+.draw-card.is-live:focus-visible {
+  outline: 3px solid #3f7a74;
+  outline-offset: 4px;
+}
+.draw-card-3d {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  -webkit-transform-style: preserve-3d;
+  border-radius: 14px;
+  box-shadow:
+    0 10px 22px rgba(16, 36, 40, 0.28),
+    0 1px 0 rgba(255, 255, 255, 0.18) inset;
+  transition: box-shadow 0.2s ease;
+}
+.draw-card.is-result .draw-card-3d { border-radius: 16px; }
+.draw-card.is-live:hover .draw-card-3d {
+  box-shadow:
+    0 16px 28px rgba(16, 36, 40, 0.34),
+    0 1px 0 rgba(255, 255, 255, 0.18) inset;
+}
+.draw-stage.is-fan .draw-card.is-live:hover .draw-card-3d {
+  transform: translateY(-8px);
+}
+.draw-card-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+.draw-card-back {
+  background:
+    url("/img/game/card-back.svg") center / cover no-repeat,
+    #153237;
+}
+.draw-card-front {
+  transform: rotateY(180deg);
+  background: #e7eef0;
+  display: flex;
+  flex-direction: column;
+  color: #143034;
+  border: 2px solid #1e3a3f;
+  box-sizing: border-box;
+}
+.draw-card-art {
+  flex: 1 1 auto;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  background: #315864;
+}
+.draw-card-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.66) hue-rotate(16deg) brightness(0.92) contrast(1.04);
+}
+.draw-card-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(20, 50, 55, 0.04) 0%, rgba(20, 50, 55, 0.08) 55%, rgba(20, 48, 52, 0.22) 100%);
+  pointer-events: none;
+}
+.draw-card-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 12px 14px 14px;
+  background: linear-gradient(180deg, #e3eeee 0%, #d7e4e5 100%);
+  flex: 0 0 auto;
+  text-align: center;
+}
+.draw-card-title,
+.draw-card-brief {
+  display: block;
+}
+.draw-card-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.3;
+  color: #143034;
+  white-space: nowrap;
+  word-break: keep-all;
+  overflow: visible;
+}
+.draw-card-title.is-long { font-size: 16px; }
+.draw-card-brief {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #3d565a;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  text-wrap: pretty;
+}
+
+.draw-card.is-flipping .draw-card-3d {
+  animation: draw-flip-3d 0.72s cubic-bezier(0.4, 0.05, 0.2, 1) forwards;
+}
+.draw-card.is-flipped .draw-card-3d {
+  transform: rotateY(180deg);
+}
+@keyframes draw-flip-3d {
+  0% { transform: rotateY(0deg); }
+  45% { transform: rotateY(85deg); }
+  55% { transform: rotateY(95deg); }
+  100% { transform: rotateY(180deg); }
+}
+
+.draw-toolbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 4px 16px 16px;
+  min-height: 56px;
+  position: relative;
+  z-index: 5;
+  pointer-events: auto;
+  flex: 0 0 auto;
+  touch-action: manipulation;
+}
+.draw-btn {
+  appearance: none;
+  border: 0;
+  background: #1e3a3f;
+  color: #f4f7f7;
+  font-weight: 700;
+  padding: 11px 22px;
+  border-radius: 999px;
+  letter-spacing: 0.04em;
+  box-shadow: 0 10px 22px rgba(30, 58, 63, 0.18);
+}
+.draw-btn:hover { background: #27484e; }
+.draw-btn:focus-visible {
+  outline: 3px solid #3f7a74;
+  outline-offset: 3px;
+}
+.draw-btn[hidden] { display: none; }
+.draw-table.is-complete .draw-card:not(.is-result) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.draw-status {
+  min-height: 0;
+  margin: 0;
+  padding: 0 16px 14px;
+  text-align: center;
+  font-weight: 600;
+  color: #1e3a3f;
+  flex: 0 0 auto;
+}
+.draw-status:empty { display: none; padding: 0; }
+
+.game-role-row-light .game-role-chip {
+  background: #f5f8f8;
+  border: 1px solid #c9d7d8;
+  border-top-width: 3px;
+}
+.game-role-row-light .game-role-name { color: #1e3a3f; }
+.game-role-row-light .game-role-brief { color: #3d565a; }
+.game-role-row-light .game-role-tools { color: #5c6f70; }
+.game-role-chip.is-drawn {
+  box-shadow: inset 0 0 0 1px rgba(49, 88, 100, 0.25);
+}
+.game-role-chip.is-drawn .game-role-name::after {
+  content: "　已抽出";
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #3f7a74;
+}
+
+.game-map-light {
+  background: #f5f8f8;
+  border: 1px solid #c9d7d8;
+}
+.game-map-light .game-map-title { color: #1e3a3f; }
+.game-map-light a { color: #315864; }
+.game-map-light a:hover { color: #1e3a3f; }
+
+@media (max-width: 720px) {
+  .draw-stage {
+    height: min(70vh, 640px);
+    min-height: 580px;
+  }
+  .draw-table {
+    --draw-card-w: 84px;
+    --draw-card-h: 120px;
+    --draw-result-w: 200px;
+    --draw-result-h: 288px;
+  }
+  .draw-card-title { font-size: 17px; }
+  .draw-card-title.is-long { font-size: 14px; }
+  .draw-card-brief { font-size: 12px; }
+  .draw-card-copy { padding: 10px 10px 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-card.is-flipping .draw-card-3d {
+    animation-duration: 0.01ms;
+  }
+}

@@ -6,6 +6,7 @@ const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechE
 const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
 const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid } = require("./public-pages");
+const { renderGamePage } = require("./game-page");
 
 const PORT = Number(process.env.PORT || 3050);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -1343,6 +1344,15 @@ function sendRoutePage(req, res, mode) {
 }
 
 app.get(["/routes/:code/learn", "/routes/:code/learn/"], (req, res) => sendRoutePage(req, res, "learn"));
+app.get(["/routes/:code/game", "/routes/:code/game/"], (req, res) => {
+  const route = findRouteByCode(req.params.code);
+  const html = route ? renderGamePage(route) : null;
+  if (!html) {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  res.type("html").send(html);
+});
 app.get(["/routes/:code", "/routes/:code/"], (req, res) => sendRoutePage(req, res, "entrance"));
 
 app.get(["/guide", "/guide/"], (_req, res) => {

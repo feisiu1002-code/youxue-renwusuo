@@ -303,6 +303,7 @@ function renderRouteLearn(route) {
         <h1>${escapeHtml(route.title)}</h1>
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
         <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
+        <p class="game-entry"><a href="/routes/${escapeHtml(route.code)}/game">本線路現場任務遊戲</a>　到了參訪點才玩，不是在網頁上作答。</p>
         <div class="route-objectives card" style="margin-top:28px">
           <p class="kicker">本線路學習目標</p>
           ${objectivesList(route)}
@@ -509,6 +510,9 @@ function fillHomepageRouteGrid(html, routes) {
 
 module.exports = {
   escapeHtml,
+  siteHead,
+  siteHeader,
+  siteFooter,
   renderHomepageRouteCards,
   fillHomepageRouteGrid,
   renderRouteEntrance,
