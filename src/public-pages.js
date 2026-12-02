@@ -40,14 +40,12 @@ function siteHeader({ current } = {}) {
       </a>
       <nav class="nav-row" aria-label="主要">
         ${mark("/#routes", "交流線路")}
-        ${mark("/#method", "學習方法")}
-        ${mark("/guide", "教師帶團手冊")}
         <a href="/admin" class="staff-link">工作人員登入</a>
         ${mark("/team", "隊伍任務入口")}
       </nav>
       <details class="mobile-nav">
         <summary class="btn ghost small">選單</summary>
-        <a href="/#routes">交流線路</a> <a href="/#method">學習方法</a> <a href="/guide">教師帶團手冊</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
+        <a href="/#routes">交流線路</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
       </details>
     </div>
   </header>`;
