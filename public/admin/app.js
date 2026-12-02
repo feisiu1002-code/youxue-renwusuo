@@ -36,16 +36,15 @@ function renderLogin() {
   root.innerHTML = `
     <div class="login-stage">
       <form class="login-card" id="login-form">
-        <p class="index">Staff access · Demo account</p>
+        <p class="index">遊學任務所 · 職員入口</p>
         <p style="font-size:28px;margin:8px 0 0;color:var(--moss)">⛨</p>
         <h1>工作人員登入</h1>
-        <p class="lede" style="max-width:none">請使用獲授權的示範帳號登入。此為本機演示入口，並不是 Manus 登入。</p>
+        <p class="lede" style="max-width:none">請使用獲授權的職員帳號登入。</p>
         <div class="field"><label for="username">登入名稱</label><input id="username" name="username" type="text" autocomplete="username" required></div>
         <div class="field"><label for="password">密碼</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
         <button class="btn full-btn" type="submit">進入後台</button>
         <p class="error" id="error" hidden></p>
         <p style="margin:16px 0 0"><a class="link-plain" href="/">返回網站</a></p>
-        <p class="hint-box">示範帳號：daoyou　密碼：xuexi2026。僅供預覽，並非真實出團管理系統。</p>
       </form>
     </div>`;
   document.getElementById("login-form").addEventListener("submit", async (event) => {

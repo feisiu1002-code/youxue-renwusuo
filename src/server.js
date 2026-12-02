@@ -267,7 +267,6 @@ app.get("/api/demo-info", (_req, res) => {
   res.json({
     tourCode: "BL-DEMO",
     tourName: "任務式學習示範團（非真實出團）",
-    passwordHint: "xuexi2026",
     admin: { username: "daoyou", displayName: "示範導遊" },
     teams: db
       .prepare("SELECT name, team_code FROM groups ORDER BY sort_order, id")
