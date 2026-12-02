@@ -35,7 +35,7 @@ function renderAnswerList(answers) {
   const list = document.getElementById("route-share-list");
   if (!list) return;
   if (!answers.length) {
-    list.innerHTML = `<p class="share-empty">尚未有隊伍分享。完成觀察後，可在上方任務的網上作答區提交。</p>`;
+    list.innerHTML = `<p class="share-empty">尚未有隊伍分享。</p>`;
     return;
   }
   list.innerHTML = answers

@@ -1,5 +1,8 @@
 "use strict";
 
+const { fieldGuideForTask, ROUTE_FIELD_GUIDES } = require("./route-field-guides");
+const { curriculumLinksForRoute } = require("./route-curriculum-data");
+
 const { mediaForTask } = require("./route-media-data");
 
 function escapeHtml(value) {
@@ -64,7 +67,8 @@ function siteFooter() {
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
-      <p class="provider">由百利國際文化交流中心有限公司（Bestlink Cultural Exchange Limited）提供。本站並非政府或教育局網站。</p>
+      <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
+      <p class="provider">由百利國際文化交流中心有限公司（Bestlink Cultural Exchange Limited）提供。</p>
       <p class="footer-note">Learn by looking closer ✳　不只到此一遊，還帶著發現回來。</p>
     </div>
   </footer>
@@ -84,6 +88,7 @@ function objectivesList(route) {
 
 function routeMeta(route) {
   return `
+    <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
     <p class="route-kicker">交流線路入口</p>
     <p class="route-code-badge">${escapeHtml(route.code)}</p>
     <h1>${escapeHtml(route.title)}</h1>
@@ -144,18 +149,46 @@ function renderTaskMedia(task, routeCode) {
       </figure>`;
 }
 
-function renderTaskAnswerForm(task) {
-  if (!task?.id) return "";
+
+function renderFieldGuide(guide) {
+  if (!guide || !guide.steps || !guide.steps.length) return "";
+  const steps = guide.steps.map((step) => `<li>${escapeHtml(step)}</li>`).join("");
+  const companion = guide.companion
+    ? `<p class="field-guide-companion">${escapeHtml(guide.companion)}</p>`
+    : "";
+  const curriculum = (guide.curriculum || [])
+    .map((item) => `<li>${escapeHtml(item)}</li>`)
+    .join("");
+  const curriculumHtml = curriculum
+    ? `<div class="field-guide-curriculum"><strong>扣連課程</strong><ul>${curriculum}</ul></div>`
+    : "";
   return `
-      <form class="task-answer" data-task-id="${escapeHtml(task.id)}" data-visit-point="${escapeHtml(task.visitPoint || "")}">
-        <p class="task-answer-label">網上作答</p>
-        <p class="footer-note">請填寫隊伍或小組的顯示名稱，不必輸入隊伍代碼。</p>
-        <div class="field"><label for="answer-name-${escapeHtml(task.id)}">顯示名稱</label><input id="answer-name-${escapeHtml(task.id)}" name="displayName" type="text" maxlength="40" required placeholder="例如：第一組"></div>
-        <div class="field"><label for="answer-body-${escapeHtml(task.id)}">觀察紀錄</label><textarea id="answer-body-${escapeHtml(task.id)}" name="body" maxlength="2000" required placeholder="寫下你在此參訪點的觀察與認識"></textarea></div>
-        <button class="btn small" type="submit">提交分享</button>
-        <p class="okmsg" hidden></p>
-        <p class="error" hidden></p>
-      </form>`;
+      <div class="field-guide">
+        <strong>現場引導</strong>
+        <ol>${steps}</ol>
+        ${companion}
+        ${curriculumHtml}
+      </div>`;
+}
+
+function renderCurriculumLinks(code) {
+  const groups = curriculumLinksForRoute(code);
+  if (!groups.length) return "";
+  const body = groups
+    .map((group) => {
+      const items = (group.items || []).map((item) => `<li>${escapeHtml(item)}</li>`).join("");
+      return `<div class="curriculum-group">
+          <p class="curriculum-source">${escapeHtml(group.source)}</p>
+          <p class="curriculum-strand">${escapeHtml(group.strand)}</p>
+          <ul>${items}</ul>
+        </div>`;
+    })
+    .join("");
+  return `
+        <div class="route-curriculum card">
+          <p class="kicker">（三）與課程內容扣連的部分（舉隅）</p>
+          ${body}
+        </div>`;
 }
 
 function renderTaskCard(task, { optionLabel, routeCode } = {}) {
@@ -165,19 +198,17 @@ function renderTaskCard(task, { optionLabel, routeCode } = {}) {
   const option = optionLabel
     ? `<p class="task-option-label">${escapeHtml(optionLabel)}</p>`
     : "";
-  const day = task.dayLabel
-    ? `<p class="task-day">${escapeHtml(task.dayLabel)}</p>`
-    : "";
+  const day = "";
   return `
     <article class="learn-task">
       ${option}
       ${day}
       <h3>${escapeHtml(task.visitPoint)}</h3>
       ${renderTaskMedia(task, routeCode)}
-      <div class="scene-box"><strong>任務指示</strong><p>${escapeHtml(task.taskText)}</p></div>
+      ${fieldGuideForTask(routeCode, task.visitPoint) ? "" : `<div class="scene-box"><strong>任務指示</strong><p>${escapeHtml(task.taskText)}</p></div>`}
+      ${renderFieldGuide(fieldGuideForTask(routeCode, task.visitPoint))}
       ${points ? `<div class="task-points"><strong>建議學習重點</strong><ul>${points}</ul></div>` : ""}
       ${renderTechElement(task.techElement)}
-      ${renderTaskAnswerForm(task)}
     </article>`;
 }
 
@@ -192,7 +223,7 @@ function renderRouteTaskList(tasks, routeCode) {
         const cards = group.items
           .map((item) => renderTaskCard(item, { optionLabel: item.alternativeLabel || "選項", routeCode }))
           .join("");
-        const day = group.dayLabel ? `<p class="task-day">${escapeHtml(group.dayLabel)}</p>` : "";
+        const day = "";
         return `
         <div class="learn-alt-group">
           ${day}
@@ -214,21 +245,6 @@ function renderRouteTaskList(tasks, routeCode) {
   return `<div class="learn-task-list">${html}${noteHtml}</div>`;
 }
 
-function renderRouteShare(route) {
-  return `
-        <aside class="route-share" id="route-share" data-route-code="${escapeHtml(route.code)}">
-          <div class="share-head">
-            <div>
-          <p class="kicker">本線路即時分享</p>
-          <h3>看看其他隊伍看到什麼。</h3>
-            </div>
-            <img class="share-art" src="/img/routes/accent-share.jpg" alt="" width="280" height="160">
-          </div>
-          <p class="footer-note">這裡只顯示 ${escapeHtml(route.code)} 的觀察，按最新排列，約每五秒自動更新。不同線路的分享不會混在一起。提交時只需顯示名稱，不必輸入隊伍代碼。</p>
-          <div id="route-share-list"><p class="share-empty">正在載入分享…</p></div>
-        </aside>`;
-}
-
 function renderRouteEntrance(route) {
   const title = `${route.code} ${route.title}｜遊學任務所`;
   const description = `${route.badge}。對象：${route.audience}。由遊學任務所提供的線路任務學習入口。`;
@@ -240,7 +256,7 @@ function renderRouteEntrance(route) {
       <div class="wrap route-hero-grid">
         <div>
           ${routeMeta(route)}
-          <p class="lede">這是本線路的專屬入口。無需輸入共用隊伍代碼，即可進入本線路的任務學習區。學習目標以公司網站該線路頁面為準。</p>
+          <p class="lede">這是本線路的專屬入口。無需輸入共用隊伍代碼，即可進入本線路的任務學習區。</p>
           <div class="hero-actions">
             <a class="btn" href="${escapeHtml(route.learnPath)}">進入本線路任務學習 <span aria-hidden="true">→</span></a>
             <a class="link-plain" href="/#routes">返回線路目錄</a>
@@ -249,6 +265,7 @@ function renderRouteEntrance(route) {
         <aside class="route-objectives card">
           <p class="kicker">（一）學習目標</p>
           ${objectivesList(route)}
+          ${renderCurriculumLinks(route.code)}
         </aside>
       </div>
     </section>
@@ -285,10 +302,12 @@ function renderRouteLearn(route) {
         <p class="route-code-badge">${escapeHtml(route.code)}</p>
         <h1>${escapeHtml(route.title)}</h1>
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
+        <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
         <div class="route-objectives card" style="margin-top:28px">
           <p class="kicker">本線路學習目標</p>
           ${objectivesList(route)}
         </div>
+        ${renderCurriculumLinks(route.code)}
       </div>
     </section>
 
@@ -307,9 +326,8 @@ function renderRouteLearn(route) {
             <img src="/img/routes/header-tasks.jpg" alt="學生在參訪點觀察與記錄">
           </figure>
         </div>
-        <p class="section-copy" style="color:#d8d0c2;max-width:62ch;margin-bottom:22px">以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。</p>
+        <p class="section-copy" style="color:#d8d0c2;max-width:62ch;margin-bottom:22px">${Object.keys(ROUTE_FIELD_GUIDES[route.code] || {}).length ? "到了參訪點，按下面的現場引導去看、去比較，再和隊友說。以下內容根據教育局交流計劃該線路的「學習活動及學習重點」編成。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。" : "以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。"}</p>
         ${renderRouteTaskList(route.tasks, route.code)}
-        ${renderRouteShare(route)}
       </div>
     </section>
 
@@ -431,7 +449,6 @@ function renderRouteLearn(route) {
   </main>
   <script>window.ROUTE_CODE = ${JSON.stringify(route.code)}; window.ROUTE_ROLES = ${serializeRouteRoles(route.roles)};</script>
   <script type="module" src="/js/home.js"></script>
-  <script type="module" src="/js/route-share.js"></script>
   ${siteFooter()}`;
 }
 

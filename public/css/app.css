@@ -1023,3 +1023,67 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
   .quest-shell, .role-grid { break-inside: avoid; }
   .quest-panel { display: block !important; }
 }
+
+.field-guide {
+  margin-top: 14px;
+  padding: 14px 16px 12px;
+  background: #eef3f4;
+  border-left: 4px solid #607987;
+  border-radius: 4px;
+}
+.field-guide strong {
+  display: block;
+  color: #315c45;
+  margin-bottom: 8px;
+}
+.field-guide ol {
+  margin: 0;
+  padding-left: 1.3em;
+}
+.field-guide li {
+  margin: 6px 0;
+  color: #25352e;
+}
+.field-guide-companion {
+  margin: 10px 0 0;
+  color: #3d5560;
+}
+
+.programme-name {
+  margin: 0 0 8px;
+  color: #315c45;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.site-footer .programme-name {
+  margin: 10px 0 4px;
+  font-size: 14px;
+}
+.route-curriculum {
+  margin-top: 16px;
+}
+.curriculum-group {
+  margin-top: 12px;
+}
+.curriculum-source {
+  margin: 0;
+  font-weight: 700;
+}
+.curriculum-strand {
+  margin: 4px 0;
+  color: #3d5560;
+}
+.curriculum-group ul,
+.field-guide-curriculum ul {
+  margin: 4px 0 0;
+  padding-left: 1.2em;
+}
+.field-guide-curriculum {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #d5e0e3;
+}
+.field-guide-curriculum strong {
+  display: block;
+  margin-bottom: 4px;
+}

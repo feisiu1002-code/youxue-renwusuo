@@ -119,7 +119,7 @@ function paintNav() {
 function panel() { return document.getElementById("panel"); }
 
 
-const METHOD_TECH_ELEMENT = "請以數碼方式（相片或文字筆記）記錄觀察，並在本頁的網上作答區提交，與其他隊伍即時分享。此為學習方法，並不表示本行程另設科技場館。";
+const METHOD_TECH_ELEMENT = "請以數碼方式（相片或文字筆記）記錄觀察。此為學習方法，並不表示本行程另設科技場館。";
 
 function formatShareTime(iso) {
   return formatTime(iso);
@@ -146,7 +146,6 @@ function taskEditorHtml(task = {}) {
   return `
         <div class="task-edit">
           <div class="route-edit-grid">
-            <div class="field"><label>日程標示</label><input type="text" name="dayLabel" value="${escapeHtml(task.dayLabel || "")}" placeholder="例如：第一天上午"></div>
             <div class="field"><label>參訪點</label><input type="text" name="visitPoint" value="${escapeHtml(task.visitPoint || "")}" required placeholder="參訪點名稱"></div>
           </div>
           <div class="field"><label>任務指示</label><textarea name="taskText" style="min-height:90px">${escapeHtml(task.taskText || "")}</textarea></div>
@@ -170,7 +169,7 @@ function taskEditorHtml(task = {}) {
 
 function collectRouteTasks(form) {
   return [...form.querySelectorAll(".task-edit")].map((block, index) => ({
-    dayLabel: block.querySelector('[name="dayLabel"]').value.trim(),
+    dayLabel: "",
     visitPoint: block.querySelector('[name="visitPoint"]').value.trim(),
     taskText: block.querySelector('[name="taskText"]').value,
     learningPoints: String(block.querySelector('[name="learningPoints"]').value || "")
@@ -244,7 +243,7 @@ function renderRoutes() {
         <div class="field"><label>學習目標（一行一項）</label><textarea name="objectives" style="min-height:140px">${escapeHtml((route.objectives || []).join("\n"))}</textarea></div>
         <div class="route-task-editor">
           <h4>本線路學習任務</h4>
-          <p class="footer-note">可修改參訪點、日程標示、任務指示、學習重點、「創新科技元素」，以及任務圖片路徑與出處說明。同一選項組別的任務會在學習頁顯示為「由學校選一」。儲存後，該線路的任務學習頁會同步更新。重新啟動服務時，不會覆蓋已儲存的文案或已填寫的圖片路徑。</p>
+          <p class="footer-note">可修改參訪點、任務指示、學習重點、「創新科技元素」，以及任務圖片路徑與出處說明。同一選項組別的任務會在學習頁顯示為「由學校選一」。儲存後，該線路的任務學習頁會同步更新。重新啟動服務時，不會覆蓋已儲存的文案或已填寫的圖片路徑。</p>
           <div class="task-edit-list">${tasks}</div>
           <button class="btn ghost small" type="button" data-add-task>新增任務</button>
         </div>
@@ -254,11 +253,6 @@ function renderRoutes() {
           <div class="role-edit-list">${roles}</div>
           <button class="btn ghost small" type="button" data-add-role>新增角色卡</button>
         </div>
-        <div class="route-task-editor route-answer-editor">
-          <h4>本線路即時分享</h4>
-          <p class="footer-note">學生在該線路學習頁提交的觀察會顯示在這裏，可用於移除不當內容。分享只屬於這條線路。</p>
-          <div class="route-answer-list" data-answer-list>${answerListHtml(route.answers)}</div>
-        </div>
         <button class="btn small" type="submit">儲存</button>
         <p class="okmsg" hidden></p><p class="error" hidden></p>
       </form>`;
@@ -267,7 +261,7 @@ function renderRoutes() {
   panel().innerHTML = `
     <p class="kicker">後台</p>
     <h2>交流線路入口</h2>
-    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註、學習目標，以及各線路的學習任務、角色卡與「創新科技元素」，亦可查看或刪除該線路的即時分享。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
+    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註、學習目標，以及各線路的學習任務、角色卡與「創新科技元素」。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
     <div class="stack">${forms || "<p>尚未載入線路。</p>"}</div>
     <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。修改儲存後，首頁目錄、線路入口與任務學習頁會同步更新。</p>`;
   panel().querySelectorAll("form[data-code]").forEach((form) => {
