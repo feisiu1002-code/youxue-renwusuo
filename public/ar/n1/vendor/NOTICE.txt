@@ -1,0 +1,7 @@
+mind-ar 1.2.5 (MIT)
+Vendored image-tracking build only, for offline N1 WebAR.
+Source: https://github.com/hiukim/mind-ar-js
+
+three 0.150.1 (MIT)
+https://github.com/mrdoob/three.js
+Pinned below r152 because mind-ar 1.2.5 imports sRGBEncoding.

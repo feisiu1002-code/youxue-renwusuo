@@ -304,6 +304,7 @@ function renderRouteLearn(route) {
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
         <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
         <p class="game-entry"><a href="/routes/${escapeHtml(route.code)}/game">本線路現場任務遊戲</a>　到了參訪點才玩，不是在網頁上作答。</p>
+        ${route.code === "N1" ? `<p class="game-entry-extra"><a href="/routes/N1/ar">現場 AR 導覽試樣</a>　到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</p>` : ""}
         <div class="route-objectives card" style="margin-top:28px">
           <p class="kicker">本線路學習目標</p>
           ${objectivesList(route)}

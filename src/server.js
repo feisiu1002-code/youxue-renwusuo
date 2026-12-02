@@ -7,6 +7,7 @@ const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
 const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid } = require("./public-pages");
 const { renderGamePage } = require("./game-page");
+const { renderN1ArPage, renderN1ArCardsPage } = require("./n1-ar-pages");
 
 const PORT = Number(process.env.PORT || 3050);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -43,6 +44,12 @@ const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
 app.get(["/", "/index.html"], (req, res) => sendHomepage(req, res));
+app.get("/n1-ar-sw.js", (_req, res) => {
+  res.set("Service-Worker-Allowed", "/");
+  res.set("Cache-Control", "no-cache");
+  res.type("application/javascript");
+  res.sendFile(path.join(PUBLIC_DIR, "n1-ar-sw.js"));
+});
 app.use(express.static(PUBLIC_DIR, { index: false, redirect: false }));
 
 function nowIso() {
@@ -1354,6 +1361,37 @@ app.get(["/routes/:code/game", "/routes/:code/game/"], (req, res) => {
   res.type("html").send(html);
 });
 app.get(["/routes/:code", "/routes/:code/"], (req, res) => sendRoutePage(req, res, "entrance"));
+
+function sendN1Ar(req, res, mode) {
+  const route = findRouteByCode("N1");
+  if (!route) {
+    res.status(404).type("html").send(renderRouteMissing("N1", listPublicRoutes()));
+    return;
+  }
+  const html = mode === "cards" ? renderN1ArCardsPage(route) : renderN1ArPage(route);
+  if (!html) {
+    res.status(404).type("html").send(renderRouteMissing("N1", listPublicRoutes()));
+    return;
+  }
+  res.type("html").send(html);
+}
+
+app.get(["/ar/n1", "/ar/n1/"], (req, res) => sendN1Ar(req, res, "tour"));
+app.get(["/ar/n1/cards", "/ar/n1/cards/"], (req, res) => sendN1Ar(req, res, "cards"));
+app.get(["/routes/:code/ar", "/routes/:code/ar/"], (req, res) => {
+  if (normalizeRouteCode(req.params.code) !== "N1") {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  sendN1Ar(req, res, "tour");
+});
+app.get(["/routes/:code/ar/cards", "/routes/:code/ar/cards/"], (req, res) => {
+  if (normalizeRouteCode(req.params.code) !== "N1") {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  sendN1Ar(req, res, "cards");
+});
 
 app.get(["/guide", "/guide/"], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "guide", "index.html"));

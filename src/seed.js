@@ -472,6 +472,18 @@ function seedRouteRoles(db) {
 }
 
 function fillRouteTechElements(db) {
+  const disclaimer = "此為學習方法，並不表示本行程另設科技場館。";
+  db.prepare(
+    `UPDATE route_tasks
+        SET tech_element = TRIM(REPLACE(tech_element, ?, ''))
+      WHERE instr(tech_element, ?) > 0`
+  ).run(disclaimer, disclaimer);
+  db.prepare(
+    `UPDATE route_roles
+        SET tech_element = TRIM(REPLACE(tech_element, ?, ''))
+      WHERE instr(tech_element, ?) > 0`
+  ).run(disclaimer, disclaimer);
+
   const updateTask = db.prepare(
     `UPDATE route_tasks
         SET tech_element = ?

@@ -87,6 +87,7 @@ function renderGamePage(route) {
           <li><strong>帶上工具。</strong>使用角色卡已寫的任務線索卡、速寫板或觀察卡。如現場用得上捲尺、色卡或放大鏡，亦可帶上。</li>
           <li><strong>晚上分享。</strong>研學論壇上，各組把白天和隊友說過的發現作短分享，不必交文字紀錄。</li>
         </ol>
+        ${route.code === "N1" ? `<p class="game-ar-entry"><a href="/routes/N1/ar">現場 AR 導覽試樣</a><span>到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</span></p>` : ""}
       </div>
     </section>
 

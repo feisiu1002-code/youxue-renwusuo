@@ -1683,3 +1683,34 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
     animation-duration: 0.01ms;
   }
 }
+
+
+/* N1 AR entry on game and learn pages */
+.game-ar-entry {
+  margin: 22px 0 0;
+  max-width: 62ch;
+}
+.game-open .game-ar-entry a {
+  color: #d7e6e6;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #7f9aa3;
+}
+.game-open .game-ar-entry a:hover { color: #f4f7f7; }
+.game-open .game-ar-entry span {
+  display: block;
+  margin-top: 6px;
+  font-size: 14px;
+  color: #c5d4d6;
+}
+.game-entry-extra {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+.game-entry-extra a {
+  color: var(--moss-dark);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid #8aa3ad;
+}

@@ -119,7 +119,7 @@ function paintNav() {
 function panel() { return document.getElementById("panel"); }
 
 
-const METHOD_TECH_ELEMENT = "請以數碼方式（相片或文字筆記）記錄觀察。此為學習方法，並不表示本行程另設科技場館。";
+const METHOD_TECH_ELEMENT = "請以數碼方式（相片或文字筆記）記錄觀察。";
 
 function formatShareTime(iso) {
   return formatTime(iso);

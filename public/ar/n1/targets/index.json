@@ -1,0 +1,72 @@
+[
+  {
+    "id": "olympic-park",
+    "file": "olympic-park.png",
+    "visitPoint": "奧林匹克公園*（外觀鳥巢及水立方）",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "qianmen-wangfujing",
+    "file": "qianmen-wangfujing.png",
+    "visitPoint": "前門大街／王府井",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "juyongguan",
+    "file": "juyongguan.png",
+    "visitPoint": "居庸關長城",
+    "option": "",
+    "no": "03"
+  },
+  {
+    "id": "local-primary-school",
+    "file": "local-primary-school.png",
+    "visitPoint": "當地一間小學",
+    "option": "選項一",
+    "no": "04"
+  },
+  {
+    "id": "confucius-guozijian",
+    "file": "confucius-guozijian.png",
+    "visitPoint": "孔廟和國子監博物館",
+    "option": "選項二",
+    "no": "05"
+  },
+  {
+    "id": "palace-museum",
+    "file": "palace-museum.png",
+    "visitPoint": "北京故宮博物院",
+    "option": "",
+    "no": "06"
+  },
+  {
+    "id": "zhoukoudian",
+    "file": "zhoukoudian.png",
+    "visitPoint": "周口店遺址博物館",
+    "option": "選項一",
+    "no": "07"
+  },
+  {
+    "id": "archaeology-museum",
+    "file": "archaeology-museum.png",
+    "visitPoint": "中國考古博物館",
+    "option": "選項二",
+    "no": "08"
+  },
+  {
+    "id": "natural-history",
+    "file": "natural-history.png",
+    "visitPoint": "北京自然博物館",
+    "option": "選項一",
+    "no": "09"
+  },
+  {
+    "id": "botanical-garden",
+    "file": "botanical-garden.png",
+    "visitPoint": "北京植物園",
+    "option": "選項二",
+    "no": "10"
+  }
+]

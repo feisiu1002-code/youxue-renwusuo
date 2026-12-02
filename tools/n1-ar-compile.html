@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <title>N1 MindAR compiler</title>
+</head>
+<body>
+  <pre id="log">starting…\n</pre>
+  <script type="module">
+    import { Compiler } from "/ar/n1/vendor/mindar-image.prod.js";
+
+    const ids = [
+      "olympic-park",
+      "qianmen-wangfujing",
+      "juyongguan",
+      "local-primary-school",
+      "confucius-guozijian",
+      "palace-museum",
+      "zhoukoudian",
+      "archaeology-museum",
+      "natural-history",
+      "botanical-garden",
+    ];
+
+    const logEl = document.getElementById("log");
+    const log = (msg) => {
+      logEl.textContent += String(msg) + "\n";
+      console.log(msg);
+    };
+
+    window.__N1_AR_COMPILE__ = { status: "running", progress: 0 };
+
+    const loadImage = (src) =>
+      new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error("failed to load " + src));
+        img.src = src;
+      });
+
+    try {
+      const images = [];
+      for (const id of ids) {
+        const src = "/ar/n1/targets/" + id + ".png";
+        const img = await loadImage(src);
+        images.push(img);
+        log("loaded " + id + " " + img.naturalWidth + "x" + img.naturalHeight);
+      }
+
+      const compiler = new Compiler();
+      const started = Date.now();
+      const dataList = await compiler.compileImageTargets(images, (progress) => {
+        window.__N1_AR_COMPILE__.progress = progress;
+        log("progress " + Number(progress).toFixed(2) + "%");
+      });
+
+      const summary = (dataList || []).map((data, i) => {
+        const tracking = data?.trackingData?.[0]?.points?.length
+          ?? data?.trackingData?.points?.length
+          ?? (Array.isArray(data?.trackingData) ? JSON.stringify(Object.keys(data.trackingData)) : "n/a");
+        const kpmMax = data?.matchingData?.[0]?.maximaPoints?.length
+          ?? data?.matchingData?.maximaPoints?.length
+          ?? 0;
+        const kpmMin = data?.matchingData?.[0]?.minimaPoints?.length
+          ?? data?.matchingData?.minimaPoints?.length
+          ?? 0;
+        return {
+          id: ids[i],
+          trackingPoints: tracking,
+          maxima: kpmMax,
+          minima: kpmMin,
+        };
+      });
+      log("summary " + JSON.stringify(summary, null, 2));
+      log("compile ms " + (Date.now() - started));
+
+      const exportedBuffer = await compiler.exportData();
+      const bytes = new Uint8Array(exportedBuffer);
+      let binary = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      window.__N1_AR_COMPILE__ = {
+        status: "done",
+        progress: 100,
+        byteLength: bytes.length,
+        summary,
+        b64: btoa(binary),
+      };
+      log("exported bytes " + bytes.length);
+    } catch (err) {
+      window.__N1_AR_COMPILE__ = { status: "error", message: String(err && err.stack || err) };
+      log("ERROR " + (err && err.stack || err));
+    }
+  </script>
+</body>
+</html>
