@@ -122,30 +122,62 @@ function panel() { return document.getElementById("panel"); }
 
 function renderRoutes() {
   const routes = state.routes || [];
-  const rows = routes
+  const forms = routes
     .map(
-      (route) => `<tr>
-        <td><strong>${escapeHtml(route.code)}</strong></td>
-        <td>${escapeHtml(route.title)}</td>
-        <td>${escapeHtml(route.badge)}</td>
-        <td>對象：${escapeHtml(route.audience)}</td>
-        <td><code>${escapeHtml(route.path)}</code><br><a href="${escapeHtml(route.path)}" target="_blank" rel="noopener">開啟入口</a></td>
-      </tr>`
+      (route) => `
+      <form class="card route-edit-card" data-code="${escapeHtml(route.code)}">
+        <h3>${escapeHtml(route.code)}　${escapeHtml(route.title)}</h3>
+        <p class="footer-note">入口路徑（不能更改）：<code>${escapeHtml(route.path)}</code>　<a href="${escapeHtml(route.path)}" target="_blank" rel="noopener">開啟入口</a></p>
+        <div class="field"><label>線路名稱</label><input type="text" name="title" value="${escapeHtml(route.title)}" required></div>
+        <div class="route-edit-grid">
+          <div class="field"><label>顯示編號</label><input type="text" name="codeLabel" value="${escapeHtml(route.codeLabel || route.code)}" placeholder="例如：G1A / G1B"></div>
+          <div class="field"><label>地點</label><input type="text" name="place" value="${escapeHtml(route.place)}"></div>
+          <div class="field"><label>行程日數</label><input type="text" name="duration" value="${escapeHtml(route.duration)}"></div>
+          <div class="field"><label>對象</label><input type="text" name="audience" value="${escapeHtml(route.audience)}"></div>
+        </div>
+        <div class="field"><label>備註</label><textarea name="note">${escapeHtml(route.note || "")}</textarea></div>
+        <div class="field"><label>學習目標（一行一項）</label><textarea name="objectives" style="min-height:140px">${escapeHtml((route.objectives || []).join("\n"))}</textarea></div>
+        <button class="btn small" type="submit">儲存</button>
+        <p class="okmsg" hidden></p><p class="error" hidden></p>
+      </form>`
     )
     .join("");
   panel().innerHTML = `
     <p class="kicker">後台</p>
     <h2>交流線路入口</h2>
-    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。隊伍代碼仍可用作內部記錄機制。</p>
-    <div class="card" style="overflow:auto">
-      <table class="data admin-route-table">
-        <thead>
-          <tr><th>編號</th><th>線路名稱</th><th>地點／日數</th><th>對象</th><th>入口路徑</th></tr>
-        </thead>
-        <tbody>${rows || '<tr><td colspan="5">尚未載入線路。</td></tr>'}</tbody>
-      </table>
-    </div>
-    <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。入口例如 <code>/routes/N1</code>、<code>/routes/G1</code>。</p>`;
+    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註與學習目標。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
+    <div class="stack">${forms || "<p>尚未載入線路。</p>"}</div>
+    <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。修改儲存後，首頁目錄、線路入口與任務學習頁會同步更新。</p>`;
+  panel().querySelectorAll("form[data-code]").forEach((form) => {
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const ok = form.querySelector(".okmsg");
+      const err = form.querySelector(".error");
+      ok.hidden = true;
+      err.hidden = true;
+      const body = Object.fromEntries(new FormData(form).entries());
+      body.objectives = String(body.objectives || "")
+        .split("\n")
+        .map((item) => item.trim())
+        .filter(Boolean);
+      try {
+        const result = await api(`/api/admin/routes/${encodeURIComponent(form.dataset.code)}`, {
+          method: "PUT",
+          body,
+        });
+        const list = state.routes || [];
+        const i = list.findIndex((row) => row.code === result.route.code);
+        if (i >= 0) list[i] = result.route;
+        else list.push(result.route);
+        state.routes = list;
+        ok.hidden = false;
+        ok.textContent = "已儲存。";
+      } catch (error) {
+        err.hidden = false;
+        err.textContent = error.message;
+      }
+    });
+  });
 }
 
 function renderGroups() {

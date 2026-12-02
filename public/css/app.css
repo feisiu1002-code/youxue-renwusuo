@@ -550,7 +550,7 @@ h3 { font-size: 22px; margin: 0 0 8px; font-family: var(--font-serif); }
 }
 .field { text-align: left; margin: 14px 0; }
 label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
-input[type="text"], input[type="password"], textarea, select {
+input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]), textarea, select {
   width: 100%;
   border: 1px solid var(--line-strong);
   background: #fff;
@@ -770,6 +770,16 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
   padding-bottom: 8px;
 }
 .admin-route-table td code { font-size: 13px; }
+.route-edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}
+.route-edit-card h3 { margin-bottom: 4px; }
+@media (max-width: 720px) {
+  .route-edit-grid { grid-template-columns: 1fr; }
+}
+
 
 @media (max-width: 900px) {
   .hero-grid, .roles-layout, .scene-board, .kit-top, .kit-list, .forum-grid,

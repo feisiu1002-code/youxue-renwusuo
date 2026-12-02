@@ -352,24 +352,16 @@ function seed(db, { reset = false } = {}) {
 }
 
 function seedExchangeRoutes(db) {
-  const upsert = db.prepare(`
+  const insertMissing = db.prepare(`
     INSERT INTO exchange_routes (
       code, title, place, duration, audience, code_label, note, objectives_json, sort_order
     ) VALUES (
       @code, @title, @place, @duration, @audience, @code_label, @note, @objectives_json, @sort_order
     )
-    ON CONFLICT(code) DO UPDATE SET
-      title = excluded.title,
-      place = excluded.place,
-      duration = excluded.duration,
-      audience = excluded.audience,
-      code_label = excluded.code_label,
-      note = excluded.note,
-      objectives_json = excluded.objectives_json,
-      sort_order = excluded.sort_order
+    ON CONFLICT(code) DO NOTHING
   `);
   for (const [index, route] of EXCHANGE_ROUTES.entries()) {
-    upsert.run({
+    insertMissing.run({
       code: route.code,
       title: route.title,
       place: route.place,

@@ -305,8 +305,37 @@ function renderRouteMissing(code, routes) {
   ${siteFooter()}`;
 }
 
+function renderHomepageRouteCards(routes) {
+  return (routes || [])
+    .map((route) => {
+      const note = route.note
+        ? `\n          <span class="route-card-note">${escapeHtml(route.note)}</span>`
+        : "\n          ";
+      return `        <a class="route-card" href="${escapeHtml(route.path)}">
+          <span class="route-card-code">${escapeHtml(route.code)}</span>
+          <strong>${escapeHtml(route.title)}</strong>
+          <span class="route-card-meta">${escapeHtml(route.badge)}</span>
+          <span class="route-card-audience">對象：${escapeHtml(route.audience)}</span>${note}
+          <span class="route-card-go">進入本線路 <span aria-hidden="true">→</span></span>
+        </a>`;
+    })
+    .join("\n");
+}
+
+function fillHomepageRouteGrid(html, routes) {
+  const startTag = '<div class="route-grid" id="route-grid">';
+  const start = html.indexOf(startTag);
+  if (start === -1) return html;
+  const innerStart = start + startTag.length;
+  const end = html.indexOf("</div>", innerStart);
+  if (end === -1) return html;
+  return `${html.slice(0, innerStart)}\n${renderHomepageRouteCards(routes)}\n        ${html.slice(end)}`;
+}
+
 module.exports = {
   escapeHtml,
+  renderHomepageRouteCards,
+  fillHomepageRouteGrid,
   renderRouteEntrance,
   renderRouteLearn,
   renderRouteMissing,

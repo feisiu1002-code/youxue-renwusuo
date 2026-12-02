@@ -1,10 +1,11 @@
+const fs = require("node:fs");
 const path = require("node:path");
 const express = require("express");
 const { openDatabase } = require("./db");
 const { seed, seedExchangeRoutes } = require("./seed");
 const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
-const { renderRouteEntrance, renderRouteLearn, renderRouteMissing } = require("./public-pages");
+const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid } = require("./public-pages");
 
 const PORT = Number(process.env.PORT || 3050);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -36,6 +37,7 @@ function ensureTeamCodes(database) {
 const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
+app.get(["/", "/index.html"], (req, res) => sendHomepage(req, res));
 app.use(express.static(PUBLIC_DIR, { index: false, redirect: false }));
 
 function nowIso() {
@@ -454,6 +456,45 @@ app.get("/api/admin/home", requireAuth("admin"), (req, res) => {
     submissions,
     routes: listPublicRoutes(),
   });
+});
+
+function parseObjectives(value, fallback) {
+  if (value == null) return fallback;
+  if (Array.isArray(value)) {
+    return value.map((item) => String(item).trim()).filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value.split("\n").map((item) => item.trim()).filter(Boolean);
+  }
+  return fallback;
+}
+
+app.put("/api/admin/routes/:code", requireAuth("admin"), (req, res) => {
+  const existing = findRouteByCode(req.params.code);
+  if (!existing) return res.status(404).json({ error: "找不到這條交流線路。" });
+  const title = req.body?.title != null ? String(req.body.title).trim() : existing.title;
+  const place = req.body?.place != null ? String(req.body.place).trim() : existing.place;
+  const duration = req.body?.duration != null ? String(req.body.duration).trim() : existing.duration;
+  const audience = req.body?.audience != null ? String(req.body.audience).trim() : existing.audience;
+  const codeLabel = req.body?.codeLabel != null ? String(req.body.codeLabel).trim() : existing.codeLabel;
+  const note = req.body?.note != null ? String(req.body.note) : existing.note;
+  const objectives = parseObjectives(req.body?.objectives, existing.objectives);
+  if (!title) return res.status(400).json({ error: "請填寫線路名稱。" });
+  db.prepare(
+    `UPDATE exchange_routes
+        SET title = ?, place = ?, duration = ?, audience = ?, code_label = ?, note = ?, objectives_json = ?
+      WHERE code = ?`
+  ).run(
+    title,
+    place,
+    duration,
+    audience,
+    codeLabel || existing.code,
+    note || "",
+    JSON.stringify(objectives),
+    existing.code
+  );
+  res.json({ route: findRouteByCode(existing.code) });
 });
 
 function loadAdminGroups(tourId) {
@@ -977,9 +1018,11 @@ app.put("/api/team/report", requireTeam, (req, res) => {
   res.json({ report: mapReport(saved) });
 });
 
-app.get(["/", "/index.html"], (_req, res) => {
-  res.sendFile(path.join(PUBLIC_DIR, "index.html"));
-});
+function sendHomepage(_req, res) {
+  const template = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
+  res.type("html").send(fillHomepageRouteGrid(template, listPublicRoutes()));
+}
+
 
 app.get(["/routes", "/routes/"], (_req, res) => {
   res.redirect("/#routes");
