@@ -1,8 +1,10 @@
 const path = require("node:path");
 const express = require("express");
 const { openDatabase } = require("./db");
-const { seed } = require("./seed");
+const { seed, seedExchangeRoutes } = require("./seed");
 const { verifyPassword, createToken, parseCookies } = require("./auth");
+const { normalizeRouteCode, publicRoute } = require("./routes-data");
+const { renderRouteEntrance, renderRouteLearn, renderRouteMissing } = require("./public-pages");
 
 const PORT = Number(process.env.PORT || 3050);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -17,6 +19,7 @@ const PUBLIC_DIR = path.join(__dirname, "..", "public");
 
 const db = openDatabase();
 seed(db);
+seedExchangeRoutes(db);
 ensureTeamCodes(db);
 
 function ensureTeamCodes(database) {
@@ -268,7 +271,32 @@ app.get("/api/demo-info", (_req, res) => {
       .prepare("SELECT name, team_code FROM groups ORDER BY sort_order, id")
       .all()
       .map((row) => ({ name: row.name, teamCode: row.team_code })),
+    routes: listPublicRoutes(),
   });
+});
+
+function listPublicRoutes() {
+  return db
+    .prepare("SELECT * FROM exchange_routes ORDER BY sort_order, code")
+    .all()
+    .map(publicRoute);
+}
+
+function findRouteByCode(code) {
+  const normalized = normalizeRouteCode(code);
+  if (!normalized) return null;
+  const row = db.prepare("SELECT * FROM exchange_routes WHERE code = ?").get(normalized);
+  return row ? publicRoute(row) : null;
+}
+
+app.get("/api/routes", (_req, res) => {
+  res.json({ routes: listPublicRoutes() });
+});
+
+app.get("/api/routes/:code", (req, res) => {
+  const route = findRouteByCode(req.params.code);
+  if (!route) return res.status(404).json({ error: "找不到這條交流線路。" });
+  res.json({ route });
 });
 
 app.post("/api/auth/login", (req, res) => {
@@ -424,6 +452,7 @@ app.get("/api/admin/home", requireAuth("admin"), (req, res) => {
     module: bundle,
     groups,
     submissions,
+    routes: listPublicRoutes(),
   });
 });
 
@@ -951,6 +980,23 @@ app.put("/api/team/report", requireTeam, (req, res) => {
 app.get(["/", "/index.html"], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "index.html"));
 });
+
+app.get(["/routes", "/routes/"], (_req, res) => {
+  res.redirect("/#routes");
+});
+
+function sendRoutePage(req, res, mode) {
+  const route = findRouteByCode(req.params.code);
+  if (!route) {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  const html = mode === "learn" ? renderRouteLearn(route) : renderRouteEntrance(route);
+  res.type("html").send(html);
+}
+
+app.get(["/routes/:code/learn", "/routes/:code/learn/"], (req, res) => sendRoutePage(req, res, "learn"));
+app.get(["/routes/:code", "/routes/:code/"], (req, res) => sendRoutePage(req, res, "entrance"));
 
 app.get(["/guide", "/guide/"], (_req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "guide", "index.html"));

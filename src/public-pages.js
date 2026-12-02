@@ -1,0 +1,313 @@
+"use strict";
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function siteHead({ title, description }) {
+  return `<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(title)}</title>
+  <meta name="description" content="${escapeHtml(description)}">
+  <link rel="icon" href="/img/brand-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/app.css">
+</head>`;
+}
+
+function siteHeader({ current } = {}) {
+  const mark = (href, label) =>
+    `<a href="${href}"${current === href ? ' aria-current="page"' : ""}>${label}</a>`;
+  return `
+  <a class="skip" href="#main">跳到主要內容</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/img/brand-mark.svg" width="36" height="36" alt="">
+        <span class="brand-text">
+          <span class="brand-name">遊學任務所</span>
+          <span class="brand-en">Fieldwork Learning Club</span>
+        </span>
+      </a>
+      <nav class="nav-row" aria-label="主要">
+        ${mark("/#routes", "交流線路")}
+        ${mark("/#method", "學習方法")}
+        ${mark("/guide", "教師帶團手冊")}
+        <a href="/admin" class="staff-link">工作人員登入</a>
+        ${mark("/team", "隊伍任務入口")}
+      </nav>
+      <details class="mobile-nav">
+        <summary class="btn ghost small">選單</summary>
+        <a href="/#routes">交流線路</a> <a href="/#method">學習方法</a> <a href="/guide">教師帶團手冊</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
+      </details>
+    </div>
+  </header>`;
+}
+
+function siteFooter() {
+  return `
+  <footer class="site-footer">
+    <div class="wrap">
+      <a class="brand" href="/">
+        <img src="/img/brand-mark.svg" width="32" height="32" alt="">
+        <span class="brand-text">
+          <span class="brand-name">遊學任務所</span>
+          <span class="brand-en">Fieldwork Learning Club</span>
+        </span>
+      </a>
+      <p class="provider">由百利國際文化交流中心有限公司（Bestlink Cultural Exchange Limited）提供。本站並非政府或教育局網站。</p>
+      <p class="footer-note">Learn by looking closer ✳　不只到此一遊，還帶著發現回來。</p>
+    </div>
+  </footer>
+</body>
+</html>`;
+}
+
+function objectivesList(route) {
+  const items = (route.objectives || [])
+    .map((item, index) => `<li><span class="obj-num">${index + 1}.</span> ${escapeHtml(item)}</li>`)
+    .join("");
+  const note = route.note
+    ? `<p class="route-note">${escapeHtml(route.note)}</p>`
+    : "";
+  return `<ol class="objective-list">${items}</ol>${note}`;
+}
+
+function routeMeta(route) {
+  return `
+    <p class="route-kicker">交流線路入口</p>
+    <p class="route-code-badge">${escapeHtml(route.code)}</p>
+    <h1>${escapeHtml(route.title)}</h1>
+    <ul class="route-facts">
+      <li><span>線路編號</span><strong>${escapeHtml(route.codeLabel)}</strong></li>
+      <li><span>地點</span><strong>${escapeHtml(route.place)}</strong></li>
+      <li><span>行程日數</span><strong>${escapeHtml(route.duration)}</strong></li>
+      <li><span>對象</span><strong>${escapeHtml(route.audience)}</strong></li>
+    </ul>`;
+}
+
+function renderRouteEntrance(route) {
+  const title = `${route.code} ${route.title}｜遊學任務所`;
+  const description = `${route.badge}。對象：${route.audience}。由遊學任務所提供的線路任務學習入口。`;
+  return `${siteHead({ title, description })}
+<body>
+  ${siteHeader({ current: "/#routes" })}
+  <main id="main">
+    <section class="route-hero">
+      <div class="wrap route-hero-grid">
+        <div>
+          ${routeMeta(route)}
+          <p class="lede">這是本線路的專屬入口。無需輸入共用隊伍代碼，即可進入本線路的任務學習區。學習目標以公司網站該線路頁面為準。</p>
+          <div class="hero-actions">
+            <a class="btn" href="${escapeHtml(route.learnPath)}">進入本線路任務學習 <span aria-hidden="true">→</span></a>
+            <a class="link-plain" href="/#routes">返回線路目錄</a>
+          </div>
+        </div>
+        <aside class="route-objectives card">
+          <p class="kicker">（一）學習目標</p>
+          ${objectivesList(route)}
+        </aside>
+      </div>
+    </section>
+  </main>
+  ${siteFooter()}`;
+}
+
+function renderRouteLearn(route) {
+  const title = `${route.code} 任務學習｜遊學任務所`;
+  const description = `${route.title}的任務式學習區。學習目標屬於本線路；現場任務為共用方法示範。`;
+  return `${siteHead({ title, description })}
+<body>
+  ${siteHeader({ current: "/#routes" })}
+  <main id="main">
+    <section class="route-hero compact">
+      <div class="wrap">
+        <p class="route-kicker"><a href="${escapeHtml(route.path)}">← ${escapeHtml(route.code)} 線路入口</a></p>
+        <p class="route-code-badge">${escapeHtml(route.code)}</p>
+        <h1>${escapeHtml(route.title)}</h1>
+        <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
+        <div class="route-objectives card" style="margin-top:28px">
+          <p class="kicker">本線路學習目標</p>
+          ${objectivesList(route)}
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="method">
+      <div class="wrap">
+        <div class="method-banner">
+          <p class="kicker">共用任務式學習方法／示範</p>
+          <h2>角色、工具與論壇流程，可沿用於本線路。</h2>
+          <p class="lede" style="max-width:58ch">以下現場任務以「古建築／文化考察」作為共用方法示範，並不是本線路的專屬行程或現場任務，亦沒有另行編造本線路的考察點。</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-num">01</div><h3>領取角色</h3><p>每個人都是隊上的專家</p></article>
+          <article class="step"><div class="step-num">02</div><h3>帶上工具</h3><p>把觀察變成看得見的記錄</p></article>
+          <article class="step"><div class="step-num">03</div><h3>現場探索</h3><p>在真實地方解開任務</p></article>
+          <article class="step"><div class="step-num">04</div><h3>分享發現</h3><p>讓線索成為大家的故事</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section tight" id="roles">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index"><span class="index-ring">02</span> Pick your role</p>
+          <p class="aside">示範角色卡，可沿用此分工</p>
+        </div>
+        <div class="section-head">
+          <div>
+            <p class="kicker">把好奇心，分成不同專長。</p>
+            <h2>每個角色，<br>都是重要線索。</h2>
+          </div>
+          <p class="section-copy">分組後抽一張角色卡。看一看你的專屬任務，想想白天能為隊伍帶回什麼發現。</p>
+        </div>
+      </div>
+      <div class="wrap roles-layout">
+        <div class="role-list" role="tablist" aria-label="角色卡" id="role-tabs"></div>
+        <article class="role-panel" id="role-panel"></article>
+      </div>
+    </section>
+
+    <section class="section moss-block" id="scenes">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index" style="color:#d8d0c2"><span class="index-ring" style="border-color:#7d8b82;color:#d8d0c2">03</span> Shared method demo</p>
+          <p class="aside" style="color:#d8d0c2">示範任務，並非本線路專屬行程</p>
+        </div>
+        <div class="section-head">
+          <div>
+            <p class="kicker">共用方法示範 · 古建築／文化考察</p>
+            <h2>任務跟著現場，<br><span class="gold">一步一步展開。</span></h2>
+          </div>
+          <p class="section-copy" style="color:#d8d0c2">這些是任務式學習的示範場景，用來說明怎麼觀察、怎麼記錄。實際考察內容須按本線路的學習目標，由帶隊老師按行程另行安排。</p>
+        </div>
+        <div class="scene-tabs" role="tablist" aria-label="示範現場任務" id="scene-tabs"></div>
+        <div class="scene-board" id="scene-board"></div>
+      </div>
+    </section>
+
+    <section class="section" id="toolkit">
+      <div class="wrap">
+        <div class="kit-top">
+          <div>
+            <p class="section-index"><span class="index-ring">04</span> The field kit</p>
+            <p class="kicker" style="margin-top:28px">簡單、實在，交到學生手上就能出發。</p>
+            <h2>把好奇心，<br>裝進任務包。</h2>
+            <p class="lede">不用螢幕，也能留下真實觀察。每件工具都有一個用處，每個用處都連著一個學習任務。</p>
+            <p style="margin-top:16px"><a class="link-plain" href="#forum">白天的發現，晚上繼續 <span aria-hidden="true">↓</span></a></p>
+          </div>
+          <figure class="kit-art">
+            <img src="/img/toolkit.svg" alt="捲尺、色卡、放大鏡與速寫板放在桌上">
+            <figcaption class="kit-art-caption">✳ 每一件工具，都是發現的開始。</figcaption>
+          </figure>
+        </div>
+        <div class="kit-list">
+          <article class="kit-item"><span class="step-num">01</span><span class="role-ico" style="background:#e9efe8">⊕</span><div><h3 style="font-size:18px">捲尺</h3><p>量出建築細節。磚塊、窗框、門楣，都可以量一量</p></div></article>
+          <article class="kit-item"><span class="step-num">02</span><span class="role-ico" style="background:#f3e7df">▣</span><div><h3 style="font-size:18px">色卡</h3><p>留住現場顏色。在老街裡找到重複出現的顏色</p></div></article>
+          <article class="kit-item"><span class="step-num">03</span><span class="role-ico" style="background:#e9efe8">◎</span><div><h3 style="font-size:18px">放大鏡</h3><p>發現小小線索。看清碑文刻痕與不易察覺的紋理</p></div></article>
+          <article class="kit-item"><span class="step-num">04</span><span class="role-ico" style="background:#f3edd8">✎</span><div><h3 style="font-size:18px">速寫板</h3><p>把觀察畫下來。不用畫得完美，畫出值得記住的細節</p></div></article>
+        </div>
+        <p class="kit-foot">✳ 少一點螢幕，多一點現場。以上為共用工具包示範，並非本線路專屬裝備清單。</p>
+      </div>
+    </section>
+
+    <section class="section paper-deep" id="forum">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index"><span class="index-ring">05</span> The evening forum</p>
+          <p class="aside">共用論壇流程，可沿用於本線路</p>
+        </div>
+        <div class="forum-grid">
+          <div>
+            <p class="kicker">天黑了，探索還沒有結束。</p>
+            <h2>晚上，不只寫工作紙。<br><span class="title-gold">一起把故事講出來。</span></h2>
+            <p class="lede" style="max-width:46ch">各組帶著白天收集的線索、速寫和觀察，參加晚間「研學論壇」。這是共用的論壇流程示範，可沿用於本線路。</p>
+            <ul class="check">
+              <li>每組 5 分鐘成果匯報</li>
+              <li>導遊引導交流討論</li>
+              <li>把不同角色的線索拼在一起</li>
+            </ul>
+          </div>
+          <div class="timer-card">
+            <p class="timer-label">Tonight’s Field Forum ✳</p>
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 200 200" aria-hidden="true">
+                <circle cx="100" cy="100" r="84" fill="none" stroke="#ded9cc" stroke-width="3"></circle>
+                <circle id="timer-progress" cx="100" cy="100" r="84" fill="none" stroke="#315c45" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+              </svg>
+              <div class="timer-readout">
+                <div class="timer-cap">Share your discovery</div>
+                <div class="timer-time" id="timer-time">05:00</div>
+                <div class="timer-cap">One team · One story</div>
+              </div>
+            </div>
+            <p class="footer-note">每組五分鐘，把今天的發現說給大家聽。</p>
+            <div class="timer-actions">
+              <button class="btn" type="button" id="timer-toggle">開始分享 <span aria-hidden="true">→</span></button>
+              <button class="icon-btn" type="button" id="timer-reset" title="重設" aria-label="重設計時器">↻</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="wrap">
+        <p class="kicker">需要記下本隊成果時</p>
+        <h2>老師可用隊伍代碼，<br>開啟本隊記錄。</h2>
+        <p class="lede" style="margin-top:16px;max-width:48ch">隊伍代碼是內部記錄機制，不是本線路的入口。學生進入本線路不必先輸入代碼。</p>
+        <p style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center">
+          <a class="btn" href="/team">隊伍任務記錄入口 <span aria-hidden="true">→</span></a>
+          <a class="link-plain" href="${escapeHtml(route.path)}">返回 ${escapeHtml(route.code)} 入口</a>
+        </p>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="/js/home.js"></script>
+  ${siteFooter()}`;
+}
+
+function renderRouteMissing(code, routes) {
+  const title = "找不到這條交流線路｜遊學任務所";
+  const cards = (routes || [])
+    .map(
+      (route) => `<a class="route-card" href="${escapeHtml(route.path)}">
+        <span class="route-card-code">${escapeHtml(route.code)}</span>
+        <strong>${escapeHtml(route.title)}</strong>
+        <span class="route-card-meta">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</span>
+      </a>`
+    )
+    .join("");
+  const shown = code ? `沒有編號為「${escapeHtml(code)}」的交流線路。` : "請從目錄選擇一條交流線路。";
+  return `${siteHead({ title, description: "找不到這條交流線路。" })}
+<body>
+  ${siteHeader({ current: "/#routes" })}
+  <main id="main">
+    <section class="route-hero">
+      <div class="wrap">
+        <p class="kicker">交流線路</p>
+        <h1>找不到這條線路。</h1>
+        <p class="lede">${shown}你可以從下面的目錄進入各線路的專屬入口。</p>
+        <div class="route-grid" style="margin-top:36px">${cards}</div>
+      </div>
+    </section>
+  </main>
+  ${siteFooter()}`;
+}
+
+module.exports = {
+  escapeHtml,
+  renderRouteEntrance,
+  renderRouteLearn,
+  renderRouteMissing,
+};

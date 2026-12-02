@@ -2,8 +2,9 @@ import { api, escapeHtml, formatTime, logout, LEVEL_LABEL } from "/js/api.js";
 
 const root = document.getElementById("app");
 let state = null;
-let currentView = "groups";
+let currentView = "routes";
 const views = {
+  routes: renderRoutes,
   module: renderModule,
   roles: renderRoles,
   kit: renderKit,
@@ -88,6 +89,7 @@ function renderShell() {
     </header>
     <main class="wrap app-shell" style="padding-top:28px">
       <nav class="app-nav" aria-label="後台">
+        <button type="button" data-view="routes">交流線路入口</button>
         <button type="button" data-view="groups">組別／隊伍代碼</button>
         <button type="button" data-view="module">示範模組</button>
         <button type="button" data-view="roles">角色卡</button>
@@ -116,6 +118,35 @@ function paintNav() {
 }
 
 function panel() { return document.getElementById("panel"); }
+
+
+function renderRoutes() {
+  const routes = state.routes || [];
+  const rows = routes
+    .map(
+      (route) => `<tr>
+        <td><strong>${escapeHtml(route.code)}</strong></td>
+        <td>${escapeHtml(route.title)}</td>
+        <td>${escapeHtml(route.badge)}</td>
+        <td>對象：${escapeHtml(route.audience)}</td>
+        <td><code>${escapeHtml(route.path)}</code><br><a href="${escapeHtml(route.path)}" target="_blank" rel="noopener">開啟入口</a></td>
+      </tr>`
+    )
+    .join("");
+  panel().innerHTML = `
+    <p class="kicker">後台</p>
+    <h2>交流線路入口</h2>
+    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。隊伍代碼仍可用作內部記錄機制。</p>
+    <div class="card" style="overflow:auto">
+      <table class="data admin-route-table">
+        <thead>
+          <tr><th>編號</th><th>線路名稱</th><th>地點／日數</th><th>對象</th><th>入口路徑</th></tr>
+        </thead>
+        <tbody>${rows || '<tr><td colspan="5">尚未載入線路。</td></tr>'}</tbody>
+      </table>
+    </div>
+    <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。入口例如 <code>/routes/N1</code>、<code>/routes/G1</code>。</p>`;
+}
 
 function renderGroups() {
   const rows = state.groups

@@ -166,6 +166,19 @@ function migrate(db) {
       given_by INTEGER REFERENCES users(id),
       updated_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS exchange_routes (
+      id INTEGER PRIMARY KEY,
+      code TEXT UNIQUE NOT NULL,
+      title TEXT NOT NULL,
+      place TEXT NOT NULL,
+      duration TEXT NOT NULL,
+      audience TEXT NOT NULL,
+      code_label TEXT NOT NULL DEFAULT '',
+      note TEXT NOT NULL DEFAULT '',
+      objectives_json TEXT NOT NULL DEFAULT '[]',
+      sort_order INTEGER NOT NULL DEFAULT 0
+    );
   `);
 
   const groupCols = db.prepare("PRAGMA table_info(groups)").all();

@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const { openDatabase, DB_PATH } = require("./db");
 const { hashPassword } = require("./auth");
+const { EXCHANGE_ROUTES } = require("./routes-data");
 
 const DEMO_PASSWORD = "xuexi2026";
 
@@ -206,6 +207,8 @@ function clearAll(db) {
     "feedback",
     "reports",
     "notes",
+    "team_notes",
+    "team_sessions",
     "sessions",
     "users",
     "groups",
@@ -217,6 +220,7 @@ function clearAll(db) {
     "roles",
     "tours",
     "modules",
+    "exchange_routes",
   ];
   db.exec("PRAGMA foreign_keys = OFF;");
   for (const table of tables) db.exec(`DELETE FROM ${table};`);
@@ -225,7 +229,10 @@ function clearAll(db) {
 
 function seed(db, { reset = false } = {}) {
   const count = db.prepare("SELECT COUNT(*) AS n FROM users").get().n;
-  if (count > 0 && !reset) return { seeded: false, reason: "already-populated" };
+  if (count > 0 && !reset) {
+    seedExchangeRoutes(db);
+    return { seeded: false, reason: "already-populated" };
+  }
   if (reset) clearAll(db);
 
   const insertModule = db.prepare(`
@@ -340,7 +347,41 @@ function seed(db, { reset = false } = {}) {
     );
   }
 
+  seedExchangeRoutes(db);
   return { seeded: true, reset };
+}
+
+function seedExchangeRoutes(db) {
+  const upsert = db.prepare(`
+    INSERT INTO exchange_routes (
+      code, title, place, duration, audience, code_label, note, objectives_json, sort_order
+    ) VALUES (
+      @code, @title, @place, @duration, @audience, @code_label, @note, @objectives_json, @sort_order
+    )
+    ON CONFLICT(code) DO UPDATE SET
+      title = excluded.title,
+      place = excluded.place,
+      duration = excluded.duration,
+      audience = excluded.audience,
+      code_label = excluded.code_label,
+      note = excluded.note,
+      objectives_json = excluded.objectives_json,
+      sort_order = excluded.sort_order
+  `);
+  for (const [index, route] of EXCHANGE_ROUTES.entries()) {
+    upsert.run({
+      code: route.code,
+      title: route.title,
+      place: route.place,
+      duration: route.duration,
+      audience: route.audience,
+      code_label: route.codeLabel,
+      note: route.note || "",
+      objectives_json: JSON.stringify(route.objectives),
+      sort_order: index + 1,
+    });
+  }
+  return { count: EXCHANGE_ROUTES.length };
 }
 
 function runCli() {
@@ -367,7 +408,7 @@ function runCli() {
   db.close();
 }
 
-module.exports = { seed, DEMO_PASSWORD };
+module.exports = { seed, seedExchangeRoutes, DEMO_PASSWORD };
 
 if (require.main === module) {
   runCli();

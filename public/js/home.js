@@ -193,21 +193,22 @@ function loop(ts) {
   frame = requestAnimationFrame(loop);
 }
 
-document.getElementById("timer-toggle").addEventListener("click", () => {
-  if (remaining <= 0) return;
-  running = !running;
-  lastTick = 0;
+if (document.getElementById("role-tabs")) renderRoles();
+if (document.getElementById("scene-tabs")) renderScenes();
+if (document.getElementById("timer-toggle") && document.getElementById("timer-time")) {
   drawTimer();
-  if (running) frame = requestAnimationFrame(loop);
-});
-document.getElementById("timer-reset").addEventListener("click", () => {
-  running = false;
-  remaining = TOTAL;
-  lastTick = 0;
-  cancelAnimationFrame(frame);
-  drawTimer();
-});
-
-renderRoles();
-renderScenes();
-drawTimer();
+  document.getElementById("timer-toggle").addEventListener("click", () => {
+    if (remaining <= 0) return;
+    running = !running;
+    lastTick = 0;
+    drawTimer();
+    if (running) frame = requestAnimationFrame(loop);
+  });
+  document.getElementById("timer-reset").addEventListener("click", () => {
+    running = false;
+    remaining = TOTAL;
+    lastTick = 0;
+    cancelAnimationFrame(frame);
+    drawTimer();
+  });
+}

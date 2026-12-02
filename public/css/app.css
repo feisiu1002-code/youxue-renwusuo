@@ -641,10 +641,140 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
 }
 .app-nav button[aria-current="page"] { background: var(--moss); color: #f8f5ee; border-color: var(--moss); }
 
+
+/* Exchange route catalogue and entrance */
+.routes-dir { padding-top: 72px; }
+.route-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px;
+}
+.route-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  background: var(--paper-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 20px 18px;
+  box-shadow: var(--shadow);
+  min-height: 100%;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.route-card:hover {
+  border-color: var(--moss);
+  transform: translateY(-2px);
+}
+.route-card-code {
+  display: inline-flex;
+  align-self: flex-start;
+  background: var(--moss);
+  color: #f8f5ee;
+  font-family: var(--font-index);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 0.35rem;
+}
+.route-card strong {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  line-height: 1.4;
+  color: var(--moss-dark);
+}
+.route-card-meta, .route-card-audience, .route-card-note {
+  color: var(--ink-soft);
+  font-size: 13px;
+}
+.route-card-note { color: var(--terracotta); }
+.route-card-go {
+  margin-top: auto;
+  padding-top: 10px;
+  font-weight: 600;
+  color: var(--moss);
+  font-size: 14px;
+}
+
+.route-hero { padding: 36px 0 72px; }
+.route-hero.compact { padding-bottom: 24px; }
+.route-hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: start;
+}
+.route-kicker {
+  font-family: var(--font-index);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin: 0 0 14px;
+}
+.route-kicker a { color: var(--moss); text-decoration: none; }
+.route-kicker a:hover { border-bottom: 1px solid var(--moss); }
+.route-code-badge {
+  display: inline-flex;
+  background: var(--terracotta);
+  color: #f8f5ee;
+  font-family: var(--font-index);
+  letter-spacing: 0.14em;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 6px 10px;
+  border-radius: 0.4rem;
+  margin: 0 0 16px;
+}
+.route-facts {
+  list-style: none;
+  padding: 0;
+  margin: 22px 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 18px;
+}
+.route-facts li span {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+.route-facts li strong { font-size: 16px; color: var(--moss-dark); }
+.route-badge-line { color: var(--ink-soft); margin: 0; }
+.route-objectives { padding: 24px 24px 20px; }
+.objective-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.objective-list li {
+  display: grid;
+  grid-template-columns: 1.6em 1fr;
+  gap: 8px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.objective-list li:last-child { border-bottom: 0; }
+.obj-num { color: var(--terracotta); font-weight: 700; }
+.route-note {
+  margin: 16px 0 0;
+  padding: 12px 14px;
+  background: #f3e7df;
+  border-radius: 0.4rem;
+  color: var(--moss-dark);
+  font-size: 14px;
+}
+.method-banner {
+  padding-bottom: 8px;
+}
+.admin-route-table td code { font-size: 13px; }
+
 @media (max-width: 900px) {
   .hero-grid, .roles-layout, .scene-board, .kit-top, .kit-list, .forum-grid,
   .steps, .role-grid, .quest-shell, .rubric-layout, .do-row, .play-item, .qbank,
-  .guide-hero .wrap {
+  .guide-hero .wrap, .route-hero-grid, .route-grid, .route-facts {
     grid-template-columns: 1fr;
   }
   h1 { font-size: 36px; }
