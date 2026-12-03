@@ -180,12 +180,21 @@
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: #0d1c1f;
+  /* MindAR places the camera <video> at z-index: -2. An opaque
+     background here paints above that video unless this element
+     also creates a stacking context. Keep the fallback colour on
+     .ar-stage instead. */
+  background: transparent;
+  isolation: isolate;
 }
 
 .ar-container canvas,
 .ar-container video {
   pointer-events: none;
+}
+
+.ar-container canvas {
+  background: transparent;
 }
 
 .ar-hud {

@@ -42,6 +42,23 @@ const state = {
   preloaded: false,
 };
 
+let lastGumError = null;
+
+function wrapGetUserMedia() {
+  const media = navigator.mediaDevices;
+  if (!media || media.__n1ArWrapped) return;
+  const originalGum = media.getUserMedia.bind(media);
+  media.getUserMedia = async (constraints) => {
+    try {
+      return await originalGum(constraints);
+    } catch (err) {
+      lastGumError = err;
+      throw err;
+    }
+  };
+  media.__n1ArWrapped = true;
+}
+
 function setProgress(done, total, message) {
   els.progress.hidden = false;
   const pct = total ? Math.round((done / total) * 100) : 0;
@@ -216,6 +233,111 @@ function hideError() {
   els.error.hidden = true;
 }
 
+function cameraErrorCopy(err, kind = "start") {
+  const name = err && err.name;
+  const raw = String((err && err.message) || err || "");
+  const denied =
+    name === "NotAllowedError" ||
+    name === "PermissionDeniedError" ||
+    /denied|permission/i.test(raw);
+  const notFound =
+    name === "NotFoundError" ||
+    name === "DevicesNotFoundError" ||
+    /not found|no device/i.test(raw);
+  const inUse =
+    name === "NotReadableError" ||
+    name === "TrackStartError" ||
+    /in use|trackstart|not readable/i.test(raw);
+
+  if (denied) {
+    return {
+      title: "未獲准使用鏡頭",
+      body: "請允許瀏覽器使用鏡頭，然後再試。iPhone 請在系統「設定」打開 Safari 的攝影機權限，或在網址列的「網站設定」中允許此網站使用鏡頭，再返回本頁重試。我們只用鏡頭對準導覽卡，不會拍照存檔。若現在不開鏡頭，也可點選導覽卡，查看同一份現場引導。",
+    };
+  }
+  if (notFound) {
+    return {
+      title: "找不到鏡頭",
+      body: "這個裝置沒有可用的鏡頭，或瀏覽器未能偵測到鏡頭。請改用設有鏡頭的電話，以 Safari（iPhone）或 Chrome（Android）開啟。你也可以點選導覽卡，查看同一份現場引導。",
+    };
+  }
+  if (inUse) {
+    return {
+      title: "鏡頭正被其他程式使用",
+      body: "請先關閉其他正在使用鏡頭的應用程式或分頁，然後再試。若現在不開鏡頭，也可點選導覽卡，查看同一份現場引導。",
+    };
+  }
+  if (kind === "preview") {
+    return {
+      title: "未能顯示鏡頭畫面",
+      body: "鏡頭未能在畫面中顯示。請確認已允許 Safari 或 Chrome 使用鏡頭：iPhone 可在系統「設定」打開 Safari 的攝影機權限，或在網址列的「網站設定」中允許此網站使用鏡頭，然後關閉本頁再開一次。我們只用鏡頭對準導覽卡，不會拍照存檔。若現在不開鏡頭，也可點選導覽卡，查看同一份現場引導。",
+    };
+  }
+  return {
+    title: "未能開啟鏡頭",
+    body: "請確認已允許使用鏡頭，並以 Safari（iPhone）或 Chrome（Android）開啟。你也可以先點選導覽卡，查看同一份現場引導。",
+  };
+}
+
+function showCameraError(err, kind = "start") {
+  const copy = cameraErrorCopy(err, kind);
+  showError(copy.title, copy.body);
+}
+
+function startWithTimeout(mindar, ms = 12000) {
+  return Promise.race([
+    mindar.start(),
+    new Promise((_resolve, reject) => {
+      window.setTimeout(() => {
+        reject(new Error("鏡頭啟動逾時，畫面未能顯示。"));
+      }, ms);
+    }),
+  ]);
+}
+
+async function prepareCameraVideo(video) {
+  if (!video) return null;
+  video.setAttribute("playsinline", "true");
+  video.setAttribute("webkit-playsinline", "true");
+  video.setAttribute("autoplay", "true");
+  video.setAttribute("muted", "true");
+  video.playsInline = true;
+  video.muted = true;
+  video.defaultMuted = true;
+  video.autoplay = true;
+  try {
+    await video.play();
+  } catch (err) {
+    console.warn("N1 AR video.play failed", err);
+  }
+  return video;
+}
+
+function cameraPreviewOk(video) {
+  if (!video) return false;
+  const stream = video.srcObject;
+  const live =
+    stream &&
+    typeof stream.getVideoTracks === "function" &&
+    stream.getVideoTracks().some((track) => track.readyState === "live");
+  const hasSize = video.videoWidth > 0 && video.videoHeight > 0;
+  return Boolean(live && hasSize);
+}
+
+function watchCameraPreview() {
+  window.setTimeout(async () => {
+    if (!state.started || els.stage.hidden || !els.error.hidden) return;
+    const video = state.mindar?.video || els.container.querySelector("video");
+    if (video && video.paused) {
+      try {
+        await video.play();
+      } catch (_err) {}
+    }
+    if (cameraPreviewOk(video)) return;
+    showCameraError(null, "preview");
+  }, 1600);
+}
+
 function renderFallbackGuide(stop) {
   els.fallbackGuide.hidden = false;
   els.fallbackGuide.innerHTML = `
@@ -280,28 +402,21 @@ async function startMindAR() {
   }
 
   try {
-    try {
-      const preview = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: "environment" } },
-      });
-      preview.getTracks().forEach((track) => track.stop());
-    } catch (permErr) {
-      const denied = permErr && (permErr.name === "NotAllowedError" || permErr.name === "PermissionDeniedError" || /denied|permission/i.test(String(permErr)));
-      if (denied) {
-        showError(
-          "未獲准使用鏡頭",
-          "你可以在瀏覽器設定中允許鏡頭，然後再試。若現在不開鏡頭，也可點選導覽卡，查看同一份現場引導。"
-        );
-        return;
-      }
-      throw permErr;
-    }
+    // Do not probe getUserMedia and then stop the tracks before MindAR
+    // starts. On iOS Safari, that stop/restart pattern can leave a live
+    // stream that never paints. Start MindAR directly from the user tap.
+    // MindAR rejects getUserMedia failures without the original error,
+    // so wrap getUserMedia and keep the real error for the message.
+    lastGumError = null;
+    wrapGetUserMedia();
+    setStatus("正在開啟鏡頭…", "lost");
 
     if (state.mindar) {
-      await state.mindar.start();
+      await startWithTimeout(state.mindar);
+      await prepareCameraVideo(state.mindar.video);
       state.started = true;
       setStatus("請對準這一站的導覽卡", "lost");
+      watchCameraPreview();
       return;
     }
 
@@ -353,24 +468,14 @@ async function startMindAR() {
     });
 
     state.mindar = mindarThree;
-    await mindarThree.start();
+    await startWithTimeout(mindarThree);
+    await prepareCameraVideo(mindarThree.video);
     state.started = true;
     setStatus("請對準這一站的導覽卡", "lost");
+    watchCameraPreview();
   } catch (err) {
     console.warn("N1 AR start failed", err);
-    const denied = String(err || "").toLowerCase().includes("denied") ||
-      (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError"));
-    if (denied) {
-      showError(
-        "未獲准使用鏡頭",
-        "你可以在瀏覽器設定中允許鏡頭，然後再試。若現在不開鏡頭，也可點選導覽卡，查看同一份現場引導。"
-      );
-    } else {
-      showError(
-        "未能開啟鏡頭",
-        "請確認已允許使用鏡頭，並以 Safari（iPhone）或 Chrome（Android）開啟。你也可以先點選導覽卡，查看同一份現場引導。"
-      );
-    }
+    showCameraError(err || lastGumError, "start");
   }
 }
 
