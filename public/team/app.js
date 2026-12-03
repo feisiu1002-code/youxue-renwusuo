@@ -33,7 +33,6 @@ function renderEnter() {
       </div>
       <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
         <a href="/">返回首頁</a>
-        <a href="/resources">教師資源</a>
       </div>
     </header>
     <nav class="breadcrumbs" aria-label="麵包屑">

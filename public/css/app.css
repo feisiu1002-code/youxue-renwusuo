@@ -1,13 +1,16 @@
 :root {
-  --paper: #f8f5ee;
-  --paper-deep: #eee9dc;
-  --paper-card: #fffdf8;
-  --ink: #25352e;
-  --ink-soft: #59645b;
-  --moss: #315c45;
-  --moss-dark: #244936;
-  --terracotta: #c5664c;
-  --sun: #e8bd61;
+  --canvas: #79DDC8;
+  --paper: #FFF8E8;
+  --paper-deep: #79DDC8;
+  --paper-card: #FFF8E8;
+  --ink: #10352F;
+  --ink-soft: #3A5A54;
+  --moss: #10352F;
+  --moss-dark: #10352F;
+  --action: #FF7659;
+  --terracotta: #FF7659;
+  --sun: #FFD34E;
+  --highlight: #FFD34E;
   --blue-ink: #607987;
   --line: #ded9cc;
   --line-strong: #cfc8b8;

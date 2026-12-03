@@ -2,9 +2,14 @@ import { api, escapeHtml, formatTime, logout, LEVEL_LABEL } from "/js/api.js";
 
 const root = document.getElementById("app");
 let state = null;
-let currentView = "routes";
+let currentView = "overview";
+let selectedRouteCode = "";
+const HK_VIEWS = ["hk", "module", "roles", "kit", "groups", "submissions", "feedback"];
 const views = {
-  routes: renderRoutes,
+  overview: renderOverview,
+  routes: renderRouteDirectory,
+  route: renderSelectedRoute,
+  hk: renderHkOverview,
   module: renderModule,
   roles: renderRoles,
   kit: renderKit,
@@ -95,23 +100,30 @@ function renderShell() {
       </div>
     </header>
     <main class="wrap app-shell" style="padding-top:28px">
-      <p class="lede" style="margin:0 0 16px;max-width:62ch">這是「百利國際文化交流中心 - 遊學小任務」的職員後台。交流線路入口屬於同根同心內地交流計劃；示範模組、角色卡與隊伍代碼屬於香港本地考察示範，不要把兩套資料混用。</p>
-      <nav class="app-nav" aria-label="後台">
-        <button type="button" data-view="routes">同根同心線路入口</button>
-        <button type="button" data-view="groups">組別／隊伍代碼</button>
-        <button type="button" data-view="module">香港考察示範模組</button>
-        <button type="button" data-view="roles">角色卡</button>
-        <button type="button" data-view="kit">任務與工具</button>
-        <button type="button" data-view="submissions">隊伍提交</button>
-        <button type="button" data-view="feedback">論壇回饋</button>
+      <p class="lede" style="margin:0 0 16px;max-width:62ch">這是「百利國際文化交流中心 - 遊學小任務」的職員後台。先選系列，再用按鈕進入單一線路或示範模組。同根同心與香港本地考察的資料不要混用。</p>
+      <nav class="app-nav" aria-label="後台系列">
+        <button type="button" data-view="overview">後台總覽</button>
+        <button type="button" data-view="routes">同根同心線路</button>
+        <button type="button" data-view="hk">香港本地考察</button>
       </nav>
       <div id="panel"></div>
     </main>`;
   document.getElementById("logout-btn").addEventListener("click", async () => { await api("/api/auth/logout", { method: "POST", body: {} }); location.href = "/admin"; });
-  document.querySelector(".app-nav").addEventListener("click", (event) => {
-    const button = event.target.closest("button[data-view]");
+  document.querySelector(".app-shell").addEventListener("click", (event) => {
+    const routeBtn = event.target.closest("[data-open-route]");
+    if (routeBtn) {
+      event.preventDefault();
+      showView("route", routeBtn.dataset.openRoute);
+      return;
+    }
+    const button = event.target.closest("[data-view]");
     if (!button) return;
-    currentView = button.dataset.view;
+    event.preventDefault();
+    showView(button.dataset.view);
+  });
+  applyHash();
+  window.addEventListener("hashchange", () => {
+    applyHash();
     paintNav();
     views[currentView]();
   });
@@ -119,10 +131,127 @@ function renderShell() {
   views[currentView]();
 }
 
+function applyHash() {
+  const hash = String(location.hash || "").replace(/^#/, "");
+  if (hash.startsWith("route/")) {
+    currentView = "route";
+    selectedRouteCode = decodeURIComponent(hash.slice(6));
+    return;
+  }
+  if (hash === "routes") {
+    currentView = "routes";
+    selectedRouteCode = "";
+    return;
+  }
+  if (HK_VIEWS.includes(hash)) {
+    currentView = hash;
+    return;
+  }
+  currentView = "overview";
+  selectedRouteCode = "";
+}
+
+function showView(view, routeCode) {
+  currentView = view;
+  if (view === "route") selectedRouteCode = routeCode || selectedRouteCode;
+  else if (view !== "route") selectedRouteCode = routeCode ? routeCode : selectedRouteCode;
+  if (view === "route" && selectedRouteCode) {
+    history.replaceState(null, "", `#route/${encodeURIComponent(selectedRouteCode)}`);
+  } else {
+    history.replaceState(null, "", `#${view}`);
+  }
+  paintNav();
+  views[currentView]();
+}
+
 function paintNav() {
+  const seriesView = currentView === "route" ? "routes" : currentView === "overview" ? "overview" : HK_VIEWS.includes(currentView) ? "hk" : currentView;
   document.querySelectorAll(".app-nav button").forEach((button) => {
-    button.setAttribute("aria-current", button.dataset.view === currentView ? "page" : "false");
+    button.setAttribute("aria-current", button.dataset.view === seriesView ? "page" : "false");
   });
+}
+
+function staffCrumbs(items) {
+  const parts = (items || []).map((item, index) => {
+    const last = index === items.length - 1;
+    if (last || !item.view) {
+      return `<li><span aria-current="page">${escapeHtml(item.label)}</span></li>`;
+    }
+    const routeAttr = item.route ? ` data-open-route="${escapeHtml(item.route)}"` : "";
+    const viewAttr = item.view ? ` data-view="${escapeHtml(item.view)}"` : "";
+    return `<li><button type="button" class="crumb-link"${viewAttr}${routeAttr}>${escapeHtml(item.label)}</button></li>`;
+  });
+  return `<nav class="breadcrumbs" aria-label="麵包屑"><ol>${parts.join('<li class="breadcrumbs-sep" aria-hidden="true">＞</li>')}</ol></nav>`;
+}
+
+function routeListHtml(routes) {
+  if (!routes.length) return "<p>尚未載入線路。</p>";
+  return `<div class="staff-route-list">${routes
+    .map(
+      (route) => `
+      <article class="staff-route-card">
+        <span class="route-card-code">${escapeHtml(route.code)}</span>
+        <strong>${escapeHtml(route.title)}</strong>
+        <span class="footer-note">${escapeHtml(route.badge || [route.codeLabel || route.code, route.place, route.duration].filter(Boolean).join(" · "))}　·　對象：${escapeHtml(route.audience || "")}</span>
+        <button class="btn small" type="button" data-open-route="${escapeHtml(route.code)}">進入本線路 <span aria-hidden="true">→</span></button>
+      </article>`
+    )
+    .join("")}</div>`;
+}
+
+function renderOverview() {
+  const routes = state.routes || [];
+  panel().innerHTML = `
+    ${staffCrumbs([{ label: "後台總覽" }])}
+    <p class="kicker">職員後台</p>
+    <h2>選擇系列，再進入線路。</h2>
+    <p class="lede">下面先列出系列，再列出同根同心的線路。按「進入本線路」只開啟該線路的編輯頁，不會在同一頁展開全部線路內容。</p>
+    <section class="staff-series-block">
+      <p class="kicker">同根同心─香港初中及高小學生內地交流計劃</p>
+      <p class="footer-note">共 ${routes.length} 條線路。</p>
+      ${routeListHtml(routes)}
+    </section>
+    <section class="staff-series-block">
+      <p class="kicker">香港本地考察</p>
+      <p class="lede">示範模組、角色卡、工具、隊伍代碼與提交屬於此系列，不是同根同心的十三條線路。</p>
+      <p><button class="btn" type="button" data-view="hk">進入香港考察示範模組 <span aria-hidden="true">→</span></button></p>
+    </section>`;
+}
+
+function renderRouteDirectory() {
+  const routes = state.routes || [];
+  panel().innerHTML = `
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { label: "同根同心" }])}
+    <p class="series-chip">所屬系列：同根同心內地交流計劃</p>
+    <p class="kicker">同根同心線路</p>
+    <h2>選擇要編輯的線路。</h2>
+    <p class="lede">按「進入本線路」只開啟該線路的編輯頁。</p>
+    ${routeListHtml(routes)}
+    <p class="footer-note">共 ${routes.length} 條線路。</p>`;
+}
+
+function renderHkOverview() {
+  panel().innerHTML = `
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { label: "香港本地考察" }])}
+    <p class="series-chip">所屬系列：香港本地考察（示範模組）</p>
+    <p class="kicker">香港本地考察</p>
+    <h2>進入示範模組的各項工具。</h2>
+    <p class="lede">此系列與同根同心線路分開。隊伍代碼與示範角色不能用在十三條內地交流線路上。</p>
+    <div class="staff-route-list">
+      <article class="staff-route-card"><strong>示範模組</strong><span class="footer-note">名稱、說明與一日流程</span><button class="btn small" type="button" data-view="module">進入 <span aria-hidden="true">→</span></button></article>
+      <article class="staff-route-card"><strong>角色卡</strong><span class="footer-note">示範模組角色</span><button class="btn small" type="button" data-view="roles">進入 <span aria-hidden="true">→</span></button></article>
+      <article class="staff-route-card"><strong>任務與工具</strong><span class="footer-note">示範模組工具包與任務</span><button class="btn small" type="button" data-view="kit">進入 <span aria-hidden="true">→</span></button></article>
+      <article class="staff-route-card"><strong>組別／隊伍代碼</strong><span class="footer-note">示範隊伍代碼</span><button class="btn small" type="button" data-view="groups">進入 <span aria-hidden="true">→</span></button></article>
+      <article class="staff-route-card"><strong>隊伍提交</strong><span class="footer-note">示範隊伍成果</span><button class="btn small" type="button" data-view="submissions">進入 <span aria-hidden="true">→</span></button></article>
+      <article class="staff-route-card"><strong>論壇回饋</strong><span class="footer-note">示範論壇回饋</span><button class="btn small" type="button" data-view="feedback">進入 <span aria-hidden="true">→</span></button></article>
+    </div>`;
+}
+
+function hkChrome(title) {
+  return `
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { view: "hk", label: "香港本地考察" }, { label: title }])}
+    <p class="series-chip">所屬系列：香港本地考察（示範模組）</p>
+    <p><button class="link-plain" type="button" data-view="hk">← 返回香港本地考察</button></p>`;
 }
 
 function panel() { return document.getElementById("panel"); }
@@ -231,13 +360,10 @@ function collectRouteRoles(form) {
   }));
 }
 
-function renderRoutes() {
-  const routes = state.routes || [];
-  const forms = routes
-    .map((route) => {
-      const tasks = (route.tasks || []).map((item) => taskEditorHtml(item)).join("");
-      const roles = (route.roles || []).map((item) => roleEditorHtml(item)).join("");
-      return `
+function routeEditorForm(route) {
+  const tasks = (route.tasks || []).map((item) => taskEditorHtml(item)).join("");
+  const roles = (route.roles || []).map((item) => roleEditorHtml(item)).join("");
+  return `
       <form class="card route-edit-card" data-code="${escapeHtml(route.code)}">
         <h3>${escapeHtml(route.code)}　${escapeHtml(route.title)}</h3>
         <p class="footer-note">入口路徑（不能更改）：<code>${escapeHtml(route.path)}</code>　<a href="${escapeHtml(route.path)}" target="_blank" rel="noopener">開啟入口</a>　·　<a href="${escapeHtml(route.learnPath)}" target="_blank" rel="noopener">開啟任務學習頁</a></p>
@@ -265,101 +391,115 @@ function renderRoutes() {
         <button class="btn small" type="submit">儲存</button>
         <p class="okmsg" hidden></p><p class="error" hidden></p>
       </form>`;
-    })
-    .join("");
-  panel().innerHTML = `
-    <p class="kicker">後台</p>
-    <h2>交流線路入口</h2>
-    <p class="lede">每條交流線路都有自己的專屬入口。學生由該網址進入本線路任務學習，不必輸入共用隊伍代碼。你可以在此修改線路名稱、顯示編號、地點、行程日數、對象、備註、學習目標，以及各線路的學習任務、角色卡與「創新科技元素」。入口路徑（例如 <code>/routes/N1</code>）不能更改，以免公開網址失效。</p>
-    <div class="stack">${forms || "<p>尚未載入線路。</p>"}</div>
-    <p class="footer-note" style="margin-top:16px">共 ${routes.length} 條線路。修改儲存後，首頁目錄、線路入口與任務學習頁會同步更新。</p>`;
-  panel().querySelectorAll("form[data-code]").forEach((form) => {
-    form.addEventListener("click", (event) => {
-      if (event.target.closest("[data-add-task]")) {
-        event.preventDefault();
-        form.querySelector(".task-edit-list").insertAdjacentHTML("beforeend", taskEditorHtml({ techElement: METHOD_TECH_ELEMENT }));
-      }
-      if (event.target.closest("[data-add-role]")) {
-        event.preventDefault();
-        form.querySelector(".role-edit-list").insertAdjacentHTML("beforeend", roleEditorHtml({ techElement: METHOD_TECH_ELEMENT }));
-      }
-      const removeTask = event.target.closest("[data-remove-task]");
-      if (removeTask) {
-        event.preventDefault();
-        removeTask.closest(".task-edit")?.remove();
-      }
-      const removeRole = event.target.closest("[data-remove-role]");
-      if (removeRole) {
-        event.preventDefault();
-        removeRole.closest("[data-role-edit]")?.remove();
-      }
-      const deleteAnswer = event.target.closest("[data-delete-answer]");
-      if (deleteAnswer) {
-        event.preventDefault();
-        const card = deleteAnswer.closest("[data-answer-id]");
-        const id = card?.dataset.answerId;
-        if (!id) return;
-        deleteAnswer.disabled = true;
-        api(`/api/admin/route-answers/${encodeURIComponent(id)}`, { method: "DELETE" })
-          .then(() => {
-            const list = state.routes || [];
-            const route = list.find((row) => row.code === form.dataset.code);
-            if (route) {
-              route.answers = (route.answers || []).filter((item) => String(item.id) !== String(id));
-              const holder = form.querySelector("[data-answer-list]");
-              if (holder) holder.innerHTML = answerListHtml(route.answers);
-            } else {
-              card.remove();
-            }
-          })
-          .catch((error) => {
-            deleteAnswer.disabled = false;
-            const err = form.querySelector(".error");
-            err.hidden = false;
-            err.textContent = error.message;
-          });
-      }
-    });
-    form.addEventListener("submit", async (event) => {
+}
+
+function bindRouteEditor(form) {
+  form.addEventListener("click", (event) => {
+    if (event.target.closest("[data-add-task]")) {
       event.preventDefault();
-      const ok = form.querySelector(".okmsg");
-      const err = form.querySelector(".error");
-      ok.hidden = true;
-      err.hidden = true;
-      const body = {
-        title: form.querySelector('[name="title"]').value,
-        codeLabel: form.querySelector('[name="codeLabel"]').value,
-        place: form.querySelector('[name="place"]').value,
-        duration: form.querySelector('[name="duration"]').value,
-        audience: form.querySelector('[name="audience"]').value,
-        note: form.querySelector('[name="note"]').value,
-        objectives: String(form.querySelector('[name="objectives"]').value || "")
-          .split("\n")
-          .map((item) => item.trim())
-          .filter(Boolean),
-        tasks: collectRouteTasks(form),
-        roles: collectRouteRoles(form),
-      };
-      try {
-        const result = await api(`/api/admin/routes/${encodeURIComponent(form.dataset.code)}`, {
-          method: "PUT",
-          body,
+      form.querySelector(".task-edit-list").insertAdjacentHTML("beforeend", taskEditorHtml({ techElement: METHOD_TECH_ELEMENT }));
+    }
+    if (event.target.closest("[data-add-role]")) {
+      event.preventDefault();
+      form.querySelector(".role-edit-list").insertAdjacentHTML("beforeend", roleEditorHtml({ techElement: METHOD_TECH_ELEMENT }));
+    }
+    const removeTask = event.target.closest("[data-remove-task]");
+    if (removeTask) {
+      event.preventDefault();
+      removeTask.closest(".task-edit")?.remove();
+    }
+    const removeRole = event.target.closest("[data-remove-role]");
+    if (removeRole) {
+      event.preventDefault();
+      removeRole.closest("[data-role-edit]")?.remove();
+    }
+    const deleteAnswer = event.target.closest("[data-delete-answer]");
+    if (deleteAnswer) {
+      event.preventDefault();
+      const card = deleteAnswer.closest("[data-answer-id]");
+      const id = card?.dataset.answerId;
+      if (!id) return;
+      deleteAnswer.disabled = true;
+      api(`/api/admin/route-answers/${encodeURIComponent(id)}`, { method: "DELETE" })
+        .then(() => {
+          const list = state.routes || [];
+          const route = list.find((row) => row.code === form.dataset.code);
+          if (route) {
+            route.answers = (route.answers || []).filter((item) => String(item.id) !== String(id));
+            const holder = form.querySelector("[data-answer-list]");
+            if (holder) holder.innerHTML = answerListHtml(route.answers);
+          } else {
+            card.remove();
+          }
+        })
+        .catch((error) => {
+          deleteAnswer.disabled = false;
+          const err = form.querySelector(".error");
+          err.hidden = false;
+          err.textContent = error.message;
         });
-        const list = state.routes || [];
-        const i = list.findIndex((row) => row.code === result.route.code);
-        const previousAnswers = i >= 0 ? list[i].answers : [];
-        const saved = { ...result.route, answers: previousAnswers };
-        if (i >= 0) list[i] = saved;
-        else list.push(saved);
-        state.routes = list;
-        ok.hidden = false;
-        ok.textContent = "已儲存。";
-      } catch (error) {
-        err.hidden = false;
-        err.textContent = error.message;
-      }
-    });
+    }
   });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const ok = form.querySelector(".okmsg");
+    const err = form.querySelector(".error");
+    ok.hidden = true;
+    err.hidden = true;
+    const body = {
+      title: form.querySelector('[name="title"]').value,
+      codeLabel: form.querySelector('[name="codeLabel"]').value,
+      place: form.querySelector('[name="place"]').value,
+      duration: form.querySelector('[name="duration"]').value,
+      audience: form.querySelector('[name="audience"]').value,
+      note: form.querySelector('[name="note"]').value,
+      objectives: String(form.querySelector('[name="objectives"]').value || "")
+        .split("\n")
+        .map((item) => item.trim())
+        .filter(Boolean),
+      tasks: collectRouteTasks(form),
+      roles: collectRouteRoles(form),
+    };
+    try {
+      const result = await api(`/api/admin/routes/${encodeURIComponent(form.dataset.code)}`, {
+        method: "PUT",
+        body,
+      });
+      const list = state.routes || [];
+      const i = list.findIndex((row) => row.code === result.route.code);
+      const previousAnswers = i >= 0 ? list[i].answers : [];
+      const saved = { ...result.route, answers: previousAnswers };
+      if (i >= 0) list[i] = saved;
+      else list.push(saved);
+      state.routes = list;
+      ok.hidden = false;
+      ok.textContent = "已儲存。";
+    } catch (error) {
+      err.hidden = false;
+      err.textContent = error.message;
+    }
+  });
+}
+
+function renderSelectedRoute() {
+  const routes = state.routes || [];
+  const route = routes.find((row) => row.code === selectedRouteCode);
+  if (!route) {
+    panel().innerHTML = `
+      ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { view: "routes", label: "同根同心" }, { label: "找不到這條線路" }])}
+      <h2>找不到這條線路。</h2>
+      <p><button class="btn" type="button" data-view="routes">返回同根同心線路</button></p>`;
+    return;
+  }
+  panel().innerHTML = `
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { view: "routes", label: "同根同心" }, { label: `${route.place || ""} ${route.code}`.trim() }])}
+    <p class="series-chip">所屬系列：同根同心內地交流計劃</p>
+    <p><button class="link-plain" type="button" data-view="routes">← 返回同根同心線路</button></p>
+    <p class="kicker">編輯本線路</p>
+    <h2>${escapeHtml(route.code)}　${escapeHtml(route.title)}</h2>
+    <p class="lede">此頁只編輯這一條線路。儲存後，該線路的公開入口與任務學習頁會同步更新。入口路徑不能更改，以免公開網址失效。</p>
+    ${routeEditorForm(route)}`;
+  bindRouteEditor(panel().querySelector("form[data-code]"));
 }
 
 function renderGroups() {
@@ -376,6 +516,7 @@ function renderGroups() {
     )
     .join("");
   panel().innerHTML = `
+    ${hkChrome("組別／隊伍代碼")}
     <p class="kicker">後台</p>
     <h2>組別與隊伍代碼</h2>
     <p class="lede">隊伍入口只輸入代碼。修改代碼後，學生須用新代碼進入。</p>
@@ -430,6 +571,7 @@ function renderModule() {
   const m = state.module;
   const flowText = (m.dayFlow || []).map((s) => `${s.title}\n${s.detail}`).join("\n\n");
   panel().innerHTML = `
+    ${hkChrome("示範模組")}
     <p class="kicker">後台</p>
     <h2>編輯示範模組</h2>
     <form class="card stack" id="module-form">
@@ -467,7 +609,7 @@ function renderModule() {
 }
 
 function renderRoles() {
-  panel().innerHTML = `<p class="kicker">後台</p><h2>編輯角色卡</h2><div class="stack">${state.module.roles
+  panel().innerHTML = `${hkChrome("角色卡")}<p class="kicker">後台</p><h2>編輯角色卡</h2><div class="stack">${state.module.roles
     .map((role) => `
       <form class="card stack" data-id="${role.id}">
         <h3>${escapeHtml(role.name)}</h3>
@@ -515,7 +657,7 @@ function renderKit() {
       <button class="btn small" type="submit">儲存</button>
       <p class="okmsg" hidden></p><p class="error" hidden></p>
     </form>`).join("");
-  panel().innerHTML = `<p class="kicker">後台</p><h2>工具包與任務</h2><h3>工具</h3><div class="stack">${toolForms}</div><h3 style="margin-top:24px">任務</h3><div class="stack">${taskForms}</div>`;
+  panel().innerHTML = `${hkChrome("任務與工具")}<p class="kicker">後台</p><h2>工具包與任務</h2><h3>工具</h3><div class="stack">${toolForms}</div><h3 style="margin-top:24px">任務</h3><div class="stack">${taskForms}</div>`;
   bindSave("form[data-tool]", (id) => `/api/admin/tools/${id}`, "tool", "tools", "tool");
   bindSave("form[data-task]", (id) => `/api/admin/tasks/${id}`, "task", "tasks", "task");
 }
@@ -555,6 +697,7 @@ function renderSubmissions() {
     })
     .join("");
   panel().innerHTML = `
+    ${hkChrome("隊伍提交")}
     <p class="kicker">後台</p>
     <h2>隊伍提交</h2>
     <p class="lede">資料來自隊伍入口的觀察紀錄與匯報稿。</p>
@@ -582,7 +725,7 @@ function renderFeedback() {
       <p class="okmsg" hidden></p><p class="error" hidden></p>
     </form>`;
   }).join("");
-  panel().innerHTML = `<p class="kicker">後台</p><h2>論壇回饋</h2><p class="lede">儲存後，該隊在隊伍入口重新載入即可看見。</p><div class="stack">${blocks}</div>`;
+  panel().innerHTML = `${hkChrome("論壇回饋")}<p class="kicker">後台</p><h2>論壇回饋</h2><p class="lede">儲存後，該隊在隊伍入口重新載入即可看見。</p><div class="stack">${blocks}</div>`;
   panel().querySelectorAll("form[data-id]").forEach((form) => {
     form.addEventListener("submit", async (event) => {
       event.preventDefault();

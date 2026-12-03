@@ -5,7 +5,7 @@ const { openDatabase } = require("./db");
 const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia } = require("./seed");
 const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
-const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries, renderTeacherResources } = require("./public-pages");
+const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries } = require("./public-pages");
 const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
 const { renderN1ArPage, renderN1ArCardsPage } = require("./n1-ar-pages");
@@ -1444,10 +1444,6 @@ app.get(["/ar/n1/cards", "/ar/n1/cards/"], (_req, res) => {
 });
 app.get(["/ar/n1", "/ar/n1/"], (_req, res) => {
   res.redirect(301, tonggenRoutePath("N1", "/ar"));
-});
-
-app.get(["/resources", "/resources/"], (_req, res) => {
-  res.type("html").send(renderTeacherResources());
 });
 
 app.get(["/guide", "/guide/"], (_req, res) => {

@@ -47,13 +47,12 @@ function siteHeader({ current } = {}) {
       </a>
       <nav class="nav-row" aria-label="主要">
         ${mark("/", "遊學系列")}
-        ${mark("/resources", "教師資源")}
         <a href="/admin" class="staff-link">工作人員登入</a>
         ${mark("/team", "隊伍任務入口")}
       </nav>
       <details class="mobile-nav">
         <summary class="btn ghost small">選單</summary>
-        <a href="/">遊學系列</a> <a href="/resources">教師資源</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
+        <a href="/">遊學系列</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
       </details>
     </div>
   </header>`;
@@ -564,8 +563,8 @@ function renderRouteLearn(route) {
             <p class="timer-label">Tonight’s Field Forum ✳</p>
             <div class="timer-ring-wrap">
               <svg viewBox="0 0 200 200" aria-hidden="true">
-                <circle cx="100" cy="100" r="84" fill="none" stroke="#ded9cc" stroke-width="3"></circle>
-                <circle id="timer-progress" cx="100" cy="100" r="84" fill="none" stroke="#315c45" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+                <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(16,53,47,0.22)" stroke-width="3"></circle>
+                <circle id="timer-progress" cx="100" cy="100" r="84" fill="none" stroke="#10352F" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
               </svg>
               <div class="timer-readout">
                 <div class="timer-cap">Share your discovery</div>
@@ -671,8 +670,6 @@ function renderHongKongSeries() {
   <main id="main">
     <section class="route-hero">
       <div class="wrap" style="max-width:52rem">
-        <p class="series-badge">即將推出</p>
-        <p class="route-kicker">香港古蹟與歷史文化</p>
         <h1>香港本地考察</h1>
         <p class="lede">這是「百利國際文化交流中心 - 遊學小任務」的香港本地考察系列頁，不是同根同心內地交流計劃。</p>
         <p class="lede">學生考察活動尚未開放，本頁沒有學生線路或參訪點，避免把尚未公布的行程當成可以參加的活動。</p>
@@ -682,44 +679,9 @@ function renderHongKongSeries() {
           <p>現有帶團手冊是為香港古蹟與歷史文化考察編寫的，內含角色卡、工具包與論壇流程。這些角色與任務並非同根同心十三條內地線路的專屬內容。帶內地交流團的老師，請改用各線路的任務學習頁。</p>
           <p class="hero-actions" style="margin-top:20px">
             <a class="btn" href="/guide">開啟香港考察教師資源 <span aria-hidden="true">→</span></a>
-            <a class="link-plain" href="/resources">全部教師資源</a>
             <a class="link-plain" href="/">返回遊學系列</a>
           </p>
         </div>
-      </div>
-    </section>
-  </main>
-  ${siteFooter()}`;
-}
-
-function renderTeacherResources() {
-  const title = "教師資源｜百利國際文化交流中心 - 遊學小任務";
-  const description = "按遊學系列查看教師資源。香港考察教師資源與同根同心內地交流線路的任務頁分開。";
-  return `${siteHead({ title, description })}
-<body>
-  ${siteHeader({ current: "/resources" })}
-  ${breadcrumbs([{ href: "/", label: "主頁" }, { label: "教師資源" }])}
-  <main id="main">
-    <section class="route-hero">
-      <div class="wrap">
-        <p class="kicker">Teacher resources</p>
-        <h1>教師資源按系列分開。</h1>
-        <p class="lede">角色卡、工具包和論壇流程的學習方法相近，但各系列的角色、考察點與任務並不共用。請先確認適用的系列。</p>
-        <div class="series-grid" style="margin-top:36px">
-          <article class="series-card is-open">
-            <p class="series-card-kicker">適用系列：香港本地考察</p>
-            <h2>香港考察教師資源</h2>
-            <p class="series-card-copy">為香港古蹟與歷史文化考察編寫的帶團手冊，包括角色卡、工具包、古蹟任務與論壇評分。不是同根同心十三條內地線路的專屬手冊。</p>
-            <p class="series-card-actions"><a class="btn" href="/guide">開啟這份教師資源 <span aria-hidden="true">→</span></a></p>
-          </article>
-          <article class="series-card is-open">
-            <p class="series-card-kicker">適用系列：同根同心內地交流計劃</p>
-            <h2>各線路任務學習頁</h2>
-            <p class="series-card-copy">十三條內地交流線路各有專屬現場任務與角色卡，請在系列頁進入該線路的任務學習。本站沒有另做一份共用的同根同心帶團手冊。</p>
-            <p class="series-card-actions"><a class="btn" href="${SERIES[TONGGEN_SLUG].path}">查看同根同心線路 <span aria-hidden="true">→</span></a></p>
-          </article>
-        </div>
-        <p style="margin-top:28px"><a class="link-plain" href="/">返回遊學系列</a></p>
       </div>
     </section>
   </main>
@@ -739,5 +701,4 @@ module.exports = {
   renderRouteLearn,
   renderRouteMissing,
   renderHongKongSeries,
-  renderTeacherResources,
 };

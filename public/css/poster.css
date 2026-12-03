@@ -1,27 +1,29 @@
-/* Poster-like fieldwork theme: Tiffany Blue canvas, cream frames, chunky pills.
-   Color only — no Tiffany & Co. logo, wordmark, or typography. */
+/* Fieldwork theme: jade canvas, warm paper, coral actions, yellow accents. */
 
 :root {
-  --canvas: #81D8D0;
-  --canvas-deep: #5EB8B1;
-  --paper: #f4f1e8;
-  --paper-deep: #e8f4f2;
-  --paper-card: #fffdf8;
-  --ink: #142826;
-  --ink-soft: #3A4F4C;
-  --moss: #1A6B66;
-  --moss-dark: #134E4A;
-  --highlight: #efcf5a;
-  --cream: #f6f3ea;
-  --cream-soft: #e4f4f2;
-  --line: rgba(20, 40, 38, 0.12);
-  --line-strong: rgba(20, 40, 38, 0.22);
-  --sun: #efcf5a;
-  --blue-ink: #3A4F4C;
+  --canvas: #79DDC8;
+  --canvas-deep: #5ECBB4;
+  --paper: #FFF8E8;
+  --paper-deep: #79DDC8;
+  --paper-card: #FFF8E8;
+  --ink: #10352F;
+  --ink-soft: #3A5A54;
+  --moss: #10352F;
+  --moss-dark: #10352F;
+  --action: #FF7659;
+  --action-hover: #E85F42;
+  --highlight: #FFD34E;
+  --cream: #FFF8E8;
+  --cream-soft: #F3EBD3;
+  --line: rgba(16, 53, 47, 0.12);
+  --line-strong: rgba(16, 53, 47, 0.22);
+  --sun: #FFD34E;
+  --blue-ink: #3A5A54;
+  --series-tonggen: #1B6E5A;
   --radius: 1.5rem;
   --radius-chunky: 1.85rem;
   --radius-pill: 999px;
-  --shadow: 0 16px 36px rgba(20, 40, 38, 0.14);
+  --shadow: 0 16px 36px rgba(16, 53, 47, 0.14);
 }
 
 html, body {
@@ -48,11 +50,12 @@ h3 { font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; }
 .mark,
 h1 .gold, h2 .gold, .title-gold {
   color: var(--ink) !important;
+  /* Thin underline marker — not a large yellow field */
   background-image: linear-gradient(
-    transparent 10%,
-    var(--highlight) 10%,
-    var(--highlight) 88%,
-    transparent 88%
+    transparent 78%,
+    var(--highlight) 78%,
+    var(--highlight) 96%,
+    transparent 96%
   );
   background-repeat: no-repeat;
   box-decoration-break: clone;
@@ -93,17 +96,18 @@ h1 .gold, h2 .gold, .title-gold {
   color: var(--ink);
 }
 .nav-row a[href="/admin"]:hover,
-.nav-row a.staff-link:hover { color: var(--ink); background: #f3e7df; }
+.nav-row a.staff-link:hover { color: var(--ink); background: var(--cream-soft); }
 
 .btn {
   border-radius: var(--radius-pill);
   padding: 12px 22px;
   font-weight: 800;
-  background: var(--ink);
-  color: var(--cream);
+  background: var(--action);
+  color: var(--ink);
   letter-spacing: 0;
+  border: 0;
 }
-.btn:hover { background: #071c18; color: var(--cream); }
+.btn:hover { background: var(--action-hover); color: var(--ink); }
 .btn.ghost {
   background: var(--paper-card);
   color: var(--ink);
@@ -115,8 +119,15 @@ h1 .gold, h2 .gold, .title-gold {
   color: var(--ink);
   border: 0;
 }
-.btn.outline-light:hover { background: #f6d978; color: var(--ink); border: 0; }
+.btn.outline-light:hover { background: #F5C83A; color: var(--ink); border: 0; }
 .btn.small { padding: 8px 16px; font-size: 14px; font-weight: 800; }
+.btn.is-disabled,
+.btn[aria-disabled="true"] {
+  background: var(--paper-card);
+  color: var(--ink-soft);
+  border: 2px solid var(--ink-soft);
+  opacity: 0.7;
+}
 
 .mobile-nav summary { border-radius: var(--radius-pill); }
 .mobile-nav {
@@ -186,8 +197,8 @@ h1 .gold, h2 .gold, .title-gold {
   left: 28px;
   bottom: 36px;
   transform: none;
-  background: var(--ink);
-  color: var(--cream);
+  background: var(--highlight);
+  color: var(--ink);
   border-radius: var(--radius-pill);
   font-size: 11px;
   letter-spacing: 0.1em;
@@ -262,8 +273,8 @@ h1 .gold, h2 .gold, .title-gold {
   padding: 5px 10px;
   border: 0;
   border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--cream);
+  background: var(--highlight);
+  color: var(--ink);
   font-weight: 800;
   letter-spacing: 0.08em;
 }
@@ -287,7 +298,8 @@ h1 .gold, h2 .gold, .title-gold {
 .route-card strong { color: var(--ink); font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; font-size: 18px; }
 .route-card-code {
   border-radius: var(--radius-pill);
-  background: var(--ink);
+  background: var(--highlight);
+  color: var(--ink);
   padding: 4px 10px;
 }
 .route-card-go { color: var(--moss-dark); font-weight: 800; }
@@ -362,7 +374,7 @@ h1 .gold, h2 .gold, .title-gold {
 .route-kicker { color: var(--ink-soft); }
 .route-kicker a { color: var(--ink); }
 .route-kicker a:hover { border-bottom-color: var(--ink); color: var(--moss-dark); }
-.route-code-badge { color: var(--ink); font-weight: 800; }
+.route-code-badge { background: var(--highlight); color: var(--ink); font-weight: 800; }
 .route-facts { color: var(--ink-soft); }
 .route-facts li strong { color: var(--ink); }
 .route-objectives.card,
@@ -518,6 +530,13 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
   gap: 22px;
   margin-top: 28px;
 }
+.series-grid.is-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 800px;
+}
+@media (max-width: 720px) {
+  .series-grid.is-pair { grid-template-columns: 1fr; }
+}
 .series-card {
   background: var(--paper-card);
   border-radius: 28px;
@@ -667,9 +686,9 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
   background: var(--paper);
   border: 2px solid var(--ink);
 }
-.route-tag.is-branch { background: #d8f3f0; }
+.route-tag.is-branch { background: #CFF3EA; }
 .route-tag.is-choice { background: var(--highlight); }
-.route-tag.is-exertion { background: #f3ddd2; }
+.route-tag.is-exertion { background: #FFD4CA; }
 .route-card-note {
   display: block;
   margin-top: 8px;
@@ -775,4 +794,60 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
   background: var(--paper);
   border-radius: 20px;
   color: var(--ink);
+}
+
+/* --- staff desk: compact series / route list --- */
+button.crumb-link,
+button.link-plain {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: var(--moss-dark);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+button.crumb-link:hover,
+button.link-plain:hover { text-decoration: underline; }
+.quiet-page .breadcrumbs {
+  padding: 0 0 16px;
+}
+.quiet-page .breadcrumbs ol { justify-content: flex-start; }
+.staff-series-block { margin: 0 0 36px; }
+.staff-route-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 16px 0 8px;
+}
+.staff-route-card {
+  background: var(--paper-card);
+  border-radius: 22px;
+  padding: 18px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 6px 0 rgba(19, 78, 74, 0.06);
+}
+.staff-route-card strong { color: var(--ink); }
+.staff-route-card .btn { margin-top: auto; align-self: flex-start; }
+
+.app-nav button[aria-current="page"] {
+  background: var(--highlight);
+  color: var(--ink);
+  border-color: var(--highlight);
+}
+
+/* Modest 同根同心 series accent — a small bar/chip, not a second palette */
+.series-card.is-tonggen,
+.series-hero .programme-name {
+  border-top: 6px solid var(--series-tonggen);
+}
+.series-card.is-tonggen { padding-top: 20px; }
+.series-chip.is-tonggen {
+  background: var(--paper);
+  color: var(--series-tonggen);
+  border: 2px solid var(--series-tonggen);
 }
