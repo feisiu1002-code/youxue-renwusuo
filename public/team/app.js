@@ -20,12 +20,12 @@ async function init() {
 }
 
 function renderEnter() {
-  document.title = "隊伍任務入口｜遊學任務所";
+  document.title = "隊伍任務入口｜百利國際文化交流中心 - 遊學小任務";
   root.innerHTML = `
     <header class="quiet-header">
       <div>
         <a class="brand" href="/" style="display:inline-flex">
-          <span class="brand-name">遊學任務所</span>
+          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
         </a>
         <span style="margin-left:10px;color:var(--ink-soft)">隊伍任務入口</span>
       </div>
@@ -66,7 +66,7 @@ function renderWorkspace() {
   root.innerHTML = `
     <header class="quiet-header">
       <div>
-        <a class="brand" href="/"><span class="brand-name">遊學任務所</span></a>
+        <a class="brand" href="/"><span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span></a>
         <span style="margin-left:10px;color:var(--ink-soft)">${escapeHtml(state.team.name)} · ${escapeHtml(state.team.teamCode)}</span>
       </div>
       <div style="display:flex;gap:14px;align-items:center">

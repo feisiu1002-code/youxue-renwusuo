@@ -506,15 +506,17 @@ def make_card(spec):
     rounded_rect(draw, (46, 46, WIDTH - 46, HEIGHT - 46), 28, outline=SLATE, width=2)
 
     # top brand
-    f_brand = font(SERIF_BOLD, 36)
+    f_brand = font(SERIF_BOLD, 28)
+    f_brand_sub = font(SERIF_BOLD, 30)
     f_en = font(SANS_REG, 18)
     f_no = font(SANS_BOLD, 28)
     f_opt = font(SANS_BOLD, 26)
     f_name = font(SERIF_BOLD, 52)
     f_foot = font(SANS_REG, 22)
 
-    draw.text((WIDTH / 2, 88), "遊學任務所", font=f_brand, fill=PAPER, anchor="mm")
-    draw.text((WIDTH / 2, 128), "N1  現場導覽卡", font=f_en, fill=SOFT, anchor="mm")
+    draw.text((WIDTH / 2, 74), "百利國際文化交流中心 -", font=f_brand, fill=PAPER, anchor="mm")
+    draw.text((WIDTH / 2, 106), "遊學小任務", font=f_brand_sub, fill=PAPER, anchor="mm")
+    draw.text((WIDTH / 2, 136), "N1  現場導覽卡", font=f_en, fill=SOFT, anchor="mm")
     # index badge
     rounded_rect(draw, (70, 72, 150, 132), 12, outline=FOG, width=3)
     draw.text((110, 102), spec["no"], font=f_no, fill=FOG, anchor="mm")

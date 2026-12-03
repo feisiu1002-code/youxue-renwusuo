@@ -23,7 +23,7 @@ async function init() {
       renderLogin();
       return;
     }
-    document.title = "後台｜遊學任務所";
+    document.title = "後台｜百利國際文化交流中心 - 遊學小任務";
     await reload();
     renderShell();
   } catch {
@@ -32,11 +32,11 @@ async function init() {
 }
 
 function renderLogin() {
-  document.title = "工作人員登入｜遊學任務所";
+  document.title = "工作人員登入｜百利國際文化交流中心 - 遊學小任務";
   root.innerHTML = `
     <div class="login-stage">
       <form class="login-card" id="login-form">
-        <p class="index">遊學任務所 · 職員入口</p>
+        <p class="index">百利國際文化交流中心 - 遊學小任務 · 職員入口</p>
         <p style="font-size:28px;margin:8px 0 0;color:var(--moss)">⛨</p>
         <h1>工作人員登入</h1>
         <p class="lede" style="max-width:none">請使用獲授權的職員帳號登入。</p>
@@ -60,7 +60,7 @@ function renderLogin() {
           password: document.getElementById("password").value,
         },
       });
-      document.title = "後台｜遊學任務所";
+      document.title = "後台｜百利國際文化交流中心 - 遊學小任務";
       await reload();
       renderShell();
     } catch (err) {
@@ -79,7 +79,7 @@ function renderShell() {
     <header class="quiet-header">
       <a class="brand" href="/">
         <img src="/img/brand-mark.svg" width="28" height="28" alt="">
-        <span class="brand-text"><span class="brand-name">遊學任務所</span><span class="brand-en">Staff desk</span></span>
+        <span class="brand-text"><span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span><span class="brand-en">Staff desk</span></span>
       </a>
       <div style="display:flex;gap:16px;align-items:center">
         <span>${escapeHtml(state.user.displayName)}</span>

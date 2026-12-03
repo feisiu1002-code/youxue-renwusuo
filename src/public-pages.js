@@ -24,8 +24,9 @@ function siteHead({ title, description }) {
   <link rel="icon" href="/img/brand-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/poster.css">
 </head>`;
 }
 
@@ -39,7 +40,7 @@ function siteHeader({ current } = {}) {
       <a class="brand" href="/">
         <img src="/img/brand-mark.svg" width="36" height="36" alt="">
         <span class="brand-text">
-          <span class="brand-name">遊學任務所</span>
+          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
@@ -63,7 +64,7 @@ function siteFooter() {
       <a class="brand" href="/">
         <img src="/img/brand-mark.svg" width="32" height="32" alt="">
         <span class="brand-text">
-          <span class="brand-name">遊學任務所</span>
+          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
@@ -246,8 +247,8 @@ function renderRouteTaskList(tasks, routeCode) {
 }
 
 function renderRouteEntrance(route) {
-  const title = `${route.code} ${route.title}｜遊學任務所`;
-  const description = `${route.badge}。對象：${route.audience}。由遊學任務所提供的線路任務學習入口。`;
+  const title = `${route.code} ${route.title}｜百利國際文化交流中心 - 遊學小任務`;
+  const description = `${route.badge}。對象：${route.audience}。由百利國際文化交流中心 - 遊學小任務提供的線路任務學習入口。`;
   return `${siteHead({ title, description })}
 <body>
   ${siteHeader({ current: "/#routes" })}
@@ -290,7 +291,7 @@ function serializeRouteRoles(roles) {
 }
 
 function renderRouteLearn(route) {
-  const title = `${route.code} 任務學習｜遊學任務所`;
+  const title = `${route.code} 任務學習｜百利國際文化交流中心 - 遊學小任務`;
   const description = `${route.title}的任務式學習區。現場任務按本線路的學習活動及學習重點編排。`;
   return `${siteHead({ title, description })}
 <body>
@@ -316,8 +317,8 @@ function renderRouteLearn(route) {
     <section class="section moss-block" id="tasks">
       <div class="wrap">
         <div class="section-head">
-          <p class="section-index" style="color:#d8d0c2"><span class="index-ring" style="border-color:#7d8b82;color:#d8d0c2">01</span> Field tasks</p>
-          <p class="aside" style="color:#d8d0c2">本線路專屬現場任務</p>
+          <p class="section-index"><span class="index-ring">01</span> Field tasks</p>
+          <p class="aside">本線路專屬現場任務</p>
         </div>
         <div class="section-head">
           <div>
@@ -328,7 +329,7 @@ function renderRouteLearn(route) {
             <img src="/img/routes/header-tasks.jpg" alt="學生在參訪點觀察與記錄">
           </figure>
         </div>
-        <p class="section-copy" style="color:#d8d0c2;max-width:62ch;margin-bottom:22px">${Object.keys(ROUTE_FIELD_GUIDES[route.code] || {}).length ? "到了參訪點，按下面的現場引導去看、去比較，再和隊友說。以下內容根據教育局交流計劃該線路的「學習活動及學習重點」編成。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。" : "以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。"}</p>
+        <p class="section-copy" style="max-width:62ch;margin-bottom:22px">${Object.keys(ROUTE_FIELD_GUIDES[route.code] || {}).length ? "到了參訪點，按下面的現場引導去看、去比較，再和隊友說。以下內容根據教育局交流計劃該線路的「學習活動及學習重點」編成。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。" : "以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。"}</p>
         ${renderRouteTaskList(route.tasks, route.code)}
       </div>
     </section>
@@ -455,7 +456,7 @@ function renderRouteLearn(route) {
 }
 
 function renderRouteMissing(code, routes) {
-  const title = "找不到這條交流線路｜遊學任務所";
+  const title = "找不到這條交流線路｜百利國際文化交流中心 - 遊學小任務";
   const cards = (routes || [])
     .map(
       (route) => `<a class="route-card" href="${escapeHtml(route.path)}">

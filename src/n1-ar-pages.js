@@ -12,7 +12,11 @@ function arHead({ title, description, extra = "" }) {
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
   <link rel="icon" href="/img/brand-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/poster.css">
   <link rel="stylesheet" href="/css/n1-ar.css">
   ${extra}
 </head>`;
@@ -25,7 +29,7 @@ function payloadJson(payload) {
 function renderN1ArPage(route) {
   const payload = getN1ArPayload();
   if (!payload) return null;
-  const title = "N1 現場 AR 導覽試樣｜遊學任務所";
+  const title = "N1 現場 AR 導覽試樣｜百利國際文化交流中心 - 遊學小任務";
   const description = "北京 N1 的網頁 AR 現場導覽試樣。到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。";
   const extra = `
   <script type="importmap">
@@ -159,7 +163,7 @@ function renderN1ArPage(route) {
 function renderN1ArCardsPage(route) {
   const payload = getN1ArPayload();
   if (!payload) return null;
-  const title = "N1 現場 AR 導覽卡｜遊學任務所";
+  const title = "N1 現場 AR 導覽卡｜百利國際文化交流中心 - 遊學小任務";
   const description = "北京 N1 十張現場 AR 導覽卡。可列印，或在另一部裝置顯示，再用電話鏡頭對準。";
   const cards = payload.stops
     .map((stop) => {

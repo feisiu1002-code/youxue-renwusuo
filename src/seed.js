@@ -618,6 +618,13 @@ const PREVIOUS_TASK_MEDIA_SRC = {
 };
 
 function fillRouteTaskMedia(db) {
+  // Keep user-visible illustration credits in step with the current site name.
+  // Only rewrite the old house-brand string; leave any other staff credit intact.
+  db.prepare(
+    `UPDATE route_tasks
+        SET photo_credit = REPLACE(photo_credit, '遊學任務所', '百利國際文化交流中心 - 遊學小任務')
+      WHERE photo_credit LIKE '%遊學任務所%'`
+  ).run();
   const update = db.prepare(
     `UPDATE route_tasks
         SET photo_src = ?, photo_alt = ?, photo_kind = ?, photo_credit = ?,

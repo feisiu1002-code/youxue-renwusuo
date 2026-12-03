@@ -1,0 +1,489 @@
+/* Poster-like fieldwork theme: Tiffany Blue canvas, cream frames, chunky pills.
+   Color only — no Tiffany & Co. logo, wordmark, or typography. */
+
+:root {
+  --canvas: #81D8D0;
+  --canvas-deep: #5EB8B1;
+  --paper: #f4f1e8;
+  --paper-deep: #e8f4f2;
+  --paper-card: #fffdf8;
+  --ink: #142826;
+  --ink-soft: #3A4F4C;
+  --moss: #1A6B66;
+  --moss-dark: #134E4A;
+  --highlight: #efcf5a;
+  --cream: #f6f3ea;
+  --cream-soft: #e4f4f2;
+  --line: rgba(20, 40, 38, 0.12);
+  --line-strong: rgba(20, 40, 38, 0.22);
+  --sun: #efcf5a;
+  --blue-ink: #3A4F4C;
+  --radius: 1.5rem;
+  --radius-chunky: 1.85rem;
+  --radius-pill: 999px;
+  --shadow: 0 16px 36px rgba(20, 40, 38, 0.14);
+}
+
+html, body {
+  background: var(--canvas);
+  color: var(--ink);
+}
+
+/* ---- Type ---- */
+h1, h2, .serif {
+  font-family: var(--font);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.12;
+  color: var(--ink);
+}
+h1 { font-size: clamp(44px, 7vw, 78px); margin: 0 0 22px; }
+h2 { font-size: clamp(34px, 4.6vw, 56px); margin: 0 0 16px; }
+h3 { font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; }
+.lede { color: var(--ink-soft); font-size: 18px; max-width: 36ch; }
+.kicker { color: var(--ink); font-weight: 700; letter-spacing: 0.06em; }
+.section-copy, .section-head .aside { color: var(--ink-soft); }
+.programme-name { color: var(--ink); }
+
+.mark,
+h1 .gold, h2 .gold, .title-gold {
+  color: var(--ink) !important;
+  background-image: linear-gradient(
+    transparent 10%,
+    var(--highlight) 10%,
+    var(--highlight) 88%,
+    transparent 88%
+  );
+  background-repeat: no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  padding: 0 0.16em;
+  border-radius: 0.12em;
+}
+
+/* ---- Header / footer as cream frames on the canvas ---- */
+.site-header {
+  background: transparent;
+  border: 0;
+  padding: 16px 0 0;
+}
+.site-header .wrap {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-radius: 28px;
+  padding: 10px 14px 10px 12px;
+  box-shadow: var(--shadow);
+  gap: 16px;
+}
+.site-header .brand,
+.site-footer .brand { color: var(--ink); }
+.brand-name { color: var(--ink); max-width: none; }
+.brand-en { color: var(--ink-soft); }
+
+.nav-row a, .nav-row .nav-link {
+  border-radius: var(--radius-pill);
+  padding: 8px 14px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 14px;
+}
+.nav-row a:hover,
+.nav-row a[aria-current="page"] {
+  background: var(--cream-soft);
+  color: var(--ink);
+}
+.nav-row a[href="/admin"]:hover,
+.nav-row a.staff-link:hover { color: var(--ink); background: #f3e7df; }
+
+.btn {
+  border-radius: var(--radius-pill);
+  padding: 12px 22px;
+  font-weight: 800;
+  background: var(--ink);
+  color: var(--cream);
+  letter-spacing: 0;
+}
+.btn:hover { background: #071c18; color: var(--cream); }
+.btn.ghost {
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+}
+.btn.ghost:hover { background: var(--cream-soft); border-color: var(--ink); color: var(--ink); }
+.btn.outline-light {
+  background: var(--highlight);
+  color: var(--ink);
+  border: 0;
+}
+.btn.outline-light:hover { background: #f6d978; color: var(--ink); border: 0; }
+.btn.small { padding: 8px 16px; font-size: 14px; font-weight: 800; }
+
+.mobile-nav summary { border-radius: var(--radius-pill); }
+.mobile-nav {
+  color: var(--ink);
+}
+.mobile-nav a { color: var(--ink); font-weight: 600; }
+.mobile-nav[open] summary { margin-bottom: 4px; }
+.mobile-nav[open] {
+  position: relative;
+}
+.mobile-nav[open]::after {
+  /* keep menu readable: panel drawn by children; add a cream dropdown */
+}
+.mobile-nav[open] a {
+  background: var(--paper-card);
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 4px;
+}
+
+.site-footer {
+  background: transparent;
+  border: 0;
+  padding: 8px 0 28px;
+  color: var(--ink);
+}
+.site-footer .wrap {
+  background: var(--paper-card);
+  border-radius: var(--radius-chunky);
+  padding: 20px 22px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.site-footer .programme-name { color: var(--moss); margin: 0; }
+.site-footer .provider,
+.site-footer .footer-note { color: var(--ink-soft); }
+
+/* ---- Hero ---- */
+.hero { padding: 28px 0 56px; position: relative; }
+.hero-grid { gap: 48px; align-items: center; }
+.eyebrow { color: var(--ink-soft); }
+.eyebrow span[style] { background: rgba(20, 40, 38, 0.22) !important; }
+.dot { background: var(--highlight); }
+.hero-actions { gap: 16px; margin: 28px 0 18px; }
+.link-plain {
+  color: var(--ink);
+  border-bottom: 2px solid var(--highlight);
+  font-weight: 700;
+}
+.link-plain:hover { color: var(--moss-dark); border-color: var(--ink); }
+.note-star { color: var(--ink-soft); }
+.note-star::before { color: var(--highlight); }
+.scroll-hint { color: var(--ink-soft); }
+
+.hero-art { position: relative; padding: 18px 10px 8px 18px; }
+.hero-art .frame {
+  border-radius: 36px;
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: 0 22px 48px rgba(8, 40, 36, 0.22);
+  border: 6px solid var(--paper-card);
+}
+.hero-art .frame img { width: 100%; height: auto; display: block; }
+.hero-tag {
+  position: absolute;
+  top: auto;
+  left: 28px;
+  bottom: 36px;
+  transform: none;
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: var(--radius-pill);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  padding: 10px 16px;
+  z-index: 3;
+  font-weight: 700;
+}
+.sunburst {
+  position: absolute;
+  right: 4px;
+  top: 0;
+  z-index: 3;
+  width: 86px;
+  height: 86px;
+  font-size: 0;
+  background: url("/img/motifs/compass.svg") center / contain no-repeat;
+  filter: drop-shadow(0 8px 16px rgba(8, 40, 36, 0.25));
+}
+.art-caption { color: var(--ink-soft); }
+.art-caption::after { background: var(--highlight); }
+
+.motif {
+  position: absolute;
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 8px 14px rgba(8, 40, 36, 0.2));
+}
+.motif-lens {
+  width: 92px;
+  height: 92px;
+  left: -18px;
+  top: 28%;
+  background: url("/img/motifs/magnifier.svg") center / contain no-repeat;
+  transform: rotate(-18deg);
+}
+.motif-board {
+  width: 78px;
+  height: 90px;
+  right: -14px;
+  bottom: 18%;
+  background: url("/img/motifs/sketchboard.svg") center / contain no-repeat;
+  transform: rotate(12deg);
+}
+
+/* Subtle route ticks along the left, not a medical ruler */
+.hero .wrap.hero-grid::before {
+  content: "";
+  position: absolute;
+  left: -36px;
+  top: 8px;
+  bottom: 8px;
+  width: 18px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(20, 40, 38, 0.35) 0 2px,
+    transparent 2px 18px
+  );
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 88%, transparent);
+  pointer-events: none;
+}
+.hero { overflow: visible; }
+.hero .wrap { position: relative; }
+
+/* ---- Sections / cards ---- */
+.section { padding: 72px 0; }
+.paper-deep { background: transparent; }
+.section-index { color: var(--ink-soft); }
+.index-ring {
+  width: auto;
+  height: auto;
+  min-width: 42px;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  color: var(--cream);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.route-card,
+.card,
+.learn-task,
+.timer-card,
+.login-card,
+.score-card,
+.kit-item,
+.role-card {
+  background: var(--paper-card);
+  color: var(--ink);
+  border: 0;
+  border-radius: var(--radius-chunky);
+  box-shadow: var(--shadow);
+}
+.route-card { padding: 22px 22px 20px; }
+.route-card:hover { transform: translateY(-4px); border-color: transparent; }
+.route-card strong { color: var(--ink); font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; font-size: 18px; }
+.route-card-code {
+  border-radius: var(--radius-pill);
+  background: var(--ink);
+  padding: 4px 10px;
+}
+.route-card-go { color: var(--moss-dark); font-weight: 800; }
+.route-grid { gap: 20px; }
+
+.learn-task { padding: 24px; }
+.learn-task h3 { color: var(--ink); font-weight: 800; }
+.task-option-label {
+  background: var(--highlight);
+  color: var(--ink);
+  font-weight: 800;
+}
+
+.steps { border-top: 0; gap: 16px; }
+.step {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-radius: var(--radius-chunky);
+  padding: 20px 18px;
+  box-shadow: var(--shadow);
+}
+.step h3 { color: var(--ink); }
+.step p { color: var(--ink-soft); }
+.step-num { color: var(--moss-dark); }
+
+.roles-layout {
+  border: 0;
+  background: var(--paper-card);
+  border-radius: var(--radius-chunky);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.role-item { color: var(--ink); }
+.role-item small { color: var(--ink-soft); }
+
+.moss-block {
+  background: transparent;
+  color: var(--ink);
+  padding: 24px 0;
+}
+.moss-block .wrap {
+  background: var(--canvas-deep);
+  border-radius: var(--radius-chunky);
+  padding: 48px 40px 56px;
+  box-sizing: border-box;
+}
+.moss-block h2 { color: var(--ink); }
+.moss-block .lede,
+.moss-block .section-copy,
+.moss-block .aside { color: var(--ink-soft); }
+
+.kit-item { display: flex; gap: 12px; align-items: flex-start; padding: 16px 16px; }
+.kit-item h3 { color: var(--ink); }
+.kit-foot { color: var(--ink-soft); }
+
+.timer-card { color: var(--ink); }
+.timer-time { color: var(--ink); }
+.icon-btn { border-radius: var(--radius-pill); }
+
+.field-guide {
+  background: var(--cream-soft);
+  border-left: 0;
+  border-radius: 18px;
+  color: var(--ink);
+}
+.field-guide strong { color: var(--ink); }
+.field-guide li,
+.field-guide-companion { color: var(--ink-soft); }
+
+.route-hero { padding: 28px 0 48px; }
+.route-kicker { color: var(--ink-soft); }
+.route-kicker a { color: var(--ink); }
+.route-kicker a:hover { border-bottom-color: var(--ink); color: var(--moss-dark); }
+.route-code-badge { color: var(--ink); font-weight: 800; }
+.route-facts { color: var(--ink-soft); }
+.route-facts li strong { color: var(--ink); }
+.route-objectives.card,
+.route-curriculum.card { color: var(--ink); }
+.route-objectives h2,
+.route-curriculum h2,
+.card h1, .card h2, .card h3 { color: var(--ink); }
+
+.closing { color: var(--ink); }
+.you-are-here { color: var(--ink); }
+
+/* Staff / login / guide / team: keep cream surfaces readable */
+.quiet-page { background: var(--canvas); color: var(--ink); }
+.quiet-header {
+  background: transparent;
+  border: 0;
+  color: var(--ink);
+}
+.quiet-header a { color: var(--ink); }
+.login-card { color: var(--ink); border-radius: var(--radius-chunky); }
+.login-card h1 { color: var(--ink); font-size: clamp(28px, 4vw, 36px); }
+.hint-box { border-radius: 16px; }
+input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
+textarea, select { border-radius: 16px; color: var(--ink); }
+
+.app-shell { color: var(--ink); }
+.app-shell .wrap > h1,
+.app-shell h1 { color: var(--ink); }
+/* Give staff pages a cream stage so tables stay readable */
+.app-shell main,
+.app-shell .wrap {
+  color: var(--ink);
+}
+
+.guide-hero {
+  background: transparent;
+  color: var(--ink);
+}
+.guide-hero h1 { color: var(--ink); }
+.guide-nav a { color: var(--ink-soft); }
+.quest-shell, .role-grid, .score-card, .play-item { color: var(--ink); }
+.role-grid, .quest-shell { border: 0; border-radius: var(--radius-chunky); overflow: hidden; box-shadow: var(--shadow); }
+.care-bar { background: var(--canvas-deep); color: var(--ink); border-radius: var(--radius-chunky); margin: 24px auto; }
+
+/* Admin table text must stay dark */
+table.data { color: var(--ink); }
+
+@media (max-width: 900px) {
+  h1 { font-size: clamp(36px, 11vw, 52px); }
+  h2 { font-size: clamp(28px, 8vw, 40px); }
+  .site-header { padding: 12px 0 0; }
+  .site-header .wrap { gap: 10px; padding: 8px 10px 8px 8px; border-radius: 22px; }
+  .brand-name { font-size: 14px; max-width: none; line-height: 1.28; }
+  .hero { padding: 10px 0 24px; }
+  .hero-actions { margin: 16px 0 10px; }
+  .scroll-hint { margin-top: 16px; }
+  .lede { font-size: 16px; }
+  .hero-art { padding: 12px 0 0; }
+  .motif-lens { width: 68px; height: 68px; left: -8px; }
+  .motif-board { width: 58px; height: 68px; right: -6px; }
+  .sunburst { width: 64px; height: 64px; right: -2px; }
+  .hero-tag { left: 16px; bottom: 28px; font-size: 10px; padding: 8px 12px; }
+  .hero .wrap.hero-grid::before { display: none; }
+  .moss-block .wrap { padding: 28px 20px 36px; }
+  .section { padding: 48px 0; }
+}
+
+@media print {
+  body, html { background: #fff !important; color: #122e28 !important; }
+  .site-header, .motif, .sunburst, .hero .wrap.hero-grid::before { display: none !important; }
+  h1, h2, .lede, .programme-name { color: #122e28 !important; }
+}
+
+/* Game landing sits on the same teal canvas; role tiles become cream cards */
+.game-page { background: transparent; }
+.game-open {
+  background: transparent;
+  color: var(--ink);
+  padding: 28px 0 48px;
+}
+.game-open h1 { color: var(--ink); }
+.game-open .programme-name { color: var(--ink); }
+.game-open .route-kicker a { color: var(--ink); }
+.game-open .route-kicker a:hover { color: var(--moss-dark); }
+.game-open .route-code-badge { color: var(--ink); }
+.game-kicker { color: var(--ink-soft); }
+.game-lede { color: var(--ink-soft); }
+.game-how strong { color: var(--ink); }
+.game-role-chip {
+  background: var(--paper-card);
+  border: 0;
+  border-top: 0;
+  border-radius: var(--radius-chunky);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+}
+.game-role-name { color: var(--ink); font-family: var(--font); font-weight: 800; }
+.game-role-brief, .game-role-tools { color: var(--ink-soft); }
+.game-map {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-radius: var(--radius-chunky);
+  box-shadow: var(--shadow);
+}
+.game-open .game-ar-entry a { color: var(--ink); border-bottom-color: var(--highlight); }
+.game-open .game-ar-entry a:hover { color: var(--moss-dark); }
+.game-ar-entry span { color: var(--ink-soft); }
+.game-entry, .n1-game-entry { color: var(--ink-soft); }
+.game-entry a, .n1-game-entry a { color: var(--ink); border-bottom-color: var(--highlight); }
+.game-entry a:hover, .n1-game-entry a:hover { color: var(--moss-dark); }
+
+/* Staff / team cream stage */
+body.quiet-page .app-shell.wrap,
+body.quiet-page main.wrap {
+  background: var(--paper-card);
+  color: var(--ink);
+  border-radius: var(--radius-chunky);
+  box-shadow: var(--shadow);
+  padding: 28px 24px 48px;
+  margin-top: 20px;
+  margin-bottom: 40px;
+}
+body.quiet-page .app-shell h1,
+body.quiet-page main.wrap h1 { color: var(--ink); }

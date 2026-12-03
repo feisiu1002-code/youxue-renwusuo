@@ -3,13 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>遊學任務所｜讓每個學生都成為發現者</title>
+  <title>百利國際文化交流中心 - 遊學小任務｜讓每個學生都成為發現者</title>
   <meta name="description" content="把「導遊講、學生聽」變成一場親身參與的探索。由百利國際文化交流中心有限公司提供的任務式學習平台。">
   <link rel="icon" href="/img/brand-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&amp;family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
+  <link rel="stylesheet" href="/css/poster.css">
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
@@ -18,7 +19,7 @@
       <a class="brand" href="/">
         <img src="/img/brand-mark.svg" width="36" height="36" alt="">
         <span class="brand-text">
-          <span class="brand-name">遊學任務所</span>
+          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
@@ -40,7 +41,7 @@
         <div>
           <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
           <p class="eyebrow"><span class="dot"></span> Learning, out there <span style="flex:1;height:1px;background:var(--line);max-width:64px"></span></p>
-          <h1>這趟旅程，<br>換你來發現。</h1>
+          <h1>這趟旅程，<br><span class="mark">換你來發現。</span></h1>
           <p class="lede">把「導遊講、學生聽」變成一場親身參與的探索。帶著角色和實體工具走進現場，每個人都能找到自己的線索。</p>
           <div class="hero-actions">
             <a class="btn" href="#routes">選擇交流線路 <span aria-hidden="true">→</span></a>
@@ -50,9 +51,11 @@
           <p class="scroll-hint">Scroll to explore ↓</p>
         </div>
         <div class="hero-art">
+          <span class="motif motif-lens" aria-hidden="true"></span>
+          <span class="motif motif-board" aria-hidden="true"></span>
           <span class="hero-tag">Look · Notice · Share</span>
-          <span class="sunburst" aria-hidden="true">✳</span>
-          <div class="frame"><img src="/img/hero.svg" alt="學生在古建築前用速寫板、放大鏡和色卡觀察現場"></div>
+          <span class="sunburst" aria-hidden="true" title=""></span>
+          <div class="frame"><img src="/img/hero.jpg" alt="學生在古建築前用速寫板、放大鏡和色卡觀察現場" width="1152" height="864"></div>
           <p class="art-caption">每一步，都有新發現</p>
         </div>
       </div>
@@ -68,7 +71,7 @@
         <div class="section-head">
           <div>
             <p class="kicker">先選線路，再開始任務。</p>
-            <h2>十三條交流線路，<br>十三個專屬入口。</h2>
+            <h2>十三條交流線路，<br><span class="mark">十三個專屬入口</span>。</h2>
           </div>
           <p class="section-copy">每張卡片都是該線路的大門。打開後即可進入該線路的任務學習，不必輸入共用隊伍代碼。</p>
         </div>
@@ -230,15 +233,15 @@
     <section class="section moss-block" id="scenes">
       <div class="wrap">
         <div class="section-head">
-          <p class="section-index" style="color:#d8d0c2"><span class="index-ring" style="border-color:#7d8b82;color:#d8d0c2">03</span> On-site quests</p>
-          <p class="aside" style="color:#d8d0c2">走進現場，讓學習發生</p>
+          <p class="section-index"><span class="index-ring">03</span> On-site quests</p>
+          <p class="aside">走進現場，讓學習發生</p>
         </div>
         <div class="section-head">
           <div>
             <p class="kicker">一個地方，就是一間沒有屋頂的教室。</p>
             <h2>任務跟著現場，<br><span class="gold">一步一步展開。</span></h2>
           </div>
-          <p class="section-copy" style="color:#d8d0c2">同一個目的地，也能從不同角度觀察。選一個場景，看看這次要找什麼、帶什麼、留下什麼。</p>
+          <p class="section-copy">同一個目的地，也能從不同角度觀察。選一個場景，看看這次要找什麼、帶什麼、留下什麼。</p>
         </div>
         <div class="scene-tabs" role="tablist" aria-label="現場任務" id="scene-tabs"></div>
         <div class="scene-board" id="scene-board"></div>
@@ -279,7 +282,7 @@
         <div class="forum-grid">
           <div>
             <p class="kicker">天黑了，探索還沒有結束。</p>
-            <h2>晚上，不只寫工作紙。<br><span class="title-gold">一起把故事講出來。</span></h2>
+            <h2>晚上，不只寫工作紙。<br><span class="mark">一起把故事講出來。</span></h2>
             <p class="lede" style="max-width:46ch">各組帶著白天收集的線索、速寫和觀察，參加晚間「研學論壇」。每組五分鐘分享，導遊再引導大家一起討論：你們如何發現？還有什麼不同的看法？</p>
             <ul class="check">
               <li>每組 5 分鐘成果匯報</li>
@@ -296,7 +299,7 @@
             <div class="timer-ring-wrap">
               <svg viewBox="0 0 200 200" aria-hidden="true">
                 <circle cx="100" cy="100" r="84" fill="none" stroke="#ded9cc" stroke-width="3"></circle>
-                <circle id="timer-progress" cx="100" cy="100" r="84" fill="none" stroke="#315c45" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
+                <circle id="timer-progress" cx="100" cy="100" r="84" fill="none" stroke="#134E4A" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="0" transform="rotate(-90 100 100)"></circle>
               </svg>
               <div class="timer-readout">
                 <div class="timer-cap">Share your discovery</div>
@@ -318,7 +321,7 @@
     <section class="closing">
       <div class="wrap">
         <p class="kicker">下一次出發，不妨帶著任務。</p>
-        <h2>讓每個學生，<br>都成為發現者。</h2>
+        <h2>讓每個學生，<br>都成為<span class="mark">發現者</span>。</h2>
         <p style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
           <a class="btn" href="#routes">從交流線路入口開始 <span aria-hidden="true">↗</span></a>
           <a class="link-plain" href="#main">回到任務起點</a>
@@ -332,7 +335,7 @@
       <a class="brand" href="/">
         <img src="/img/brand-mark.svg" width="32" height="32" alt="">
         <span class="brand-text">
-          <span class="brand-name">遊學任務所</span>
+          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>

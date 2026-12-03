@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" role="img" aria-label="遊學任務所角色卡牌背">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 280" role="img" aria-label="百利國際文化交流中心 - 遊學小任務角色卡牌背">
   <defs>
     <linearGradient id="field" x1="0" y1="0" x2="0.2" y2="1">
       <stop offset="0" stop-color="#1b3f44"/>
@@ -25,6 +25,7 @@
     <circle r="3.2" fill="#d7e6e6" stroke="none"/>
   </g>
   <rect x="0" y="0" width="200" height="280" rx="14" fill="url(#sheen)"/>
-  <text x="100" y="214" text-anchor="middle" fill="#d7e6e6" font-family="Georgia, 'Noto Serif TC', serif" font-size="13" font-weight="700" letter-spacing="0.22em">遊學任務所</text>
-  <text x="100" y="234" text-anchor="middle" fill="#9eb8b8" font-family="Arial, 'Noto Sans TC', sans-serif" font-size="6.2" letter-spacing="0.28em">FIELDWORK LEARNING</text>
+  <text x="100" y="200" text-anchor="middle" fill="#d7e6e6" font-family="Georgia, 'Noto Serif TC', serif" font-size="8.5" font-weight="700" letter-spacing="0.06em">百利國際文化交流中心 -</text>
+  <text x="100" y="214" text-anchor="middle" fill="#d7e6e6" font-family="Georgia, 'Noto Serif TC', serif" font-size="11" font-weight="700" letter-spacing="0.12em">遊學小任務</text>
+  <text x="100" y="232" text-anchor="middle" fill="#9eb8b8" font-family="Arial, 'Noto Sans TC', sans-serif" font-size="6.2" letter-spacing="0.28em">FIELDWORK LEARNING</text>
 </svg>

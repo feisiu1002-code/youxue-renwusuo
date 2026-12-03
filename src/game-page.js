@@ -29,7 +29,7 @@ function renderGamePage(route) {
   const game = getGame(route.code);
   if (!game) return null;
 
-  const title = `${route.code} 現場任務遊戲｜遊學任務所`;
+  const title = `${route.code} 現場任務遊戲｜百利國際文化交流中心 - 遊學小任務`;
   const description = `${route.title}的現場任務遊戲。到了參訪點才玩，不是在網頁上作答。`;
 
   const roleChips = game.roles.map(

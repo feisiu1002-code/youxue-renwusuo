@@ -515,3 +515,46 @@
   }
   .ar-cards-page { background: #fff; }
 }
+
+
+/* Align AR landing / card sheet with the Tiffany Blue canvas.
+   Do not restyle the in-camera overlay or stage. */
+.ar-page { background: transparent; }
+.ar-hero,
+.ar-hero.compact {
+  background: transparent;
+  color: var(--ink, #142826);
+  padding: 28px 0 48px;
+}
+.ar-hero h1 { color: var(--ink, #142826); }
+.ar-hero .route-kicker a { color: var(--ink, #142826); }
+.ar-hero .route-kicker a:hover { color: var(--moss-dark, #134E4A); }
+.ar-hero .route-code-badge { color: var(--ink, #142826); }
+.ar-lede, .ar-preload-note { color: var(--ink-soft, #3A4F4C); }
+.ar-how strong { color: var(--ink, #142826); }
+.ar-hero .game-ar-entry a { color: var(--ink, #142826); border-bottom-color: var(--highlight, #efcf5a); }
+.ar-hero .ar-btn-start,
+.ar-actions .ar-btn-start {
+  background: var(--ink, #142826);
+  border-color: var(--ink, #142826);
+  color: var(--cream, #f6f3ea);
+}
+.ar-hero .ar-btn-start:hover,
+.ar-actions .ar-btn-start:hover { background: #071c18; }
+.ar-page .ar-opt { background: var(--ink, #142826); color: var(--cream, #f6f3ea); }
+.ar-card-grid { gap: 20px; }
+.ar-card-print {
+  background: var(--paper-card, #fffdf8);
+  border-radius: 1.6rem;
+  padding: 10px;
+  box-shadow: 0 16px 36px rgba(20, 40, 38, 0.14);
+}
+.ar-card-print img { border-radius: 1.15rem; }
+.ar-card-print figcaption { color: var(--ink, #142826); }
+
+@media print {
+  .ar-page, .ar-cards-page { background: #fff !important; }
+  .ar-hero, .ar-hero.compact { background: #fff !important; color: #132e33 !important; padding: 0 0 12px !important; }
+  .ar-hero h1, .ar-lede, .ar-hero .route-kicker a, .ar-hero .route-code-badge, .ar-card-print figcaption { color: #132e33 !important; }
+  .ar-card-print { box-shadow: none; background: #fff; }
+}
