@@ -872,9 +872,9 @@ a.btn.route-entry-btn,
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 64px;
-  padding: 18px 26px;
-  font-size: 20px;
+  min-height: 72px;
+  padding: 20px 26px;
+  font-size: 26px;
   font-weight: 800;
   line-height: 1.25;
   text-align: center;
@@ -905,15 +905,16 @@ a.btn.ghost.route-entry-btn:hover {
 }
 .route-entry-hint {
   margin: 0 2px;
-  font-size: 15px;
+  font-size: 18px;
   line-height: 1.5;
   color: var(--ink-soft);
 }
 @media (max-width: 520px) {
   a.btn.route-entry-btn,
   .route-entry-btn {
-    min-height: 60px;
-    font-size: 18px;
-    padding: 16px 18px;
+    min-height: 64px;
+    font-size: 22px;
+    padding: 16px 16px;
   }
+  .route-entry-hint { font-size: 16px; }
 }
