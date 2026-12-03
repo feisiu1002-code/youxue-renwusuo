@@ -16,6 +16,7 @@ const views = {
   groups: renderGroups,
   submissions: renderSubmissions,
   feedback: renderFeedback,
+  account: renderAccount,
 };
 
 init();
@@ -95,7 +96,8 @@ function renderShell() {
       </a>
       <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
         <a href="/">返回首頁</a>
-        <span>${escapeHtml(state.user.displayName)}</span>
+        <button class="btn ghost small" type="button" id="account-btn">帳戶設定</button>
+        <span id="staff-display-name">${escapeHtml(state.user.displayName)}</span>
         <button class="btn ghost small" type="button" id="logout-btn">登出</button>
       </div>
     </header>
@@ -108,6 +110,7 @@ function renderShell() {
       </nav>
       <div id="panel"></div>
     </main>`;
+  document.getElementById("account-btn").addEventListener("click", () => showView("account"));
   document.getElementById("logout-btn").addEventListener("click", async () => { await api("/api/auth/logout", { method: "POST", body: {} }); location.href = "/admin"; });
   document.querySelector(".app-shell").addEventListener("click", (event) => {
     const routeBtn = event.target.closest("[data-open-route]");
@@ -143,6 +146,10 @@ function applyHash() {
     selectedRouteCode = "";
     return;
   }
+  if (hash === "account") {
+    currentView = "account";
+    return;
+  }
   if (HK_VIEWS.includes(hash)) {
     currentView = hash;
     return;
@@ -165,7 +172,7 @@ function showView(view, routeCode) {
 }
 
 function paintNav() {
-  const seriesView = currentView === "route" ? "routes" : currentView === "overview" ? "overview" : HK_VIEWS.includes(currentView) ? "hk" : currentView;
+  const seriesView = currentView === "route" ? "routes" : currentView === "overview" ? "overview" : currentView === "account" ? "" : HK_VIEWS.includes(currentView) ? "hk" : currentView;
   document.querySelectorAll(".app-nav button").forEach((button) => {
     button.setAttribute("aria-current", button.dataset.view === seriesView ? "page" : "false");
   });
@@ -199,6 +206,118 @@ function routeListHtml(routes) {
     .join("")}</div>`;
 }
 
+
+function renderAccount() {
+  const user = state.user;
+  panel().innerHTML = `
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { label: "帳戶設定" }])}
+    <p class="kicker">帳戶設定</p>
+    <h2>更改登入名稱或密碼。</h2>
+    <p class="lede">可只更改登入名稱、只更改密碼，或一次過更改兩項。任何更改均須輸入目前的密碼。登入名稱須為 3 至 32 個字元，不可包含空格。新密碼至少須有 8 個字元；如不更改密碼，請將新密碼欄位留空。</p>
+    <form class="card route-edit-card" id="account-form" style="max-width:32rem">
+      <div class="field">
+        <label for="account-username">登入名稱</label>
+        <input id="account-username" name="username" type="text" autocomplete="username" required minlength="3" maxlength="32" value="${escapeHtml(user.username || "")}">
+      </div>
+      <div class="field">
+        <label for="account-current-password">目前密碼</label>
+        <input id="account-current-password" name="currentPassword" type="password" autocomplete="current-password" required>
+      </div>
+      <div class="field">
+        <label for="account-new-password">新密碼（如不更改請留空）</label>
+        <input id="account-new-password" name="newPassword" type="password" autocomplete="new-password" minlength="8">
+      </div>
+      <div class="field">
+        <label for="account-confirm-password">確認新密碼</label>
+        <input id="account-confirm-password" name="confirmPassword" type="password" autocomplete="new-password" minlength="8">
+      </div>
+      <button class="btn" type="submit">儲存變更</button>
+      <p class="okmsg" id="account-success" hidden></p>
+      <p class="error" id="account-error" hidden></p>
+    </form>`;
+  document.getElementById("account-form").addEventListener("submit", submitAccountForm);
+}
+
+async function submitAccountForm(event) {
+  event.preventDefault();
+  const success = document.getElementById("account-success");
+  const error = document.getElementById("account-error");
+  const usernameInput = document.getElementById("account-username");
+  const currentInput = document.getElementById("account-current-password");
+  const newInput = document.getElementById("account-new-password");
+  const confirmInput = document.getElementById("account-confirm-password");
+  success.hidden = true;
+  error.hidden = true;
+
+  const username = usernameInput.value.trim();
+  const currentPassword = currentInput.value;
+  const newPassword = newInput.value;
+  const confirmPassword = confirmInput.value;
+
+  if (!currentPassword) {
+    error.hidden = false;
+    error.textContent = "請輸入目前的密碼。";
+    return;
+  }
+  if (!username) {
+    error.hidden = false;
+    error.textContent = "請填寫登入名稱。";
+    return;
+  }
+  if (username.length < 3 || username.length > 32) {
+    error.hidden = false;
+    error.textContent = "登入名稱須為 3 至 32 個字元。";
+    return;
+  }
+  if (/\s/.test(username)) {
+    error.hidden = false;
+    error.textContent = "登入名稱不可包含空格。";
+    return;
+  }
+  if (newPassword || confirmPassword) {
+    if (!newPassword) {
+      error.hidden = false;
+      error.textContent = "請輸入新密碼。";
+      return;
+    }
+    if (newPassword.length < 8) {
+      error.hidden = false;
+      error.textContent = "新密碼至少須有 8 個字元。";
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      error.hidden = false;
+      error.textContent = "兩次輸入的新密碼不一致。";
+      return;
+    }
+  }
+  const usernameUnchanged = username === (state.user.username || "");
+  if (usernameUnchanged && !newPassword) {
+    error.hidden = false;
+    error.textContent = "請填寫新的登入名稱或新密碼。";
+    return;
+  }
+
+  const body = { currentPassword, username };
+  if (newPassword) body.newPassword = newPassword;
+
+  try {
+    const result = await api("/api/admin/account", { method: "PUT", body });
+    if (result.user) state.user = result.user;
+    currentInput.value = "";
+    newInput.value = "";
+    confirmInput.value = "";
+    usernameInput.value = state.user.username || username;
+    const nameEl = document.getElementById("staff-display-name");
+    if (nameEl) nameEl.textContent = state.user.displayName || "";
+    success.hidden = false;
+    success.textContent = result.message || "帳戶資料已更新。";
+  } catch (err) {
+    error.hidden = false;
+    error.textContent = err.message || "帳戶未能更新，請再試一次。";
+  }
+}
+
 function renderOverview() {
   const routes = state.routes || [];
   panel().innerHTML = `
@@ -215,6 +334,11 @@ function renderOverview() {
       <p class="kicker">香港本地考察</p>
       <p class="lede">示範模組、角色卡、工具、隊伍代碼與提交屬於此系列，不是同根同心的十三條線路。</p>
       <p><button class="btn" type="button" data-view="hk">進入香港考察示範模組 <span aria-hidden="true">→</span></button></p>
+    </section>
+    <section class="staff-series-block">
+      <p class="kicker">帳戶設定</p>
+      <p class="lede">登入後可更改本職員帳號的登入名稱與密碼。任何更改均須輸入目前的密碼。</p>
+      <p><button class="btn" type="button" data-view="account">前往帳戶設定 <span aria-hidden="true">→</span></button></p>
     </section>`;
 }
 

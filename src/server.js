@@ -3,7 +3,7 @@ const path = require("node:path");
 const express = require("express");
 const { openDatabase } = require("./db");
 const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia } = require("./seed");
-const { verifyPassword, createToken, parseCookies } = require("./auth");
+const { hashPassword, verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
 const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries } = require("./public-pages");
 const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
@@ -280,7 +280,6 @@ app.get("/api/demo-info", (_req, res) => {
   res.json({
     tourCode: "BL-DEMO",
     tourName: "任務式學習示範團（非真實出團）",
-    admin: { username: "daoyou", displayName: "示範導遊" },
     teams: db
       .prepare("SELECT name, team_code FROM groups ORDER BY sort_order, id")
       .all()
@@ -524,6 +523,95 @@ app.post("/api/auth/logout", (req, res) => {
 
 app.get("/api/me", requireAuth(), (req, res) => {
   res.json({ user: publicUser(req.user) });
+});
+
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 32;
+const PASSWORD_MIN = 8;
+const PASSWORD_MAX = 128;
+
+app.put("/api/admin/account", requireAuth("admin"), (req, res) => {
+  const currentPassword = String(req.body?.currentPassword ?? "");
+  const usernameRaw = req.body?.username;
+  const newPasswordRaw = req.body?.newPassword;
+
+  if (!currentPassword) {
+    return res.status(400).json({ error: "請輸入目前的密碼。" });
+  }
+
+  const row = db.prepare("SELECT * FROM users WHERE id = ?").get(req.user.id);
+  if (!row || !verifyPassword(currentPassword, row.password_hash)) {
+    return res.status(401).json({ error: "目前的密碼不正確。" });
+  }
+
+  let nextUsername = row.username;
+  let usernameChanged = false;
+  if (usernameRaw != null) {
+    const username = String(usernameRaw).trim();
+    if (!username) {
+      return res.status(400).json({ error: "請填寫登入名稱。" });
+    }
+    if (username.length < USERNAME_MIN || username.length > USERNAME_MAX) {
+      return res.status(400).json({ error: `登入名稱須為 ${USERNAME_MIN} 至 ${USERNAME_MAX} 個字元。` });
+    }
+    if (/\s/.test(username)) {
+      return res.status(400).json({ error: "登入名稱不可包含空格。" });
+    }
+    if (username !== row.username) {
+      const taken = db
+        .prepare("SELECT id FROM users WHERE username = ? AND id != ?")
+        .get(username, row.id);
+      if (taken) {
+        return res.status(409).json({ error: "這個登入名稱已被使用，請改用其他名稱。" });
+      }
+      nextUsername = username;
+      usernameChanged = true;
+    }
+  }
+
+  let nextHash = row.password_hash;
+  let passwordChanged = false;
+  if (newPasswordRaw != null && String(newPasswordRaw).length > 0) {
+    const newPassword = String(newPasswordRaw);
+    if (newPassword.trim() === "") {
+      return res.status(400).json({ error: "新密碼不可為空白。" });
+    }
+    if (newPassword.length < PASSWORD_MIN) {
+      return res.status(400).json({ error: `新密碼至少須有 ${PASSWORD_MIN} 個字元。` });
+    }
+    if (newPassword.length > PASSWORD_MAX) {
+      return res.status(400).json({ error: "新密碼過長，請重新設定。" });
+    }
+    nextHash = hashPassword(newPassword);
+    passwordChanged = true;
+  }
+
+  if (!usernameChanged && !passwordChanged) {
+    return res.status(400).json({ error: "請填寫新的登入名稱或新密碼。" });
+  }
+
+  try {
+    db.prepare("UPDATE users SET username = ?, password_hash = ? WHERE id = ?").run(
+      nextUsername,
+      nextHash,
+      row.id
+    );
+  } catch (err) {
+    if (String(err.message || "").includes("UNIQUE")) {
+      return res.status(409).json({ error: "這個登入名稱已被使用，請改用其他名稱。" });
+    }
+    throw err;
+  }
+
+  if (passwordChanged) {
+    db.prepare("DELETE FROM sessions WHERE user_id = ? AND token != ?").run(row.id, req.session.token);
+  }
+
+  res.json({
+    ok: true,
+    message: "帳戶資料已更新。",
+    user: publicUser(findUserById(row.id)),
+  });
 });
 
 app.get("/api/student/home", requireAuth("student"), (req, res) => {
