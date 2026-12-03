@@ -1,6 +1,6 @@
 "use strict";
 
-const { escapeHtml, siteHeader } = require("./public-pages");
+const { escapeHtml, siteHeader, tonggenCrumbs } = require("./public-pages");
 const { getN1ArPayload } = require("./n1-ar-data");
 
 function arHead({ title, description, extra = "" }) {
@@ -52,11 +52,12 @@ function renderN1ArPage(route) {
 
   return `${arHead({ title, description, extra })}
 <body class="ar-page">
-  ${siteHeader({ current: "/#routes" })}
+  ${siteHeader({ current: "/" })}
+  ${tonggenCrumbs(route, "現場 AR 導覽試樣")}
   <main id="main" class="ar-landing" data-ar-landing>
     <section class="ar-hero">
       <div class="wrap">
-        <p class="route-kicker"><a href="/routes/N1/game">← N1 現場任務遊戲</a></p>
+        <p class="route-kicker"><a href="${escapeHtml(route.gamePath || "/series/tonggen-xintong/routes/N1/game")}">← N1 現場任務遊戲</a></p>
         <p class="route-code-badge">N1</p>
         <p class="game-kicker">現場 AR 導覽試樣</p>
         <h1>${escapeHtml(route.title)}</h1>
@@ -71,7 +72,7 @@ function renderN1ArPage(route) {
         <div class="ar-actions">
           <button type="button" class="btn ar-btn" id="ar-preload">出發前載入 N1 AR</button>
           <button type="button" class="btn ar-btn ar-btn-start" id="ar-start" disabled>請先載入，再開鏡頭</button>
-          <a class="btn ghost ar-btn" href="/routes/N1/ar/cards">查看／列印導覽卡</a>
+          <a class="btn ghost ar-btn" href="${escapeHtml(route.arPath || "/series/tonggen-xintong/routes/N1/ar")}/cards">查看／列印導覽卡</a>
         </div>
         <p class="ar-preload-note">載入約需 10 MB。未載入也可以嘗試開鏡頭，但現場網絡不穩時，疊圖或程式庫可能開不到。</p>
         <div class="ar-progress" id="ar-progress" hidden>
@@ -180,16 +181,17 @@ function renderN1ArCardsPage(route) {
 
   return `${arHead({ title, description })}
 <body class="ar-page ar-cards-page">
-  ${siteHeader({ current: "/#routes" })}
+  ${siteHeader({ current: "/" })}
+  ${tonggenCrumbs(route, "AR 導覽卡")}
   <main id="main">
     <section class="ar-hero compact">
       <div class="wrap">
-        <p class="route-kicker"><a href="/routes/N1/ar">← N1 現場 AR 導覽試樣</a></p>
+        <p class="route-kicker"><a href="${escapeHtml(route.arPath || "/series/tonggen-xintong/routes/N1/ar")}">← N1 現場 AR 導覽試樣</a></p>
         <p class="route-code-badge">N1</p>
         <p class="game-kicker">導覽卡</p>
         <h1>把卡片帶到現場，或顯示在另一個螢幕上。</h1>
         <p class="lede ar-lede">可列印，也可在第二部電話或平板電腦打開本頁。用已載入的電話鏡頭對準卡片，就會疊上該站的現場引導。標了選項一或選項二的，由學校選一，不會當成全部都去。</p>
-        <p class="ar-print-actions no-print"><button type="button" class="btn ar-btn" id="ar-print">列印導覽卡</button> <a class="btn ghost ar-btn" href="/routes/N1/ar">返回 AR 導覽</a></p>
+        <p class="ar-print-actions no-print"><button type="button" class="btn ar-btn" id="ar-print">列印導覽卡</button> <a class="btn ghost ar-btn" href="${escapeHtml(route.arPath || "/series/tonggen-xintong/routes/N1/ar")}">返回 AR 導覽</a></p>
       </div>
     </section>
     <section class="ar-card-sheet">

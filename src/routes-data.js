@@ -1,8 +1,11 @@
 "use strict";
 
+const { tonggenRoutePath } = require("./series-data");
+
 /**
  * Official exchange-route catalogue, copied from the company route pages.
- * URLs use the company codes (e.g. /routes/N1, /routes/G1).
+ * URLs use the company codes under the series path
+ * (e.g. /series/tonggen-xintong/routes/N1). Legacy /routes/N1 URLs redirect.
  * Do not invent itineraries, field tasks, or extra learning objectives here.
  */
 const EXCHANGE_ROUTES = [
@@ -210,8 +213,10 @@ function publicRoute(route) {
     badge: `${codeLabel} · ${place} · ${duration}`,
     note: route.note || "",
     objectives,
-    path: `/routes/${code}`,
-    learnPath: `/routes/${code}/learn`,
+    path: tonggenRoutePath(code),
+    learnPath: tonggenRoutePath(code, "/learn"),
+    gamePath: tonggenRoutePath(code, "/game"),
+    arPath: code === "N1" ? tonggenRoutePath("N1", "/ar") : "",
   };
 }
 

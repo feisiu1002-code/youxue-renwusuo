@@ -25,18 +25,33 @@ function renderEnter() {
     <header class="quiet-header">
       <div>
         <a class="brand" href="/" style="display:inline-flex">
-          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+          <span class="brand-text">
+            <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+            <span class="brand-en">Fieldwork Learning Club</span>
+          </span>
         </a>
-        <span style="margin-left:10px;color:var(--ink-soft)">隊伍任務入口</span>
       </div>
-      <a href="/guide">教師指南</a>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <a href="/">返回首頁</a>
+        <a href="/resources">教師資源</a>
+      </div>
     </header>
+    <nav class="breadcrumbs" aria-label="麵包屑">
+      <div class="wrap">
+        <ol>
+          <li><a href="/">主頁</a></li>
+          <li class="breadcrumbs-sep" aria-hidden="true">＞</li>
+          <li><span aria-current="page">隊伍任務入口</span></li>
+        </ol>
+      </div>
+    </nav>
     <div class="login-stage">
       <form class="login-card" id="enter-form">
-        <p class="index">Team entry · No personal account</p>
+        <p class="index">百利國際文化交流中心 - 遊學小任務 · 隊伍任務入口</p>
+        <p class="series-chip">所屬系列：香港本地考察（示範模組）</p>
         <p style="font-size:28px;margin:8px 0 0;color:var(--moss)">⚿</p>
         <h1>輸入隊伍代碼</h1>
-        <p class="lede" style="max-width:none">使用導遊／老師提供的專屬代碼。此入口不要求學生建立個人帳戶或提供姓名、電郵及電話。</p>
+        <p class="lede" style="max-width:none">使用導遊／老師提供的專屬代碼，記錄本隊在示範模組裡的任務與成果。此入口屬於香港本地考察的示範，不是同根同心十三條內地交流線路的入口，隊伍代碼也不能用在那些線路的任務頁。</p>
         <div class="field"><label for="code">隊伍代碼</label><input id="code" name="code" type="text" placeholder="輸入專屬代碼" autocomplete="off" required></div>
         <button class="btn full-btn" type="submit">進入本隊任務 →</button>
         <p class="error" id="error" hidden></p>
@@ -66,16 +81,35 @@ function renderWorkspace() {
   root.innerHTML = `
     <header class="quiet-header">
       <div>
-        <a class="brand" href="/"><span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span></a>
+        <a class="brand" href="/">
+          <span class="brand-text">
+            <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+            <span class="brand-en">Fieldwork Learning Club</span>
+          </span>
+        </a>
         <span style="margin-left:10px;color:var(--ink-soft)">${escapeHtml(state.team.name)} · ${escapeHtml(state.team.teamCode)}</span>
       </div>
-      <div style="display:flex;gap:14px;align-items:center">
-        <a href="/guide">教師指南</a>
+      <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
+        <a href="/">返回首頁</a>
+        <a href="/series/hong-kong-fieldwork">香港本地考察系列</a>
         <button class="btn ghost small" type="button" id="leave-btn">離開本隊</button>
       </div>
     </header>
+    <nav class="breadcrumbs" aria-label="麵包屑">
+      <div class="wrap">
+        <ol>
+          <li><a href="/">主頁</a></li>
+          <li class="breadcrumbs-sep" aria-hidden="true">＞</li>
+          <li><a href="/series/hong-kong-fieldwork">香港本地考察</a></li>
+          <li class="breadcrumbs-sep" aria-hidden="true">＞</li>
+          <li><span aria-current="page">隊伍任務入口</span></li>
+        </ol>
+      </div>
+    </nav>
     <main class="wrap" style="padding:28px 0 72px">
+      <p class="series-chip">所屬系列：香港本地考察（示範模組）</p>
       <p class="kicker">${escapeHtml(state.module.title)}（示範模組）</p>
+      <p class="lede" style="max-width:54ch">本隊正在使用香港本地考察的示範模組。此處的角色與任務不是同根同心內地交流線路的專屬內容，隊伍代碼也不能用在那些線路。</p>
       <h2>本隊任務</h2>
       <p class="lede">${escapeHtml(state.tour.note || "把白天的觀察寫下來，晚上帶回論壇。")}</p>
       <nav class="app-nav">

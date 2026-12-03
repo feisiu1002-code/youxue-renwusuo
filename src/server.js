@@ -5,7 +5,8 @@ const { openDatabase } = require("./db");
 const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia } = require("./seed");
 const { verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
-const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid } = require("./public-pages");
+const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries, renderTeacherResources } = require("./public-pages");
+const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
 const { renderN1ArPage, renderN1ArCardsPage } = require("./n1-ar-pages");
 
@@ -293,6 +294,24 @@ function listPublicRoutes() {
     .prepare("SELECT * FROM exchange_routes ORDER BY sort_order, code")
     .all()
     .map(publicRoute);
+}
+
+function listPublicRoutesForCatalog() {
+  const choiceCodes = new Set(
+    db
+      .prepare(
+        `SELECT DISTINCT route_code
+           FROM route_tasks
+          WHERE alternative_group IS NOT NULL AND TRIM(alternative_group) != ''`
+      )
+      .all()
+      .map((row) => row.route_code)
+  );
+  return listPublicRoutes().map((route) => ({
+    ...route,
+    hasSchoolChoice: choiceCodes.has(route.code),
+    isBranched: /A\s*\/\s*\S*B/i.test(String(route.codeLabel || "")),
+  }));
 }
 
 function mapRouteTask(row) {
@@ -1332,13 +1351,22 @@ app.put("/api/team/report", requireTeam, (req, res) => {
 
 function sendHomepage(_req, res) {
   const template = fs.readFileSync(path.join(PUBLIC_DIR, "index.html"), "utf8");
-  res.type("html").send(fillHomepageRouteGrid(template, listPublicRoutes()));
+  res.type("html").send(template);
 }
 
+function sendTonggenSeries(_req, res) {
+  const template = fs.readFileSync(path.join(__dirname, "templates", "tonggen-xintong.html"), "utf8");
+  res.type("html").send(fillHomepageRouteGrid(template, listPublicRoutesForCatalog()));
+}
 
-app.get(["/routes", "/routes/"], (_req, res) => {
-  res.redirect("/#routes");
-});
+function redirectLegacyRoute(req, res, suffix = "") {
+  const code = normalizeRouteCode(req.params.code);
+  if (!code) {
+    res.redirect(301, SERIES[TONGGEN_SLUG].path);
+    return;
+  }
+  res.redirect(301, tonggenRoutePath(code, suffix));
+}
 
 function sendRoutePage(req, res, mode) {
   const route = findRouteByCode(req.params.code);
@@ -1350,8 +1378,7 @@ function sendRoutePage(req, res, mode) {
   res.type("html").send(html);
 }
 
-app.get(["/routes/:code/learn", "/routes/:code/learn/"], (req, res) => sendRoutePage(req, res, "learn"));
-app.get(["/routes/:code/game", "/routes/:code/game/"], (req, res) => {
+function sendGamePage(req, res) {
   const route = findRouteByCode(req.params.code);
   const html = route ? renderGamePage(route) : null;
   if (!html) {
@@ -1359,8 +1386,7 @@ app.get(["/routes/:code/game", "/routes/:code/game/"], (req, res) => {
     return;
   }
   res.type("html").send(html);
-});
-app.get(["/routes/:code", "/routes/:code/"], (req, res) => sendRoutePage(req, res, "entrance"));
+}
 
 function sendN1Ar(req, res, mode) {
   const route = findRouteByCode("N1");
@@ -1376,21 +1402,52 @@ function sendN1Ar(req, res, mode) {
   res.type("html").send(html);
 }
 
-app.get(["/ar/n1", "/ar/n1/"], (req, res) => sendN1Ar(req, res, "tour"));
-app.get(["/ar/n1/cards", "/ar/n1/cards/"], (req, res) => sendN1Ar(req, res, "cards"));
-app.get(["/routes/:code/ar", "/routes/:code/ar/"], (req, res) => {
+app.get(["/series", "/series/"], (_req, res) => {
+  res.redirect(302, "/");
+});
+app.get([`/series/${TONGGEN_SLUG}`, `/series/${TONGGEN_SLUG}/`], sendTonggenSeries);
+app.get([`/series/${HK_FIELDWORK_SLUG}`, `/series/${HK_FIELDWORK_SLUG}/`], (_req, res) => {
+  res.type("html").send(renderHongKongSeries());
+});
+app.get([`/series/${TONGGEN_SLUG}/routes/:code/learn`, `/series/${TONGGEN_SLUG}/routes/:code/learn/`], (req, res) =>
+  sendRoutePage(req, res, "learn")
+);
+app.get([`/series/${TONGGEN_SLUG}/routes/:code/game`, `/series/${TONGGEN_SLUG}/routes/:code/game/`], sendGamePage);
+app.get([`/series/${TONGGEN_SLUG}/routes/:code/ar/cards`, `/series/${TONGGEN_SLUG}/routes/:code/ar/cards/`], (req, res) => {
+  if (normalizeRouteCode(req.params.code) !== "N1") {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  sendN1Ar(req, res, "cards");
+});
+app.get([`/series/${TONGGEN_SLUG}/routes/:code/ar`, `/series/${TONGGEN_SLUG}/routes/:code/ar/`], (req, res) => {
   if (normalizeRouteCode(req.params.code) !== "N1") {
     res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
     return;
   }
   sendN1Ar(req, res, "tour");
 });
-app.get(["/routes/:code/ar/cards", "/routes/:code/ar/cards/"], (req, res) => {
-  if (normalizeRouteCode(req.params.code) !== "N1") {
-    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
-    return;
-  }
-  sendN1Ar(req, res, "cards");
+app.get([`/series/${TONGGEN_SLUG}/routes/:code`, `/series/${TONGGEN_SLUG}/routes/:code/`], (req, res) =>
+  sendRoutePage(req, res, "entrance")
+);
+
+app.get(["/routes", "/routes/"], (_req, res) => {
+  res.redirect(301, SERIES[TONGGEN_SLUG].path);
+});
+app.get(["/routes/:code/learn", "/routes/:code/learn/"], (req, res) => redirectLegacyRoute(req, res, "/learn"));
+app.get(["/routes/:code/game", "/routes/:code/game/"], (req, res) => redirectLegacyRoute(req, res, "/game"));
+app.get(["/routes/:code/ar/cards", "/routes/:code/ar/cards/"], (req, res) => redirectLegacyRoute(req, res, "/ar/cards"));
+app.get(["/routes/:code/ar", "/routes/:code/ar/"], (req, res) => redirectLegacyRoute(req, res, "/ar"));
+app.get(["/routes/:code", "/routes/:code/"], (req, res) => redirectLegacyRoute(req, res, ""));
+app.get(["/ar/n1/cards", "/ar/n1/cards/"], (_req, res) => {
+  res.redirect(301, tonggenRoutePath("N1", "/ar/cards"));
+});
+app.get(["/ar/n1", "/ar/n1/"], (_req, res) => {
+  res.redirect(301, tonggenRoutePath("N1", "/ar"));
+});
+
+app.get(["/resources", "/resources/"], (_req, res) => {
+  res.type("html").send(renderTeacherResources());
 });
 
 app.get(["/guide", "/guide/"], (_req, res) => {

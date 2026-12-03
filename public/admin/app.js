@@ -34,12 +34,19 @@ async function init() {
 function renderLogin() {
   document.title = "工作人員登入｜百利國際文化交流中心 - 遊學小任務";
   root.innerHTML = `
+    <header class="quiet-header">
+      <a class="brand" href="/">
+        <img src="/img/brand-mark.svg" width="28" height="28" alt="">
+        <span class="brand-text"><span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span><span class="brand-en">Fieldwork Learning Club</span></span>
+      </a>
+      <a href="/">返回首頁</a>
+    </header>
     <div class="login-stage">
       <form class="login-card" id="login-form">
         <p class="index">百利國際文化交流中心 - 遊學小任務 · 職員入口</p>
         <p style="font-size:28px;margin:8px 0 0;color:var(--moss)">⛨</p>
         <h1>工作人員登入</h1>
-        <p class="lede" style="max-width:none">請使用獲授權的職員帳號登入。</p>
+        <p class="lede" style="max-width:none">這是本站的職員後台，用來管理同根同心交流線路入口，以及香港本地考察示範模組。請使用獲授權的職員帳號登入。</p>
         <div class="field"><label for="username">登入名稱</label><input id="username" name="username" type="text" autocomplete="username" required></div>
         <div class="field"><label for="password">密碼</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
         <button class="btn full-btn" type="submit">進入後台</button>
@@ -81,16 +88,18 @@ function renderShell() {
         <img src="/img/brand-mark.svg" width="28" height="28" alt="">
         <span class="brand-text"><span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span><span class="brand-en">Staff desk</span></span>
       </a>
-      <div style="display:flex;gap:16px;align-items:center">
+      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
+        <a href="/">返回首頁</a>
         <span>${escapeHtml(state.user.displayName)}</span>
         <button class="btn ghost small" type="button" id="logout-btn">登出</button>
       </div>
     </header>
     <main class="wrap app-shell" style="padding-top:28px">
+      <p class="lede" style="margin:0 0 16px;max-width:62ch">這是「百利國際文化交流中心 - 遊學小任務」的職員後台。交流線路入口屬於同根同心內地交流計劃；示範模組、角色卡與隊伍代碼屬於香港本地考察示範，不要把兩套資料混用。</p>
       <nav class="app-nav" aria-label="後台">
-        <button type="button" data-view="routes">交流線路入口</button>
+        <button type="button" data-view="routes">同根同心線路入口</button>
         <button type="button" data-view="groups">組別／隊伍代碼</button>
-        <button type="button" data-view="module">示範模組</button>
+        <button type="button" data-view="module">香港考察示範模組</button>
         <button type="button" data-view="roles">角色卡</button>
         <button type="button" data-view="kit">任務與工具</button>
         <button type="button" data-view="submissions">隊伍提交</button>

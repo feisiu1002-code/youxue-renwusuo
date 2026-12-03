@@ -4,6 +4,7 @@ const { fieldGuideForTask, ROUTE_FIELD_GUIDES } = require("./route-field-guides"
 const { curriculumLinksForRoute } = require("./route-curriculum-data");
 
 const { mediaForTask } = require("./route-media-data");
+const { SERIES, TONGGEN_SLUG, HK_FIELDWORK_SLUG, tonggenRoutePath } = require("./series-data");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -45,16 +46,47 @@ function siteHeader({ current } = {}) {
         </span>
       </a>
       <nav class="nav-row" aria-label="主要">
-        ${mark("/#routes", "交流線路")}
+        ${mark("/", "遊學系列")}
+        ${mark("/resources", "教師資源")}
         <a href="/admin" class="staff-link">工作人員登入</a>
         ${mark("/team", "隊伍任務入口")}
       </nav>
       <details class="mobile-nav">
         <summary class="btn ghost small">選單</summary>
-        <a href="/#routes">交流線路</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
+        <a href="/">遊學系列</a> <a href="/resources">教師資源</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
       </details>
     </div>
   </header>`;
+}
+
+function breadcrumbs(items) {
+  const parts = (items || []).map((item, index) => {
+    const last = index === items.length - 1;
+    if (last || !item.href) {
+      return `<li><span aria-current="page">${escapeHtml(item.label)}</span></li>`;
+    }
+    return `<li><a href="${escapeHtml(item.href)}">${escapeHtml(item.label)}</a></li>`;
+  });
+  return `
+  <nav class="breadcrumbs" aria-label="麵包屑">
+    <div class="wrap">
+      <ol>${parts.join(`<li class="breadcrumbs-sep" aria-hidden="true">＞</li>`)}</ol>
+    </div>
+  </nav>`;
+}
+
+function tonggenCrumbs(route, currentLabel) {
+  const items = [
+    { href: "/", label: "主頁" },
+    { href: SERIES[TONGGEN_SLUG].path, label: "同根同心" },
+  ];
+  if (route) {
+    items.push({ href: route.path, label: `${route.place} ${route.code}` });
+  }
+  if (currentLabel) {
+    items.push({ label: currentLabel });
+  }
+  return breadcrumbs(items);
 }
 
 function siteFooter() {
@@ -68,7 +100,7 @@ function siteFooter() {
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
-      <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
+      <p class="programme-name">遊學系列包括同根同心內地交流計劃、香港本地考察等。</p>
       <p class="provider">由百利國際文化交流中心有限公司（Bestlink Cultural Exchange Limited）提供。</p>
       <p class="footer-note">Learn by looking closer ✳　不只到此一遊，還帶著發現回來。</p>
     </div>
@@ -125,6 +157,76 @@ function groupRouteTasks(tasks) {
     }
   }
   return groups;
+}
+
+function placeTokens(place) {
+  return String(place || "")
+    .split(/[・、／/]/)
+    .map((token) => token.trim())
+    .filter(Boolean);
+}
+
+function routeCardTags(route) {
+  const tags = [];
+  if (route.isBranched) {
+    tags.push(`<span class="route-tag is-branch">分支行程：${escapeHtml(route.codeLabel)}</span>`);
+  }
+  if (route.hasSchoolChoice) {
+    tags.push(`<span class="route-tag is-choice">由學校選一</span>`);
+  }
+  if (String(route.note || "").includes("體力")) {
+    tags.push(`<span class="route-tag is-exertion">體力要求較大</span>`);
+  }
+  return tags.length ? `<span class="route-card-tags">${tags.join("")}</span>` : "";
+}
+
+function visitAnchor(routeCode, task, index) {
+  const key = task?.alternativeGroup
+    ? `${task.alternativeGroup}-${task.alternativeLabel || index}`
+    : task?.visitPoint || `stop-${index}`;
+  const slug = String(key)
+    .replace(/\s+/g, "-")
+    .replace(/[^\w\u4e00-\u9fff\-]+/g, "")
+    .slice(0, 80);
+  return `stop-${routeCode}-${slug || index}`;
+}
+
+function altGroupId(routeCode, key) {
+  const slug = String(key || "alt")
+    .replace(/\s+/g, "-")
+    .replace(/[^\w\u4e00-\u9fff\-]+/g, "-")
+    .replace(/-+/g, "-")
+    .slice(0, 80);
+  return `alt-${routeCode}-${slug || "group"}`;
+}
+
+function renderLearnDirectory(route) {
+  const groups = groupRouteTasks(route.tasks || []);
+  const visitLinks = groups.map((group, index) => {
+    if (group.type === "alternatives" && group.items.length > 1) {
+      const names = group.items.map((item) => item.visitPoint).join("／");
+      const id = altGroupId(route.code, group.key);
+      return `<li><a href="#${escapeHtml(id)}">${escapeHtml(alternativeCountLabel(group.items.length))}：${escapeHtml(names)}</a></li>`;
+    }
+    const item = group.items[0];
+    const id = visitAnchor(route.code, item, index);
+    return `<li><a href="#${escapeHtml(id)}">${escapeHtml(item.visitPoint)}</a></li>`;
+  });
+  const curriculum = curriculumLinksForRoute(route.code).length
+    ? `<li><a href="#curriculum">與課程內容扣連的部分</a></li>`
+    : "";
+  return `
+        <nav class="learn-toc" aria-label="本頁目錄">
+          <p class="learn-toc-title">本頁目錄</p>
+          <p class="learn-toc-lead">先看現場要做什麼，再按參訪點跳轉。學習目標與課程扣連在頁面下段。</p>
+          <ul class="learn-toc-list">
+            <li><a href="#tasks">到了現場要做什麼</a></li>
+            ${visitLinks.join("\n            ")}
+            <li><a href="#objectives">學習目標</a></li>
+            ${curriculum}
+            <li><a href="#roles">本線路角色卡</a></li>
+          </ul>
+        </nav>`;
 }
 
 function renderTechElement(text) {
@@ -186,22 +288,23 @@ function renderCurriculumLinks(code) {
     })
     .join("");
   return `
-        <div class="route-curriculum card">
-          <p class="kicker">（三）與課程內容扣連的部分（舉隅）</p>
+        <div class="route-curriculum card" id="curriculum">
+          <p class="kicker">與課程內容扣連的部分（舉隅）</p>
           ${body}
         </div>`;
 }
 
-function renderTaskCard(task, { optionLabel, routeCode } = {}) {
+function renderTaskCard(task, { optionLabel, routeCode, anchorId, optionState } = {}) {
   const points = (task.learningPoints || [])
     .map((point) => `<li>${escapeHtml(point)}</li>`)
     .join("");
   const option = optionLabel
-    ? `<p class="task-option-label">${escapeHtml(optionLabel)}</p>`
+    ? `<p class="task-option-label">${escapeHtml(optionLabel)}${optionState ? ` · ${escapeHtml(optionState)}` : ""}</p>`
     : "";
   const day = "";
+  const idAttr = anchorId ? ` id="${escapeHtml(anchorId)}"` : "";
   return `
-    <article class="learn-task">
+    <article class="learn-task"${idAttr}>
       ${option}
       ${day}
       <h3>${escapeHtml(task.visitPoint)}</h3>
@@ -219,20 +322,50 @@ function renderRouteTaskList(tasks, routeCode) {
   }
   const groups = groupRouteTasks(tasks);
   const html = groups
-    .map((group) => {
+    .map((group, index) => {
       if (group.type === "alternatives" && group.items.length > 1) {
-        const cards = group.items
-          .map((item) => renderTaskCard(item, { optionLabel: item.alternativeLabel || "選項", routeCode }))
+        const groupId = altGroupId(routeCode, group.key);
+        const choiceLabel = alternativeCountLabel(group.items.length);
+        const tabs = group.items
+          .map((item, optionIndex) => {
+            const selected = optionIndex === 0;
+            const tabId = `${groupId}-tab-${optionIndex}`;
+            const panelId = `${groupId}-panel-${optionIndex}`;
+            const state = selected ? "目前查看" : "備選";
+            return `<button type="button" class="learn-alt-tab${selected ? " is-active" : ""}" role="tab" id="${escapeHtml(tabId)}" aria-selected="${selected ? "true" : "false"}" aria-controls="${escapeHtml(panelId)}" data-alt-tab>
+            <span class="learn-alt-tab-label">${escapeHtml(item.alternativeLabel || `選項${optionIndex + 1}`)}</span>
+            <span class="learn-alt-tab-place">${escapeHtml(item.visitPoint)}</span>
+            <span class="learn-alt-tab-state">${state}</span>
+          </button>`;
+          })
           .join("");
-        const day = "";
+        const panels = group.items
+          .map((item, optionIndex) => {
+            const selected = optionIndex === 0;
+            const panelId = `${groupId}-panel-${optionIndex}`;
+            const tabId = `${groupId}-tab-${optionIndex}`;
+            const state = selected ? "目前查看" : "備選";
+            const card = renderTaskCard(item, {
+              optionLabel: item.alternativeLabel || "選項",
+              routeCode,
+              anchorId: visitAnchor(routeCode, item, optionIndex),
+              optionState: state,
+            });
+            return `<div class="learn-alt-panel${selected ? " is-active" : ""}" role="tabpanel" id="${escapeHtml(panelId)}" aria-labelledby="${escapeHtml(tabId)}"${selected ? "" : " hidden"}>
+            ${card}
+          </div>`;
+          })
+          .join("");
         return `
-        <div class="learn-alt-group">
-          ${day}
-          <p class="task-alt-banner">${escapeHtml(alternativeCountLabel(group.items.length))}</p>
-          <div class="learn-alt-grid">${cards}</div>
+        <div class="learn-alt-group" id="${escapeHtml(groupId)}" data-alt-group>
+          <p class="task-alt-banner">${escapeHtml(choiceLabel)}。下面只顯示你正在查看的一項；其他為備選，並非表示全部都會去。</p>
+          <div class="learn-alt-tabs" role="tablist" aria-label="${escapeHtml(choiceLabel)}">${tabs}</div>
+          <div class="learn-alt-panels">${panels}</div>
         </div>`;
       }
-      return group.items.map((item) => renderTaskCard(item, { routeCode })).join("");
+      return group.items
+        .map((item) => renderTaskCard(item, { routeCode, anchorId: visitAnchor(routeCode, item, index) }))
+        .join("");
     })
     .join("\n");
   const marks = (tasks || []).map((item) => item.visitPoint || "").join("");
@@ -251,7 +384,8 @@ function renderRouteEntrance(route) {
   const description = `${route.badge}。對象：${route.audience}。由百利國際文化交流中心 - 遊學小任務提供的線路任務學習入口。`;
   return `${siteHead({ title, description })}
 <body>
-  ${siteHeader({ current: "/#routes" })}
+  ${siteHeader({ current: "/" })}
+  ${tonggenCrumbs(route)}
   <main id="main">
     <section class="route-hero">
       <div class="wrap route-hero-grid">
@@ -260,11 +394,11 @@ function renderRouteEntrance(route) {
           <p class="lede">這是本線路的專屬入口。無需輸入共用隊伍代碼，即可進入本線路的任務學習區。</p>
           <div class="hero-actions">
             <a class="btn" href="${escapeHtml(route.learnPath)}">進入本線路任務學習 <span aria-hidden="true">→</span></a>
-            <a class="link-plain" href="/#routes">返回線路目錄</a>
+            <a class="link-plain" href="${escapeHtml(SERIES[TONGGEN_SLUG].path)}">返回同根同心線路目錄</a>
           </div>
         </div>
         <aside class="route-objectives card">
-          <p class="kicker">（一）學習目標</p>
+          <p class="kicker">學習目標</p>
           ${objectivesList(route)}
           ${renderCurriculumLinks(route.code)}
         </aside>
@@ -295,7 +429,8 @@ function renderRouteLearn(route) {
   const description = `${route.title}的任務式學習區。現場任務按本線路的學習活動及學習重點編排。`;
   return `${siteHead({ title, description })}
 <body>
-  ${siteHeader({ current: "/#routes" })}
+  ${siteHeader({ current: "/" })}
+  ${tonggenCrumbs(route, "任務學習")}
   <main id="main">
     <section class="route-hero compact">
       <div class="wrap">
@@ -304,13 +439,9 @@ function renderRouteLearn(route) {
         <h1>${escapeHtml(route.title)}</h1>
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
         <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
-        <p class="game-entry"><a href="/routes/${escapeHtml(route.code)}/game">本線路現場任務遊戲</a>　到了參訪點才玩，不是在網頁上作答。</p>
-        ${route.code === "N1" ? `<p class="game-entry-extra"><a href="/routes/N1/ar">現場 AR 導覽試樣</a>　到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</p>` : ""}
-        <div class="route-objectives card" style="margin-top:28px">
-          <p class="kicker">本線路學習目標</p>
-          ${objectivesList(route)}
-        </div>
-        ${renderCurriculumLinks(route.code)}
+        <p class="game-entry"><a href="${escapeHtml(route.gamePath || tonggenRoutePath(route.code, "/game"))}">本線路現場任務遊戲</a>　到了參訪點才玩，不是在網頁上作答。</p>
+        ${route.code === "N1" ? `<p class="game-entry-extra"><a href="${escapeHtml(route.arPath || tonggenRoutePath("N1", "/ar"))}">現場 AR 導覽試樣</a>　到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</p>` : ""}
+        ${renderLearnDirectory(route)}
       </div>
     </section>
 
@@ -329,8 +460,22 @@ function renderRouteLearn(route) {
             <img src="/img/routes/header-tasks.jpg" alt="學生在參訪點觀察與記錄">
           </figure>
         </div>
-        <p class="section-copy" style="max-width:62ch;margin-bottom:22px">${Object.keys(ROUTE_FIELD_GUIDES[route.code] || {}).length ? "到了參訪點，按下面的現場引導去看、去比較，再和隊友說。以下內容根據教育局交流計劃該線路的「學習活動及學習重點」編成。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。" : "以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察、記錄，並完成建議學習重點。若行程註明由學校選一，兩個或三個選項都會列出，不會合併成單一地點。"}</p>
+        <p class="section-copy" style="max-width:62ch;margin-bottom:22px">${Object.keys(ROUTE_FIELD_GUIDES[route.code] || {}).length ? "到了參訪點，按下面的現場引導去看、去比較，再和隊友說。以下內容根據教育局交流計劃該線路的「學習活動及學習重點」編成。若行程註明由學校選一，請用選項卡查看適用的一項；其他標為備選，並非表示全部都會去。" : "以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察，並參考建議學習重點。若行程註明由學校選一，請用選項卡查看適用的一項；其他標為備選，並非表示全部都會去。"}</p>
         ${renderRouteTaskList(route.tasks, route.code)}
+      </div>
+    </section>
+
+    <section class="section" id="objectives">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index"><span class="index-ring">—</span> Learning aims</p>
+          <p class="aside">本線路學習目標與課程扣連</p>
+        </div>
+        <div class="route-objectives card">
+          <p class="kicker">學習目標</p>
+          ${objectivesList(route)}
+        </div>
+        ${renderCurriculumLinks(route.code)}
       </div>
     </section>
 
@@ -452,6 +597,7 @@ function renderRouteLearn(route) {
   </main>
   <script>window.ROUTE_CODE = ${JSON.stringify(route.code)}; window.ROUTE_ROLES = ${serializeRouteRoles(route.roles)};</script>
   <script type="module" src="/js/home.js"></script>
+  <script type="module" src="/js/learn.js"></script>
   ${siteFooter()}`;
 }
 
@@ -469,7 +615,8 @@ function renderRouteMissing(code, routes) {
   const shown = code ? `沒有編號為「${escapeHtml(code)}」的交流線路。` : "請從目錄選擇一條交流線路。";
   return `${siteHead({ title, description: "找不到這條交流線路。" })}
 <body>
-  ${siteHeader({ current: "/#routes" })}
+  ${siteHeader({ current: "/" })}
+  ${breadcrumbs([{ href: "/", label: "主頁" }, { href: SERIES[TONGGEN_SLUG].path, label: "同根同心" }, { label: "找不到這條線路" }])}
   <main id="main">
     <section class="route-hero">
       <div class="wrap">
@@ -489,11 +636,13 @@ function renderHomepageRouteCards(routes) {
       const note = route.note
         ? `\n          <span class="route-card-note">${escapeHtml(route.note)}</span>`
         : "\n          ";
-      return `        <a class="route-card" href="${escapeHtml(route.path)}">
+      const tokens = placeTokens(route.place).join(" ");
+      return `        <a class="route-card" href="${escapeHtml(route.path)}" data-code="${escapeHtml(route.code)}" data-title="${escapeHtml(route.title)}" data-place="${escapeHtml(route.place)}" data-place-tokens="${escapeHtml(tokens)}" data-duration="${escapeHtml(route.duration)}" data-audience="${escapeHtml(route.audience)}" data-code-label="${escapeHtml(route.codeLabel || "")}" data-branch="${route.isBranched ? "1" : ""}" data-school-choice="${route.hasSchoolChoice ? "1" : ""}" data-exertion="${String(route.note || "").includes("體力") ? "1" : ""}">
           <span class="route-card-code">${escapeHtml(route.code)}</span>
           <strong>${escapeHtml(route.title)}</strong>
           <span class="route-card-meta">${escapeHtml(route.badge)}</span>
-          <span class="route-card-audience">對象：${escapeHtml(route.audience)}</span>${note}
+          <span class="route-card-audience">對象：${escapeHtml(route.audience)}</span>
+          ${routeCardTags(route)}${note}
           <span class="route-card-go">進入本線路 <span aria-hidden="true">→</span></span>
         </a>`;
     })
@@ -510,14 +659,85 @@ function fillHomepageRouteGrid(html, routes) {
   return `${html.slice(0, innerStart)}\n${renderHomepageRouteCards(routes)}\n        ${html.slice(end)}`;
 }
 
+
+function renderHongKongSeries() {
+  const series = SERIES[HK_FIELDWORK_SLUG];
+  const title = "香港本地考察｜百利國際文化交流中心 - 遊學小任務";
+  const description = "香港本地考察系列。學生活動尚未開放；教師可使用香港考察教師資源。";
+  return `${siteHead({ title, description })}
+<body>
+  ${siteHeader({ current: "/" })}
+  ${breadcrumbs([{ href: "/", label: "主頁" }, { label: "香港本地考察" }])}
+  <main id="main">
+    <section class="route-hero">
+      <div class="wrap" style="max-width:52rem">
+        <p class="series-badge">即將推出</p>
+        <p class="route-kicker">香港古蹟與歷史文化</p>
+        <h1>香港本地考察</h1>
+        <p class="lede">這是「百利國際文化交流中心 - 遊學小任務」的香港本地考察系列頁，不是同根同心內地交流計劃。</p>
+        <p class="lede">學生考察活動尚未開放，本頁沒有學生線路或參訪點，避免把尚未公布的行程當成可以參加的活動。</p>
+        <div class="card" style="margin-top:28px">
+          <p class="kicker">教師資源</p>
+          <h2 style="font-size:1.6rem">香港考察教師資源已可使用。</h2>
+          <p>現有帶團手冊是為香港古蹟與歷史文化考察編寫的，內含角色卡、工具包與論壇流程。這些角色與任務並非同根同心十三條內地線路的專屬內容。帶內地交流團的老師，請改用各線路的任務學習頁。</p>
+          <p class="hero-actions" style="margin-top:20px">
+            <a class="btn" href="/guide">開啟香港考察教師資源 <span aria-hidden="true">→</span></a>
+            <a class="link-plain" href="/resources">全部教師資源</a>
+            <a class="link-plain" href="/">返回遊學系列</a>
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+  ${siteFooter()}`;
+}
+
+function renderTeacherResources() {
+  const title = "教師資源｜百利國際文化交流中心 - 遊學小任務";
+  const description = "按遊學系列查看教師資源。香港考察教師資源與同根同心內地交流線路的任務頁分開。";
+  return `${siteHead({ title, description })}
+<body>
+  ${siteHeader({ current: "/resources" })}
+  ${breadcrumbs([{ href: "/", label: "主頁" }, { label: "教師資源" }])}
+  <main id="main">
+    <section class="route-hero">
+      <div class="wrap">
+        <p class="kicker">Teacher resources</p>
+        <h1>教師資源按系列分開。</h1>
+        <p class="lede">角色卡、工具包和論壇流程的學習方法相近，但各系列的角色、考察點與任務並不共用。請先確認適用的系列。</p>
+        <div class="series-grid" style="margin-top:36px">
+          <article class="series-card is-open">
+            <p class="series-card-kicker">適用系列：香港本地考察</p>
+            <h2>香港考察教師資源</h2>
+            <p class="series-card-copy">為香港古蹟與歷史文化考察編寫的帶團手冊，包括角色卡、工具包、古蹟任務與論壇評分。不是同根同心十三條內地線路的專屬手冊。</p>
+            <p class="series-card-actions"><a class="btn" href="/guide">開啟這份教師資源 <span aria-hidden="true">→</span></a></p>
+          </article>
+          <article class="series-card is-open">
+            <p class="series-card-kicker">適用系列：同根同心內地交流計劃</p>
+            <h2>各線路任務學習頁</h2>
+            <p class="series-card-copy">十三條內地交流線路各有專屬現場任務與角色卡，請在系列頁進入該線路的任務學習。本站沒有另做一份共用的同根同心帶團手冊。</p>
+            <p class="series-card-actions"><a class="btn" href="${SERIES[TONGGEN_SLUG].path}">查看同根同心線路 <span aria-hidden="true">→</span></a></p>
+          </article>
+        </div>
+        <p style="margin-top:28px"><a class="link-plain" href="/">返回遊學系列</a></p>
+      </div>
+    </section>
+  </main>
+  ${siteFooter()}`;
+}
+
 module.exports = {
   escapeHtml,
   siteHead,
   siteHeader,
   siteFooter,
+  breadcrumbs,
+  tonggenCrumbs,
   renderHomepageRouteCards,
   fillHomepageRouteGrid,
   renderRouteEntrance,
   renderRouteLearn,
   renderRouteMissing,
+  renderHongKongSeries,
+  renderTeacherResources,
 };
