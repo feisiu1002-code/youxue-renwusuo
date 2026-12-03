@@ -417,6 +417,24 @@ function serializeRouteRoles(roles) {
   return JSON.stringify(payload).replace(/</g, "\\u003c");
 }
 
+
+function renderRouteEntryActions(route) {
+  const gameHref = escapeHtml(route.gamePath || tonggenRoutePath(route.code, "/game"));
+  const parts = [
+    `<div class="route-entry-action">
+      <a class="btn route-entry-btn" href="${gameHref}">本線路現場任務遊戲</a>
+      <p class="route-entry-hint">到了參訪點才玩，不是在網頁上作答。</p>
+    </div>`,
+  ];
+  if (route.arPath) {
+    parts.push(`<div class="route-entry-action">
+      <a class="btn ghost route-entry-btn" href="${escapeHtml(route.arPath)}">現場 AR 導覽試樣</a>
+      <p class="route-entry-hint">到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</p>
+    </div>`);
+  }
+  return `<div class="route-entry-actions">${parts.join("")}</div>`;
+}
+
 function renderRouteLearn(route) {
   const title = `${route.code} 任務學習｜百利國際文化交流中心 - 遊學小任務`;
   const description = `${route.title}的任務式學習區。現場任務按本線路的學習活動及學習重點編排。`;
@@ -432,8 +450,7 @@ function renderRouteLearn(route) {
         <h1>${escapeHtml(route.title)}</h1>
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
         <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
-        <p class="game-entry"><a href="${escapeHtml(route.gamePath || tonggenRoutePath(route.code, "/game"))}">本線路現場任務遊戲</a>　到了參訪點才玩，不是在網頁上作答。</p>
-        ${route.code === "N1" ? `<p class="game-entry-extra"><a href="${escapeHtml(route.arPath || tonggenRoutePath("N1", "/ar"))}">現場 AR 導覽試樣</a>　到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</p>` : ""}
+        ${renderRouteEntryActions(route)}
         ${renderLearnDirectory(route)}
       </div>
     </section>
