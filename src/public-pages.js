@@ -170,12 +170,6 @@ function routeCardTags(route) {
   if (route.isBranched) {
     tags.push(`<span class="route-tag is-branch">分支行程：${escapeHtml(route.codeLabel)}</span>`);
   }
-  if (route.hasSchoolChoice) {
-    tags.push(`<span class="route-tag is-choice">由學校選一</span>`);
-  }
-  if (String(route.note || "").includes("體力")) {
-    tags.push(`<span class="route-tag is-exertion">體力要求較大</span>`);
-  }
   return tags.length ? `<span class="route-card-tags">${tags.join("")}</span>` : "";
 }
 
@@ -632,7 +626,8 @@ function renderRouteMissing(code, routes) {
 function renderHomepageRouteCards(routes) {
   return (routes || [])
     .map((route) => {
-      const note = route.note
+      const showNote = route.note && !String(route.note).includes("體力");
+      const note = showNote
         ? `\n          <span class="route-card-note">${escapeHtml(route.note)}</span>`
         : "\n          ";
       const tokens = placeTokens(route.place).join(" ");
