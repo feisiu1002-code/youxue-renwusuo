@@ -82,12 +82,17 @@ button { cursor: pointer; }
   line-height: 1.3;
   max-width: 13.2em;
 }
+.brand-name .brand-rest {
+  display: inline-block;
+  white-space: nowrap;
+}
 .brand-en {
   font-family: var(--font-index);
-  font-size: 8.5px;
-  letter-spacing: 0.16em;
+  font-size: 12px;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-soft);
+  color: var(--ink);
+  font-weight: 600;
   margin-top: 2px;
 }
 .nav-row {
@@ -125,7 +130,13 @@ button { cursor: pointer; }
   transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 .btn:hover { background: var(--moss-dark); }
-.btn:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 .btn.ghost {
   background: transparent;
   color: var(--ink);
@@ -525,6 +536,7 @@ h3 { font-size: 22px; margin: 0 0 8px; font-family: var(--font-serif); }
 }
 .site-footer .brand { flex: 0 1 auto; }
 .provider, .footer-note { font-size: 12px; color: var(--ink-soft); }
+.footer-note { text-wrap: pretty; max-width: 36ch; }
 
 /* Quiet login shells */
 .quiet-page { min-height: 100vh; background: var(--paper); }
@@ -1014,6 +1026,50 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
   .role-panel-art { float: none; margin: 0 0 16px; width: 220px; }
 }
 
+.mobile-nav { position: relative; flex-shrink: 0; display: none; }
+.mobile-nav summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+}
+.mobile-nav summary::-webkit-details-marker,
+.mobile-nav summary::marker {
+  display: none;
+  content: none;
+}
+.mobile-nav-panel {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  min-width: 13.5rem;
+  padding: 8px;
+  background: var(--paper-card, #FFF8E8);
+  border-radius: 18px;
+  box-shadow: 0 16px 36px rgba(16, 53, 47, 0.14);
+}
+.mobile-nav[open] .mobile-nav-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mobile-nav-panel a {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  min-height: 44px;
+  text-decoration: none;
+  color: var(--ink);
+  font-weight: 600;
+  border-radius: 12px;
+  box-sizing: border-box;
+}
+.mobile-nav-panel a:hover,
+.mobile-nav-panel a[aria-current="page"] {
+  background: var(--cream-soft, #F3EBD3);
+}
+
 @media (max-width: 900px) {
   .hero-grid, .roles-layout, .scene-board, .kit-top, .kit-list, .forum-grid,
   .steps, .role-grid, .quest-shell, .rubric-layout, .do-row, .play-item, .qbank,
@@ -1022,16 +1078,14 @@ table.data th { background: var(--moss-dark); color: #f8f5ee; font-weight: 600; 
   }
   h1 { font-size: 36px; }
   .nav-row { display: none; }
-  .mobile-nav { display: flex; }
+  .mobile-nav { display: block; }
   .wrap { width: calc(100% - 32px); }
   .site-header .wrap { gap: 12px; }
   .brand-name { font-size: 15px; max-width: 13.4em; }
 }
-@media (min-width: 901px) { .mobile-nav { display: none !important; } }
-.mobile-nav { position: relative; flex-shrink: 0; }
-.mobile-nav summary { list-style: none; }
-.mobile-nav a { display: block; padding: 8px 0; text-decoration: none; color: var(--ink); }
-
+@media (min-width: 901px) {
+  .mobile-nav { display: none !important; }
+}
 @media print {
   .site-header, .guide-nav, .btn, .no-print { display: none !important; }
   body { background: #fff; }

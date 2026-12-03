@@ -3,23 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>選擇你的遊學系列｜百利國際文化交流中心 - 遊學小任務</title>
-  <meta name="description" content="選擇遊學系列，再進入該系列的線路或考察活動。由百利國際文化交流中心有限公司提供的任務式學習平台。">
+  <title>讓每個學生，都成為發現者｜百利國際文化交流中心 - 遊學小任務</title>
+  <meta name="description" content="到了參訪點，觀察現場、收集發現，與隊伍一起完成任務。由百利國際文化交流中心有限公司提供的任務式學習平台。">
   <link rel="icon" href="/img/brand-mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&amp;family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/poster.css">
+  <script src="/js/site-chrome.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">跳到主要內容</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/">
+      <a class="brand" href="/" aria-label="百利國際文化交流中心 - 遊學小任務">
         <img src="/img/brand-mark.svg" width="36" height="36" alt="">
         <span class="brand-text">
-          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+          <span class="brand-name">百利國際文化交流中心<span class="brand-rest">遊學小任務</span></span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
@@ -30,7 +31,11 @@
       </nav>
       <details class="mobile-nav">
         <summary class="btn ghost small">選單</summary>
-        <a href="/">遊學系列</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
+        <nav class="mobile-nav-panel" aria-label="主要">
+          <a href="/" aria-current="page">遊學系列</a>
+          <a href="/admin">工作人員登入</a>
+          <a href="/team">隊伍任務入口</a>
+        </nav>
       </details>
     </div>
   </header>
@@ -38,19 +43,17 @@
     <section class="hero">
       <div class="wrap hero-grid">
         <div>
-          <p class="eyebrow"><span class="dot"></span> Learning, out there <span style="flex:1;height:1px;background:var(--line);max-width:64px"></span></p>
-          <h1>選擇你的<br><span class="mark">遊學系列。</span></h1>
-          <p class="lede">先選系列，再看該系列的線路或考察活動。不同系列的任務、角色卡和隊伍代碼不要混用。</p>
+          <h1>讓每個學生，<br>都成為<span class="mark">發現者</span>。</h1>
+          <p class="lede">到了參訪點，觀察現場、收集發現，與隊伍一起完成任務。</p>
           <div class="hero-actions">
             <a class="btn" href="#series">查看遊學系列 <span aria-hidden="true">→</span></a>
+            <a class="btn ghost hero-team-entry" href="/team">隊伍任務入口 <span aria-hidden="true">→</span></a>
           </div>
           <p class="note-star">不用手機 App，讓五感帶路。</p>
-          <p class="scroll-hint">Scroll to explore ↓</p>
         </div>
         <div class="hero-art">
           <span class="motif motif-lens" aria-hidden="true"></span>
           <span class="motif motif-board" aria-hidden="true"></span>
-          <span class="hero-tag">Look · Notice · Share</span>
           <span class="sunburst" aria-hidden="true" title=""></span>
           <div class="frame"><img src="/img/hero.jpg" alt="學生在古建築前用速寫板、放大鏡和色卡觀察現場" width="1152" height="864"></div>
           <p class="art-caption">每一步，都有新發現</p>
@@ -61,13 +64,9 @@
     <section class="section paper-deep" id="series">
       <div class="wrap">
         <div class="section-head">
-          <p class="section-index"><span class="index-ring">00</span> Learning series</p>
-          <p class="aside">先選系列，再進入線路</p>
-        </div>
-        <div class="section-head">
           <div>
-            <p class="kicker">同一個平台，不同的遊學系列。</p>
-            <h2>選好系列，<br><span class="mark">才進入線路。</span></h2>
+            <h2>選擇你的<br><span class="mark">遊學系列。</span></h2>
+            <p class="section-copy">先選系列，再進入該系列的線路或考察活動。不同系列的任務、角色卡和隊伍代碼不要混用。</p>
           </div>
         </div>
         <div class="series-grid is-pair">
@@ -85,14 +84,11 @@
             </p>
           </article>
 
-          <article class="series-card is-soon is-placeholder">
+          <article class="series-card is-soon is-hk-fieldwork">
             <p class="series-badge">即將推出</p>
-            <p class="series-card-kicker">More series</p>
-            <h2>更多遊學系列</h2>
-            <p class="series-card-copy">日後新增的遊學系列會出現在這裡，不會全部擠進同一頁線路目錄。</p>
-            <p class="series-card-actions">
-              <span class="btn ghost is-disabled" aria-disabled="true">即將推出</span>
-            </p>
+            <p class="series-card-kicker">香港古蹟與歷史文化考察</p>
+            <h2>香港本地考察</h2>
+            <p class="series-card-copy">圍繞香港古蹟與歷史文化的本地考察系列，即將在此開放。屆時可從這裡進入該系列的考察活動。</p>
           </article>
         </div>
       </div>
@@ -100,27 +96,25 @@
 
     <section class="closing">
       <div class="wrap">
-        <p class="kicker">下一次出發，不妨帶著任務。</p>
-        <h2>讓每個學生，<br>都成為<span class="mark">發現者</span>。</h2>
+        <h2>下一次出發，<br>不妨帶著<span class="mark">任務</span>。</h2>
         <p style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;justify-content:center">
-          <a class="btn" href="#series">從遊學系列開始 <span aria-hidden="true">↗</span></a>
+          <a class="btn" href="#series">從遊學系列開始 <span aria-hidden="true">→</span></a>
         </p>
       </div>
-      <span class="you-are-here">You are here ↗</span>
     </section>
   </main>
   <footer class="site-footer">
     <div class="wrap">
-      <a class="brand" href="/">
+      <a class="brand" href="/" aria-label="百利國際文化交流中心 - 遊學小任務">
         <img src="/img/brand-mark.svg" width="32" height="32" alt="">
         <span class="brand-text">
-          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+          <span class="brand-name">百利國際文化交流中心<span class="brand-rest">遊學小任務</span></span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
       <p class="programme-name">遊學系列包括同根同心內地交流計劃、香港本地考察等。</p>
       <p class="provider">由百利國際文化交流中心有限公司（Bestlink Cultural Exchange Limited）提供。</p>
-      <p class="footer-note">Learn by looking closer ✳　不只到此一遊，還帶著發現回來。</p>
+      <p class="footer-note">不只到此一遊，還帶著發現回來。</p>
     </div>
   </footer>
 </body>

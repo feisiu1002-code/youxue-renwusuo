@@ -11,7 +11,7 @@
   --moss: #10352F;
   --moss-dark: #10352F;
   --action: #FF7659;
-  --action-hover: #E85F42;
+  --action-hover: #F57C60; /* #10352F on this fill is 5.05:1, above AA 4.5:1 */
   --highlight: #FFD34E;
   --cream: #FFF8E8;
   --cream-soft: #F3EBD3;
@@ -47,6 +47,7 @@ h3 { font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; }
 .section-copy, .section-head .aside { color: var(--ink-soft); }
 .programme-name { color: var(--ink); }
 
+.mark { white-space: nowrap; }
 .mark,
 h1 .gold, h2 .gold, .title-gold {
   color: var(--ink) !important;
@@ -81,7 +82,12 @@ h1 .gold, h2 .gold, .title-gold {
 .site-header .brand,
 .site-footer .brand { color: var(--ink); }
 .brand-name { color: var(--ink); max-width: none; }
-.brand-en { color: var(--ink-soft); }
+.brand-name .brand-rest {
+  display: block;
+  white-space: nowrap;
+}
+.brand-en { color: var(--ink); font-size: 12px; letter-spacing: 0.08em; font-weight: 600; }
+.site-footer .footer-note { text-wrap: pretty; }
 
 .nav-row a, .nav-row .nav-link {
   border-radius: var(--radius-pill);
@@ -108,6 +114,13 @@ h1 .gold, h2 .gold, .title-gold {
   border: 0;
 }
 .btn:hover { background: var(--action-hover); color: var(--ink); }
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+.btn:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
 .btn.ghost {
   background: var(--paper-card);
   color: var(--ink);
@@ -133,19 +146,19 @@ h1 .gold, h2 .gold, .title-gold {
 .mobile-nav {
   color: var(--ink);
 }
-.mobile-nav a { color: var(--ink); font-weight: 600; }
-.mobile-nav[open] summary { margin-bottom: 4px; }
-.mobile-nav[open] {
-  position: relative;
+.mobile-nav[open] summary {
+  background: var(--cream-soft);
 }
-.mobile-nav[open]::after {
-  /* keep menu readable: panel drawn by children; add a cream dropdown */
-}
-.mobile-nav[open] a {
+.mobile-nav-panel {
   background: var(--paper-card);
-  border-radius: 12px;
-  padding: 10px 12px;
-  margin-top: 4px;
+  box-shadow: var(--shadow);
+  border-radius: 18px;
+}
+.mobile-nav-panel a { color: var(--ink); font-weight: 600; }
+.mobile-nav-panel a:hover,
+.mobile-nav-panel a[aria-current="page"] {
+  background: var(--cream-soft);
+  color: var(--ink);
 }
 
 .site-footer {
@@ -172,6 +185,11 @@ h1 .gold, h2 .gold, .title-gold {
 .eyebrow span[style] { background: rgba(20, 40, 38, 0.22) !important; }
 .dot { background: var(--highlight); }
 .hero-actions { gap: 16px; margin: 28px 0 18px; }
+.hero-team-entry { display: none; }
+@media (max-width: 900px) {
+  .hero-team-entry { display: inline-flex; }
+}
+
 .link-plain {
   color: var(--ink);
   border-bottom: 2px solid var(--highlight);
@@ -524,6 +542,18 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
 .breadcrumbs [aria-current="page"] { color: var(--ink); font-weight: 700; }
 .breadcrumbs-sep { color: var(--ink-soft); }
 
+#series .section-head {
+  display: block;
+  align-items: stretch;
+  margin-bottom: 8px;
+}
+#series .section-copy {
+  margin-top: 12px;
+  max-width: 42ch;
+  word-break: keep-all;
+  text-wrap: pretty;
+}
+
 .series-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -532,7 +562,8 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
 }
 .series-grid.is-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 800px;
+  max-width: none;
+  width: 100%;
 }
 @media (max-width: 720px) {
   .series-grid.is-pair { grid-template-columns: 1fr; }
@@ -841,11 +872,13 @@ button.link-plain:hover { text-decoration: underline; }
 }
 
 /* Modest 同根同心 series accent — a small bar/chip, not a second palette */
-.series-card.is-tonggen,
 .series-hero .programme-name {
   border-top: 6px solid var(--series-tonggen);
 }
-.series-card.is-tonggen { padding-top: 20px; }
+.series-card.is-tonggen {
+  /* Avoid a 6px top bar fighting the 28px radius; use a full edge instead. */
+  border: 2px solid var(--series-tonggen);
+}
 .series-chip.is-tonggen {
   background: var(--paper);
   color: var(--series-tonggen);

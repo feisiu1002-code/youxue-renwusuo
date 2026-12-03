@@ -28,6 +28,7 @@ function siteHead({ title, description }) {
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/poster.css">
+  <script src="/js/site-chrome.js" defer></script>
 </head>`;
 }
 
@@ -38,10 +39,10 @@ function siteHeader({ current } = {}) {
   <a class="skip" href="#main">跳到主要內容</a>
   <header class="site-header">
     <div class="wrap">
-      <a class="brand" href="/">
+      <a class="brand" href="/" aria-label="百利國際文化交流中心 - 遊學小任務">
         <img src="/img/brand-mark.svg" width="36" height="36" alt="">
         <span class="brand-text">
-          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+          <span class="brand-name">百利國際文化交流中心<span class="brand-rest">遊學小任務</span></span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
@@ -52,7 +53,11 @@ function siteHeader({ current } = {}) {
       </nav>
       <details class="mobile-nav">
         <summary class="btn ghost small">選單</summary>
-        <a href="/">遊學系列</a> <a href="/admin">工作人員登入</a> <a href="/team">隊伍任務入口</a>
+        <nav class="mobile-nav-panel" aria-label="主要">
+          ${mark("/", "遊學系列")}
+          <a href="/admin">工作人員登入</a>
+          ${mark("/team", "隊伍任務入口")}
+        </nav>
       </details>
     </div>
   </header>`;
@@ -92,16 +97,16 @@ function siteFooter() {
   return `
   <footer class="site-footer">
     <div class="wrap">
-      <a class="brand" href="/">
+      <a class="brand" href="/" aria-label="百利國際文化交流中心 - 遊學小任務">
         <img src="/img/brand-mark.svg" width="32" height="32" alt="">
         <span class="brand-text">
-          <span class="brand-name">百利國際文化交流中心 - <br>遊學小任務</span>
+          <span class="brand-name">百利國際文化交流中心<span class="brand-rest">遊學小任務</span></span>
           <span class="brand-en">Fieldwork Learning Club</span>
         </span>
       </a>
       <p class="programme-name">遊學系列包括同根同心內地交流計劃、香港本地考察等。</p>
       <p class="provider">由百利國際文化交流中心有限公司（Bestlink Cultural Exchange Limited）提供。</p>
-      <p class="footer-note">Learn by looking closer ✳　不只到此一遊，還帶著發現回來。</p>
+      <p class="footer-note">不只到此一遊，還帶著發現回來。</p>
     </div>
   </footer>
 </body>
