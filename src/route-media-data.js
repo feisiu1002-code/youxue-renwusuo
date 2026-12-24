@@ -484,22 +484,22 @@ const ROUTE_TASK_MEDIA = {
   },
   SZE: {
     "三趟快車博物館": {
-      kind: "illustration",
-      src: "/img/routes/sze-train-museum.svg",
-      alt: "三趟快車博物館線稿插圖：火車頭與鐵軌",
-      credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
+      kind: "photo",
+      src: "/img/routes/sze-train-museum.jpg",
+      alt: "三趟快車博物館的列車車廂",
+      credit: "照片：百利國際文化交流中心",
     },
     "南頭古城*": {
-      kind: "illustration",
-      src: "/img/routes/sze-nantou-city.svg",
-      alt: "南頭古城線稿插圖：古城門與城樓",
-      credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
+      kind: "photo",
+      src: "/img/routes/sze-nantou-city.jpg",
+      alt: "南頭古城城門，門樓上有「南頭古城」匾額",
+      credit: "照片：百利國際文化交流中心",
     },
     "大型書店": {
-      kind: "illustration",
-      src: "/img/routes/sze-bookstore.svg",
-      alt: "大型書店線稿插圖：書架與打開的書本",
-      credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
+      kind: "photo",
+      src: "/img/routes/sze-bookstore.jpg",
+      alt: "大型書店內的書架",
+      credit: "照片：百利國際文化交流中心",
     },
   }
 };
@@ -509,4 +509,3 @@ function mediaForTask(routeCode, visitPoint) {
 }
 
 module.exports = { ROUTE_TASK_MEDIA, mediaForTask };
-

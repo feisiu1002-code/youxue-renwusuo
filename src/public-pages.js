@@ -762,7 +762,7 @@ function renderShenzhenSeries(routes) {
           <span class="motif motif-lens" aria-hidden="true"></span>
           <span class="motif motif-board" aria-hidden="true"></span>
           <span class="sunburst" aria-hidden="true" title=""></span>
-          <div class="frame"><img src="/img/routes/sze-nantou-city.svg" alt="南頭古城線稿插圖" width="800" height="600"></div>
+          <div class="frame"><img src="/img/routes/sze-nantou-city.jpg" alt="南頭古城城門，門樓上有「南頭古城」匾額" width="800" height="600"></div>
           <p class="art-caption">每一步，都有新發現</p>
         </div>
       </div>

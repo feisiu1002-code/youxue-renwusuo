@@ -614,6 +614,11 @@ const PREVIOUS_TASK_MEDIA_SRC = {
     "當地一間中學": "/img/routes/illust-school.svg",
     "生態保育機構／企業（如南嶺生態系統與生物多樣性研究院（韶關）、粵北生態環境研究院或生態循環工廠等）": "/img/routes/illust-eco.svg",
     "錦石岩（全程需步行約2小時）": "/img/routes/g14-jinshi.jpg"
+  },
+  SZE: {
+    "三趟快車博物館": "/img/routes/sze-train-museum.svg",
+    "南頭古城*": "/img/routes/sze-nantou-city.svg",
+    "大型書店": "/img/routes/sze-bookstore.svg"
   }
 };
 

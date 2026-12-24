@@ -959,9 +959,9 @@ a.btn.ghost.route-entry-btn:hover {
 }
 .series-card.is-shenzhen { border: 2px solid var(--ink); }
 
-/* 深圳經濟與歷史文化探索之旅：線稿插圖以完整比例顯示，避免上下被裁切 */
+/* 深圳經濟與歷史文化探索之旅：實景照片以正常裁切顯示，保留參訪點主體 */
 .task-media img[src*="/img/routes/sze-"],
 .game-level-art img[src*="/img/routes/sze-"] {
-  object-fit: contain;
-  background: #DDF5EE;
+  object-fit: cover;
+  object-position: center;
 }
