@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="南頭古城線稿插圖：古城門與城樓">
+  <rect width="800" height="600" fill="#DDF5EE"/>
+  <rect x="36" y="36" width="728" height="528" rx="28" fill="none" stroke="#10352F" stroke-width="4" opacity=".35"/>
+  <g fill="none" stroke="#10352F" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- wall -->
+    <path d="M90 500 L90 330 L710 330 L710 500 Z" fill="#BDEFDF"/>
+    <path d="M90 330 L90 306 L112 306 L112 330 M134 330 L134 306 L156 306 L156 330 M178 330 L178 306 L200 306 L200 330 M600 330 L600 306 L622 306 L622 330 M644 330 L644 306 L666 306 L666 330 M688 330 L688 306 L710 306 L710 330" fill="#BDEFDF"/>
+    <g stroke-width="3" opacity=".6">
+      <path d="M90 385 L710 385 M90 440 L330 440 M470 440 L710 440"/>
+      <path d="M170 330 L170 385 M260 385 L260 440 M540 330 L540 385 M620 385 L620 440"/>
+    </g>
+    <!-- gate tower -->
+    <rect x="250" y="215" width="300" height="115" fill="#FFF8E8"/>
+    <g stroke-width="4">
+      <rect x="285" y="240" width="40" height="62" fill="#79DDC8"/>
+      <rect x="380" y="240" width="40" height="62" fill="#79DDC8"/>
+      <rect x="475" y="240" width="40" height="62" fill="#79DDC8"/>
+    </g>
+    <!-- lower roof -->
+    <path d="M215 220 Q260 200 290 160 L510 160 Q540 200 585 220 Q400 196 215 220 Z" fill="#79DDC8"/>
+    <!-- upper storey -->
+    <rect x="305" y="112" width="190" height="50" fill="#FFF8E8"/>
+    <path d="M270 116 Q320 100 340 66 L460 66 Q480 100 530 116 Q400 94 270 116 Z" fill="#79DDC8"/>
+    <!-- gate arch -->
+    <path d="M335 500 L335 410 Q400 350 465 410 L465 500 Z" fill="#10352F"/>
+    <!-- ground -->
+    <path d="M70 500 L730 500"/>
+    <!-- trees -->
+    <path d="M150 500 L150 440"/>
+    <circle cx="150" cy="415" r="34" fill="#79DDC8"/>
+    <path d="M655 500 L655 445"/>
+    <circle cx="655" cy="420" r="32" fill="#79DDC8"/>
+  </g>
+</svg>

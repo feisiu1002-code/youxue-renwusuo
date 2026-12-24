@@ -4,10 +4,16 @@ const root = document.getElementById("app");
 let state = null;
 let currentView = "overview";
 let selectedRouteCode = "";
+const SHENZHEN_SERIES = "shenzhen-economy-history";
+const SHENZHEN_NAME = "深圳經濟與歷史文化探索之旅 (2026/27)";
+function tonggenRoutes() { return (state.routes || []).filter((r) => r.seriesSlug !== SHENZHEN_SERIES); }
+function shenzhenRoutes() { return (state.routes || []).filter((r) => r.seriesSlug === SHENZHEN_SERIES); }
+function routeSeriesView(code) { const r = (state.routes || []).find((x) => x.code === code); return r && r.seriesSlug === SHENZHEN_SERIES ? "shenzhen" : "routes"; }
 const HK_VIEWS = ["hk", "module", "roles", "kit", "groups", "submissions", "feedback"];
 const views = {
   overview: renderOverview,
   routes: renderRouteDirectory,
+  shenzhen: renderShenzhenDirectory,
   route: renderSelectedRoute,
   hk: renderHkOverview,
   module: renderModule,
@@ -106,6 +112,7 @@ function renderShell() {
       <nav class="app-nav" aria-label="後台系列">
         <button type="button" data-view="overview">後台總覽</button>
         <button type="button" data-view="routes">同根同心線路</button>
+        <button type="button" data-view="shenzhen">深圳經濟與歷史文化探索之旅</button>
         <button type="button" data-view="hk">香港本地考察</button>
       </nav>
       <div id="panel"></div>
@@ -141,6 +148,11 @@ function applyHash() {
     selectedRouteCode = decodeURIComponent(hash.slice(6));
     return;
   }
+  if (hash === "shenzhen") {
+    currentView = "shenzhen";
+    selectedRouteCode = "";
+    return;
+  }
   if (hash === "routes") {
     currentView = "routes";
     selectedRouteCode = "";
@@ -172,7 +184,7 @@ function showView(view, routeCode) {
 }
 
 function paintNav() {
-  const seriesView = currentView === "route" ? "routes" : currentView === "overview" ? "overview" : currentView === "account" ? "" : HK_VIEWS.includes(currentView) ? "hk" : currentView;
+  const seriesView = currentView === "route" ? routeSeriesView(selectedRouteCode) : currentView === "overview" ? "overview" : currentView === "account" ? "" : HK_VIEWS.includes(currentView) ? "hk" : currentView;
   document.querySelectorAll(".app-nav button").forEach((button) => {
     button.setAttribute("aria-current", button.dataset.view === seriesView ? "page" : "false");
   });
@@ -319,7 +331,8 @@ async function submitAccountForm(event) {
 }
 
 function renderOverview() {
-  const routes = state.routes || [];
+  const routes = tonggenRoutes();
+  const szRoutes = shenzhenRoutes();
   panel().innerHTML = `
     ${staffCrumbs([{ label: "後台總覽" }])}
     <p class="kicker">職員後台</p>
@@ -329,6 +342,11 @@ function renderOverview() {
       <p class="kicker">同根同心─香港初中及高小學生內地交流計劃</p>
       <p class="footer-note">共 ${routes.length} 條線路。</p>
       ${routeListHtml(routes)}
+    </section>
+    <section class="staff-series-block">
+      <p class="kicker">「薪火相傳」平台系列：${escapeHtml(SHENZHEN_NAME)}</p>
+      <p class="footer-note">共 ${szRoutes.length} 個行程。</p>
+      ${routeListHtml(szRoutes)}
     </section>
     <section class="staff-series-block">
       <p class="kicker">香港本地考察</p>
@@ -342,8 +360,20 @@ function renderOverview() {
     </section>`;
 }
 
+function renderShenzhenDirectory() {
+  const routes = shenzhenRoutes();
+  panel().innerHTML = `
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { label: "深圳經濟與歷史文化探索之旅" }])}
+    <p class="series-chip">所屬系列：${escapeHtml(SHENZHEN_NAME)}</p>
+    <p class="kicker">「薪火相傳」平台系列</p>
+    <h2>選擇要編輯的行程。</h2>
+    <p class="lede">按「進入本線路」只開啟該行程的編輯頁。此系列與同根同心線路分開。</p>
+    ${routeListHtml(routes)}
+    <p class="footer-note">共 ${routes.length} 個行程。</p>`;
+}
+
 function renderRouteDirectory() {
-  const routes = state.routes || [];
+  const routes = tonggenRoutes();
   panel().innerHTML = `
     ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { label: "同根同心" }])}
     <p class="series-chip">所屬系列：同根同心內地交流計劃</p>
@@ -608,6 +638,10 @@ function bindRouteEditor(form) {
 function renderSelectedRoute() {
   const routes = state.routes || [];
   const route = routes.find((row) => row.code === selectedRouteCode);
+  const isSz = Boolean(route && route.seriesSlug === SHENZHEN_SERIES);
+  const seriesView = isSz ? "shenzhen" : "routes";
+  const seriesLabel = isSz ? "深圳經濟與歷史文化探索之旅" : "同根同心";
+  const seriesName = isSz ? SHENZHEN_NAME : "同根同心內地交流計劃";
   if (!route) {
     panel().innerHTML = `
       ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { view: "routes", label: "同根同心" }, { label: "找不到這條線路" }])}
@@ -616,9 +650,9 @@ function renderSelectedRoute() {
     return;
   }
   panel().innerHTML = `
-    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { view: "routes", label: "同根同心" }, { label: `${route.place || ""} ${route.code}`.trim() }])}
-    <p class="series-chip">所屬系列：同根同心內地交流計劃</p>
-    <p><button class="link-plain" type="button" data-view="routes">← 返回同根同心線路</button></p>
+    ${staffCrumbs([{ view: "overview", label: "後台總覽" }, { view: seriesView, label: seriesLabel }, { label: `${route.place || ""} ${route.code}`.trim() }])}
+    <p class="series-chip">所屬系列：${escapeHtml(seriesName)}</p>
+    <p><button class="link-plain" type="button" data-view="${seriesView}">← 返回${isSz ? "本系列行程" : "同根同心線路"}</button></p>
     <p class="kicker">編輯本線路</p>
     <h2>${escapeHtml(route.code)}　${escapeHtml(route.title)}</h2>
     <p class="lede">此頁只編輯這一條線路。儲存後，該線路的公開入口與任務學習頁會同步更新。入口路徑不能更改，以免公開網址失效。</p>

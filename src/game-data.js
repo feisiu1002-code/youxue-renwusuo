@@ -1167,6 +1167,72 @@ const GAME_BY_CODE = {
       }, "和隊友說說，自然地貌和人文景觀怎樣出現在同一處。"),
     ],
   },
+  SZE: {
+    roles: [
+      role({
+        key: "econhistory",
+        name: "經濟融合探究員",
+        brief: "從三趟快車讀懂深港經濟融合",
+        briefHtml: "從三趟快車讀懂<br>深港經濟融合",
+        tools: "任務線索卡 × 觀察卡",
+        art: "/img/routes/sze-train-museum.svg",
+        artPosition: "center",
+        tone: 1,
+      }),
+      role({
+        key: "heritagearch",
+        name: "建築與文物觀察員",
+        brief: "欣賞廣府建築並了解文物保育",
+        briefHtml: "欣賞廣府建築<br>並了解文物保育",
+        tools: "速寫板 × 觀察卡",
+        art: "/img/routes/sze-nantou-city.svg",
+        artPosition: "center",
+        tone: 2,
+      }),
+      role({
+        key: "livelihood",
+        name: "經濟與民生觀察員",
+        brief: "觀察當地經濟及民生活動",
+        briefHtml: "觀察當地<br>經濟及民生活動",
+        tools: "觀察卡 × 筆記本",
+        art: "/img/routes/sze-nantou-city.svg",
+        artPosition: "center",
+        tone: 3,
+      }),
+      role({
+        key: "reading",
+        name: "閱讀文化探索員",
+        brief: "在大型書店感受閱讀文化",
+        briefHtml: "在大型書店<br>感受閱讀文化",
+        tools: "筆記本 × 觀察卡",
+        art: "/img/routes/sze-bookstore.svg",
+        artPosition: "center",
+        tone: 4,
+      }),
+    ],
+    levels: [
+      level(1, "三趟快車博物館", {
+        econhistory: "在三趟快車博物館，了解香港與內地經濟融合的歷史發展，和隊友說出你看到的一項線索。",
+        heritagearch: "看看館內怎樣展示三趟快車的歷史，留意展品和展示方式。",
+        livelihood: "認識三趟快車於60年代至2010年運送鮮活商品到港的歷史，想想這些鮮活商品和市民生活的關係。",
+        reading: "找出館內一段關於三趟快車的文字或圖片說明，和隊友說說它講了甚麼。",
+      }, "和隊友說說，內地對香港糧食供應有甚麼重要性。"),
+
+      level(2, "南頭古城*", {
+        econhistory: "留意古城內的經濟及民生活動，和隊友指出一種。",
+        heritagearch: "認識嶺南傳統文化與廣府建築風格；可用速寫板畫下一段廣府建築。",
+        livelihood: "了解當地經濟及民生活動，和隊友說說你看到人們在古城裏做甚麼。",
+        reading: "找找古城內的介紹牌或文字，看看它怎樣介紹南頭古城的歷史面貌。",
+      }, "和隊友說說，這裏怎樣體現國家活化歷史建築，以及保育及傳承文化遺產的工作。"),
+
+      level(3, "大型書店", {
+        econhistory: "認識深圳文化地標，探索多元化產業在當地的發展情況及對經濟的重要性。",
+        heritagearch: "留意書店的空間和設計，和隊友說說這裏怎樣營造閱讀的環境和氛圍。",
+        livelihood: "看看書店裏有哪些不同類型的書籍和活動，想想它們和當地文化氣息的關係。",
+        reading: "按小組的學習主題，自由探索及閱讀相關書籍，再和隊友討論；想想文化安全。",
+      }, "和隊友分享你按學習主題找到的一本書或一個發現。"),
+    ],
+  },
 };
 
 function getGame(code) {

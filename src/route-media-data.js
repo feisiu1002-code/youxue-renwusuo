@@ -482,6 +482,26 @@ const ROUTE_TASK_MEDIA = {
       credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
     },
   },
+  SZE: {
+    "三趟快車博物館": {
+      kind: "illustration",
+      src: "/img/routes/sze-train-museum.svg",
+      alt: "三趟快車博物館線稿插圖：火車頭與鐵軌",
+      credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
+    },
+    "南頭古城*": {
+      kind: "illustration",
+      src: "/img/routes/sze-nantou-city.svg",
+      alt: "南頭古城線稿插圖：古城門與城樓",
+      credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
+    },
+    "大型書店": {
+      kind: "illustration",
+      src: "/img/routes/sze-bookstore.svg",
+      alt: "大型書店線稿插圖：書架與打開的書本",
+      credit: "插畫：百利國際文化交流中心 - 遊學小任務繪製",
+    },
+  }
 };
 
 function mediaForTask(routeCode, visitPoint) {

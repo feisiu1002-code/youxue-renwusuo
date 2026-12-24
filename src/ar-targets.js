@@ -108,6 +108,11 @@ const AR_TARGET_ORDERS = {
     "eco-institute",
     "jinshiyan",
   ],
+  SZE: [
+    "three-express-museum",
+    "nantou-ancient-city",
+    "large-bookstore",
+  ],
 };
 
 function arAssetBase(code) {
