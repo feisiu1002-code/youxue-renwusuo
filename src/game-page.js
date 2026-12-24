@@ -1,7 +1,7 @@
 "use strict";
 
 const { mediaForTask } = require("./route-media-data");
-const { escapeHtml, siteHead, siteHeader, siteFooter, tonggenCrumbs, isOneDayRoute } = require("./public-pages");
+const { escapeHtml, siteHead, siteHeader, siteFooter, seriesCrumbs, programmeLine, isShenzhenRoute, isOneDayRoute } = require("./public-pages");
 const { getGame, groupGameLevels } = require("./game-data");
 
 function alternativeCountLabel(count) {
@@ -72,7 +72,7 @@ function renderGamePage(route) {
   return `${siteHead({ title, description })}
 <body class="game-page">
   ${siteHeader({ current: "/" })}
-  ${tonggenCrumbs(route, "現場任務遊戲")}
+  ${seriesCrumbs(route, "現場任務遊戲")}
   <main id="main">
     <section class="game-open" id="game-open">
       <div class="wrap">
@@ -80,14 +80,14 @@ function renderGamePage(route) {
         <p class="route-code-badge">${escapeHtml(route.code)}</p>
         <p class="game-kicker">現場任務遊戲</p>
         <h1>${escapeHtml(route.title)}</h1>
-        <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
+        <p class="programme-name">${escapeHtml(programmeLine(route))}</p>
         <p class="lede game-lede">這是一局現場遊戲，不是網上答題。請先在下面抽角色，再到了參訪點才按關卡去看、去比較，再和隊友說。</p>
 
         <ol class="game-how">
           <li><strong>分組抽角色。</strong>在下面的牌桌上洗牌、收牌，再憑直覺抽一張。每人一張本線路角色卡。</li>
           <li><strong>一點一關。</strong>每個參訪點是一關。到了現場，按自己的角色行動去做，不用在螢幕上填寫。</li>
           <li><strong>帶上工具。</strong>使用角色卡已寫的任務線索卡、速寫板或觀察卡。如現場用得上捲尺、色卡或放大鏡，亦可帶上。</li>
-${oneDay ? "" : `          <li><strong>晚上分享。</strong>研學論壇上，各組把白天和隊友說過的發現作短分享，不必交文字紀錄。</li>
+${oneDay || isShenzhenRoute(route) ? "" : `          <li><strong>晚上分享。</strong>研學論壇上，各組把白天和隊友說過的發現作短分享，不必交文字紀錄。</li>
 `}        </ol>
         ${route.arPath ? `<p class="game-ar-entry"><a href="${escapeHtml(route.arPath)}">現場 AR 導覽試樣</a><span>到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</span></p>` : ""}
       </div>
@@ -132,7 +132,7 @@ ${oneDay ? "" : `          <li><strong>晚上分享。</strong>研學論壇上�
       </div>
     </section>
 
-${oneDay ? "" : `    <section class="game-forum" id="game-forum">
+${oneDay || isShenzhenRoute(route) ? "" : `    <section class="game-forum" id="game-forum">
       <div class="wrap game-forum-grid">
         <div>
           <p class="game-kicker">收局</p>

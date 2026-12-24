@@ -951,3 +951,17 @@ a.btn.ghost.route-entry-btn:hover {
   }
   .route-entry-hint { font-size: 16px; }
 }
+
+/* 新增遊學系列：深圳經濟與歷史文化探索之旅 (2026/27) */
+.series-grid.is-pair.is-trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 980px) {
+  .series-grid.is-pair.is-trio { grid-template-columns: 1fr; }
+}
+.series-card.is-shenzhen { border: 2px solid var(--ink); }
+
+/* 深圳經濟與歷史文化探索之旅：線稿插圖以完整比例顯示，避免上下被裁切 */
+.task-media img[src*="/img/routes/sze-"],
+.game-level-art img[src*="/img/routes/sze-"] {
+  object-fit: contain;
+  background: #DDF5EE;
+}

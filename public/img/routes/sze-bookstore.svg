@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="大型書店線稿插圖：書架與打開的書本">
+  <rect width="800" height="600" fill="#DDF5EE"/>
+  <rect x="36" y="36" width="728" height="528" rx="28" fill="none" stroke="#10352F" stroke-width="4" opacity=".35"/>
+  <g fill="none" stroke="#10352F" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- bookshelf -->
+    <rect x="110" y="110" width="580" height="320" rx="8" fill="#FFF8E8"/>
+    <path d="M110 215 L690 215 M110 320 L690 320"/>
+    <g stroke-width="4">
+      <rect x="135" y="130" width="34" height="85" fill="#79DDC8"/>
+      <rect x="175" y="140" width="28" height="75" fill="#BDEFDF"/>
+      <rect x="209" y="126" width="38" height="89" fill="#79DDC8"/>
+      <path d="M262 215 L282 132 L316 140 L296 215 Z" fill="#BDEFDF"/>
+      <rect x="330" y="136" width="30" height="79" fill="#79DDC8"/>
+      <rect x="366" y="128" width="36" height="87" fill="#BDEFDF"/>
+      <rect x="420" y="138" width="28" height="77" fill="#79DDC8"/>
+      <rect x="454" y="126" width="34" height="89" fill="#BDEFDF"/>
+      <rect x="500" y="134" width="30" height="81" fill="#79DDC8"/>
+      <rect x="540" y="128" width="40" height="87" fill="#BDEFDF"/>
+      <rect x="600" y="140" width="26" height="75" fill="#79DDC8"/>
+      <rect x="632" y="130" width="34" height="85" fill="#BDEFDF"/>
+      <rect x="136" y="236" width="36" height="84" fill="#BDEFDF"/>
+      <rect x="178" y="226" width="30" height="94" fill="#79DDC8"/>
+      <rect x="214" y="240" width="34" height="80" fill="#BDEFDF"/>
+      <rect x="254" y="230" width="28" height="90" fill="#79DDC8"/>
+      <rect x="300" y="236" width="40" height="84" fill="#BDEFDF"/>
+      <rect x="470" y="232" width="30" height="88" fill="#79DDC8"/>
+      <rect x="506" y="240" width="36" height="80" fill="#BDEFDF"/>
+      <path d="M556 320 L574 238 L608 246 L590 320 Z" fill="#79DDC8"/>
+      <rect x="620" y="230" width="32" height="90" fill="#BDEFDF"/>
+      <rect x="140" y="340" width="32" height="90" fill="#79DDC8"/>
+      <rect x="178" y="332" width="38" height="98" fill="#BDEFDF"/>
+      <rect x="222" y="344" width="28" height="86" fill="#79DDC8"/>
+      <rect x="540" y="336" width="34" height="94" fill="#BDEFDF"/>
+      <rect x="580" y="344" width="30" height="86" fill="#79DDC8"/>
+      <rect x="616" y="334" width="40" height="96" fill="#BDEFDF"/>
+    </g>
+    <!-- open book in front -->
+    <path d="M400 470 Q330 440 262 452 L262 530 Q330 518 400 548 Q470 518 538 530 L538 452 Q470 440 400 470 Z" fill="#FFF8E8"/>
+    <path d="M400 470 L400 548"/>
+    <g stroke-width="3" opacity=".7">
+      <path d="M290 474 Q340 466 376 484 M290 494 Q340 486 376 504 M424 484 Q460 466 510 474 M424 504 Q460 486 510 494"/>
+    </g>
+  </g>
+</svg>

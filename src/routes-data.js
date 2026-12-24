@@ -1,6 +1,6 @@
 "use strict";
 
-const { tonggenRoutePath } = require("./series-data");
+const { tonggenRoutePath, shenzhenRoutePath, TONGGEN_SLUG, SHENZHEN_SLUG } = require("./series-data");
 const { hasArTargets } = require("./ar-targets");
 
 /**
@@ -191,6 +191,35 @@ const EXCHANGE_ROUTES = [
   },
 ];
 
+/**
+ * 另一個遊學系列：「深圳經濟與歷史文化探索之旅 (2026/27)」（行程編號 SZE）。
+ * 內容依據教育局通函第137/2026號行程 SZE 的對象、學習目標、課程扣連、學習活動及學習重點。
+ * 不併入同根同心的 13 條線路。
+ */
+const SHENZHEN_ROUTES = [
+  {
+    code: "SZE",
+    seriesSlug: SHENZHEN_SLUG,
+    title: "深圳經濟與歷史文化探索之旅 (2026/27)",
+    place: "深圳",
+    duration: "1天",
+    audience: "小四至中三",
+    codeLabel: "SZE",
+    note: "",
+    objectives: [
+      "了解中央與香港特別行政區的經濟融合與歷史發展，並認同維護經濟安全和資源安全的重要性",
+      "考察南頭古城的歷史面貌，了解國家在文物保育的成就",
+      "到訪深圳大型書店，感受當地濃厚的文化氣息，培養閱讀興趣、審美的情趣和能力",
+    ],
+  },
+];
+
+const SHENZHEN_CODES = new Set(SHENZHEN_ROUTES.map((route) => route.code));
+
+function seriesSlugForCode(code) {
+  return SHENZHEN_CODES.has(normalizeRouteCode(code)) ? SHENZHEN_SLUG : TONGGEN_SLUG;
+}
+
 function normalizeRouteCode(value) {
   return String(value || "").trim().toUpperCase();
 }
@@ -201,6 +230,8 @@ function publicRoute(route) {
     ? route.objectives
     : JSON.parse(route.objectives_json || "[]");
   const code = route.code;
+  const seriesSlug = seriesSlugForCode(code);
+  const routePath = seriesSlug === SHENZHEN_SLUG ? shenzhenRoutePath : tonggenRoutePath;
   const codeLabel = route.codeLabel || route.code_label || code;
   const place = route.place;
   const duration = route.duration;
@@ -214,11 +245,12 @@ function publicRoute(route) {
     badge: `${codeLabel} · ${place} · ${duration}`,
     note: route.note || "",
     objectives,
-    path: tonggenRoutePath(code),
-    learnPath: tonggenRoutePath(code, "/learn"),
-    gamePath: tonggenRoutePath(code, "/game"),
-    arPath: hasArTargets(code) ? tonggenRoutePath(code, "/ar") : "",
+    seriesSlug,
+    path: routePath(code),
+    learnPath: routePath(code, "/learn"),
+    gamePath: routePath(code, "/game"),
+    arPath: hasArTargets(code) ? routePath(code, "/ar") : "",
   };
 }
 
-module.exports = { EXCHANGE_ROUTES, normalizeRouteCode, publicRoute };
+module.exports = { EXCHANGE_ROUTES, SHENZHEN_ROUTES, seriesSlugForCode, normalizeRouteCode, publicRoute };

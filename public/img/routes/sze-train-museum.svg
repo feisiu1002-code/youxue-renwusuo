@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="三趟快車博物館線稿插圖：火車頭與鐵軌">
+  <rect width="800" height="600" fill="#DDF5EE"/>
+  <rect x="36" y="36" width="728" height="528" rx="28" fill="none" stroke="#10352F" stroke-width="4" opacity=".35"/>
+  <g fill="none" stroke="#10352F" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <!-- rails -->
+    <path d="M90 470 L710 470 M120 512 L680 512"/>
+    <g stroke-width="5">
+      <path d="M150 462 L140 520 M230 462 L222 520 M310 462 L304 520 M390 462 L388 520 M470 462 L472 520 M550 462 L556 520 M630 462 L640 520"/>
+    </g>
+    <!-- locomotive body -->
+    <path d="M170 440 L170 250 Q170 230 190 230 L520 230 Q540 230 540 250 L540 440 Z" fill="#79DDC8"/>
+    <path d="M540 300 L640 300 Q680 300 680 340 L680 440 L540 440 Z" fill="#BDEFDF"/>
+    <!-- cab windows -->
+    <rect x="210" y="262" width="90" height="80" rx="6" fill="#FFF8E8"/>
+    <rect x="330" y="262" width="90" height="80" rx="6" fill="#FFF8E8"/>
+    <!-- boiler bands -->
+    <path d="M585 300 L585 440 M630 302 L630 440" stroke-width="4"/>
+    <!-- chimney -->
+    <path d="M600 300 L600 250 L640 250 L640 300" fill="#10352F"/>
+    <!-- front lamp -->
+    <circle cx="660" cy="370" r="16" fill="#FFD34E"/>
+    <!-- wheels -->
+    <circle cx="250" cy="440" r="42" fill="#FFF8E8"/>
+    <circle cx="370" cy="440" r="42" fill="#FFF8E8"/>
+    <circle cx="610" cy="440" r="34" fill="#FFF8E8"/>
+    <circle cx="250" cy="440" r="10" fill="#10352F"/>
+    <circle cx="370" cy="440" r="10" fill="#10352F"/>
+    <circle cx="610" cy="440" r="8" fill="#10352F"/>
+    <path d="M250 440 L370 440" stroke-width="5"/>
+    <!-- roof -->
+    <path d="M150 230 L560 230" stroke-width="8"/>
+    <!-- signal -->
+    <path d="M120 440 L120 150" />
+    <circle cx="120" cy="150" r="18" fill="#FF7659"/>
+    <circle cx="120" cy="196" r="18" fill="#FFF8E8"/>
+  </g>
+</svg>

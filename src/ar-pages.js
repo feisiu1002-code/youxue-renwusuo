@@ -1,6 +1,6 @@
 "use strict";
 
-const { escapeHtml, siteHeader, tonggenCrumbs } = require("./public-pages");
+const { escapeHtml, siteHeader, seriesCrumbs, isShenzhenRoute } = require("./public-pages");
 const { getArPayload } = require("./ar-data");
 
 function arHead({ title, description, extra = "" }) {
@@ -29,6 +29,7 @@ function payloadJson(payload) {
 function stopCountLabel(n) {
   const map = {
     2: "兩",
+    3: "三",
     4: "四",
     5: "五",
     6: "六",
@@ -73,7 +74,7 @@ function renderArPage(route) {
   return `${arHead({ title, description, extra })}
 <body class="ar-page">
   ${siteHeader({ current: "/" })}
-  ${tonggenCrumbs(route, "現場 AR 導覽試樣")}
+  ${seriesCrumbs(route, "現場 AR 導覽試樣")}
   <main id="main" class="ar-landing" data-ar-landing>
     <section class="ar-hero">
       <div class="wrap">
@@ -85,7 +86,7 @@ function renderArPage(route) {
 
         <ol class="ar-how">
           <li><strong>出發前載入。</strong>用較穩定的網絡把本頁、程式庫、導覽卡和疊圖一次下載好，到了現場即使網絡不穩也可以開。</li>
-          <li><strong>帶上導覽卡。</strong>可列印，或在另一部裝置顯示。每一張卡對應一個參訪點；標了選項一、選項二或選項三的，由學校選一，不會當成全部都去。</li>
+          <li><strong>帶上導覽卡。</strong>可列印，或在另一部裝置顯示。每一張卡對應一個參訪點；${isShenzhenRoute(route) ? "" : "標了選項一、選項二或選項三的，由學校選一，不會當成全部都去。"}</li>
           <li><strong>到了現場再開鏡頭。</strong>瀏覽器會問你是否允許使用鏡頭。我們只用鏡頭對準導覽卡，不會拍照存檔。</li>
         </ol>
 
@@ -107,7 +108,7 @@ function renderArPage(route) {
         <p class="kicker">本線路${escapeHtml(countWord)}張導覽卡</p>
         <h2>對準哪一張，就引導哪一站。</h2>
         <ul class="ar-stop-list">${stopList}</ul>
-        <p class="ar-footnote">標有選項一／選項二／選項三的參訪點，由學校從該組選一，不會當成全部都去。</p>
+        ${!isShenzhenRoute(route) ? `<p class="ar-footnote">標有選項一／選項二／選項三的參訪點，由學校從該組選一，不會當成全部都去。</p>` : ""}
       </div>
     </section>
   </main>
@@ -205,7 +206,7 @@ function renderArCardsPage(route) {
   return `${arHead({ title, description })}
 <body class="ar-page ar-cards-page">
   ${siteHeader({ current: "/" })}
-  ${tonggenCrumbs(route, "AR 導覽卡")}
+  ${seriesCrumbs(route, "AR 導覽卡")}
   <main id="main">
     <section class="ar-hero compact">
       <div class="wrap">
@@ -213,7 +214,7 @@ function renderArCardsPage(route) {
         <p class="route-code-badge">${escapeHtml(code)}</p>
         <p class="game-kicker">導覽卡</p>
         <h1>把卡片帶到現場，或顯示在另一個螢幕上。</h1>
-        <p class="lede ar-lede">可列印，也可在第二部電話或平板電腦打開本頁。用已載入的電話鏡頭對準卡片，就會疊上該站的現場引導。標了選項一、選項二或選項三的，由學校選一，不會當成全部都去。</p>
+        <p class="lede ar-lede">可列印，也可在第二部電話或平板電腦打開本頁。用已載入的電話鏡頭對準卡片，就會疊上該站的現場引導。${isShenzhenRoute(route) ? "" : "標了選項一、選項二或選項三的，由學校選一，不會當成全部都去。"}</p>
         <p class="ar-print-actions no-print"><button type="button" class="btn ar-btn" id="ar-print">列印導覽卡</button> <a class="btn ghost ar-btn" href="${escapeHtml(arPath)}">返回 AR 導覽</a></p>
       </div>
     </section>

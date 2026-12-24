@@ -4,7 +4,7 @@ const { fieldGuideForTask, ROUTE_FIELD_GUIDES } = require("./route-field-guides"
 const { curriculumLinksForRoute } = require("./route-curriculum-data");
 
 const { mediaForTask } = require("./route-media-data");
-const { SERIES, TONGGEN_SLUG, HK_FIELDWORK_SLUG, tonggenRoutePath } = require("./series-data");
+const { SERIES, TONGGEN_SLUG, HK_FIELDWORK_SLUG, SHENZHEN_SLUG, tonggenRoutePath } = require("./series-data");
 
 function escapeHtml(value) {
   return String(value ?? "")
@@ -61,6 +61,31 @@ function siteHeader({ current } = {}) {
       </details>
     </div>
   </header>`;
+}
+
+
+const SHENZHEN_PROGRAMME_LINE = "「薪火相傳」平台系列：深圳經濟與歷史文化探索之旅 (2026/27)";
+
+function isShenzhenRoute(route) {
+  return Boolean(route && route.seriesSlug === SHENZHEN_SLUG);
+}
+
+function seriesCrumbs(route, currentLabel) {
+  if (!isShenzhenRoute(route)) return tonggenCrumbs(route, currentLabel);
+  const series = SERIES[SHENZHEN_SLUG];
+  const items = [
+    { href: "/", label: "主頁" },
+    { href: series.path, label: series.name },
+  ];
+  if (route) items.push({ href: route.path, label: route.place + " " + route.code });
+  if (currentLabel) items.push({ label: currentLabel });
+  return breadcrumbs(items);
+}
+
+function programmeLine(route) {
+  return isShenzhenRoute(route)
+    ? SHENZHEN_PROGRAMME_LINE
+    : "同根同心─香港初中及高小學生內地交流計劃";
 }
 
 function breadcrumbs(items) {
@@ -125,7 +150,7 @@ function objectivesList(route) {
 
 function routeMeta(route) {
   return `
-    <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
+    <p class="programme-name">${escapeHtml(programmeLine(route))}</p>
     <p class="route-kicker">交流線路入口</p>
     <p class="route-code-badge">${escapeHtml(route.code)}</p>
     <h1>${escapeHtml(route.title)}</h1>
@@ -383,7 +408,7 @@ function renderRouteEntrance(route) {
   return `${siteHead({ title, description })}
 <body>
   ${siteHeader({ current: "/" })}
-  ${tonggenCrumbs(route)}
+  ${seriesCrumbs(route)}
   <main id="main">
     <section class="route-hero">
       <div class="wrap route-hero-grid">
@@ -392,7 +417,7 @@ function renderRouteEntrance(route) {
           <p class="lede">這是本線路的專屬入口。無需輸入共用隊伍代碼，即可進入本線路的任務學習區。</p>
           <div class="hero-actions">
             <a class="btn" href="${escapeHtml(route.learnPath)}">進入本線路任務學習 <span aria-hidden="true">→</span></a>
-            <a class="link-plain" href="${escapeHtml(SERIES[TONGGEN_SLUG].path)}">返回同根同心線路目錄</a>
+            <a class="link-plain" href="${escapeHtml(isShenzhenRoute(route) ? SERIES[SHENZHEN_SLUG].path : SERIES[TONGGEN_SLUG].path)}">返回${isShenzhenRoute(route) ? "本系列" : "同根同心"}線路目錄</a>
           </div>
         </div>
         <aside class="route-objectives card">
@@ -457,7 +482,7 @@ function renderRouteLearn(route) {
   return `${siteHead({ title, description })}
 <body>
   ${siteHeader({ current: "/" })}
-  ${tonggenCrumbs(route, "任務學習")}
+  ${seriesCrumbs(route, "任務學習")}
   <main id="main">
     <section class="route-hero compact">
       <div class="wrap">
@@ -465,7 +490,7 @@ function renderRouteLearn(route) {
         <p class="route-code-badge">${escapeHtml(route.code)}</p>
         <h1>${escapeHtml(route.title)}</h1>
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
-        <p class="programme-name">同根同心─香港初中及高小學生內地交流計劃</p>
+        <p class="programme-name">${escapeHtml(programmeLine(route))}</p>
         ${renderRouteEntryActions(route)}
         ${renderLearnDirectory(route)}
       </div>
@@ -505,7 +530,21 @@ function renderRouteLearn(route) {
       </div>
     </section>
 
-    <section class="section" id="method">
+    ${isShenzhenRoute(route) ? `<section class="section" id="method">
+      <div class="wrap">
+        <div class="method-banner">
+          <p class="kicker">可沿用的任務式學習方法</p>
+          <h2>按本行程領取角色，再用工具在現場完成發現。</h2>
+          <p class="lede" style="max-width:58ch">上方是本行程的專屬現場任務。以下角色卡按本行程的參訪點與建議學習重點編成，方便隊伍分工觀察。</p>
+        </div>
+        <div class="steps">
+          <article class="step"><div class="step-num">01</div><h3>領取角色</h3><p>每個人都是隊上的專家</p></article>
+          <article class="step"><div class="step-num">02</div><h3>帶上工具</h3><p>把觀察變成看得見的發現</p></article>
+          <article class="step"><div class="step-num">03</div><h3>現場探索</h3><p>在真實地方解開任務</p></article>
+          <article class="step"><div class="step-num">04</div><h3>分享發現</h3><p>和隊友說說各自的線索</p></article>
+        </div>
+      </div>
+    </section>` : `<section class="section" id="method">
       <div class="wrap">
         <div class="method-banner">
           <p class="kicker">可沿用的任務式學習方法</p>
@@ -519,7 +558,7 @@ function renderRouteLearn(route) {
           <article class="step"><div class="step-num">04</div><h3>分享發現</h3><p>讓線索成為大家的故事</p></article>
         </div>
       </div>
-    </section>
+    </section>`}
 
     <section class="section tight" id="roles">
       <div class="wrap">
@@ -536,7 +575,7 @@ function renderRouteLearn(route) {
             <img src="/img/routes/header-roles.jpg" alt="同學按角色分工觀察">
           </figure>
         </div>
-        <p class="section-copy" style="max-width:62ch;margin:0 0 8px">以下角色卡按本線路的參訪點與建議學習重點編成。分組後抽一張角色卡，按你的任務在現場觀察與記錄。若行程註明由學校選一，角色卡會以選項方式列出，不會當成全部都去。</p>
+        <p class="section-copy" style="max-width:62ch;margin:0 0 8px">以下角色卡按本線路的參訪點與建議學習重點編成。${isShenzhenRoute(route) ? "分組後抽一張角色卡，按你的任務在現場觀察。" : "分組後抽一張角色卡，按你的任務在現場觀察與記錄。"}若行程註明由學校選一，角色卡會以選項方式列出，不會當成全部都去。</p>
       </div>
       <div class="wrap roles-layout">
         <div class="role-list" role="tablist" aria-label="角色卡" id="role-tabs"></div>
@@ -551,8 +590,8 @@ function renderRouteLearn(route) {
             <p class="section-index"><span class="index-ring">03</span> The field kit</p>
             <p class="kicker" style="margin-top:28px">簡單、實在，交到學生手上就能出發。</p>
             <h2>把好奇心，<br>裝進任務包。</h2>
-            <p class="lede">不用螢幕，也能留下真實觀察。每件工具都有一個用處，每個用處都連著一個學習任務。</p>
-${oneDay ? "" : `            <p style="margin-top:16px"><a class="link-plain" href="#forum">白天的發現，晚上繼續 <span aria-hidden="true">↓</span></a></p>
+            <p class="lede">${isShenzhenRoute(route) ? "不用螢幕，也能細心觀察現場。" : "不用螢幕，也能留下真實觀察。"}每件工具都有一個用處，每個用處都連著一個學習任務。</p>
+${oneDay || isShenzhenRoute(route) ? "" : `            <p style="margin-top:16px"><a class="link-plain" href="#forum">白天的發現，晚上繼續 <span aria-hidden="true">↓</span></a></p>
 `}          </div>
           <figure class="kit-art">
             <img src="/img/toolkit.svg" alt="捲尺、色卡、放大鏡與速寫板放在桌上">
@@ -569,7 +608,7 @@ ${oneDay ? "" : `            <p style="margin-top:16px"><a class="link-plain" hr
       </div>
     </section>
 
-${oneDay ? "" : `    <section class="section paper-deep" id="forum">
+${oneDay || isShenzhenRoute(route) ? "" : `    <section class="section paper-deep" id="forum">
       <div class="wrap">
         <div class="section-head">
           <p class="section-index"><span class="index-ring">04</span> The evening forum</p>
@@ -608,7 +647,6 @@ ${oneDay ? "" : `    <section class="section paper-deep" id="forum">
         </div>
       </div>
     </section>
-
 `}    <section class="closing">
       <div class="wrap">
         <p class="kicker">需要記下本隊成果時</p>
@@ -687,6 +725,83 @@ function fillHomepageRouteGrid(html, routes) {
 }
 
 
+function renderShenzhenSeries(routes) {
+  const series = SERIES[SHENZHEN_SLUG];
+  const title = series.name + "｜百利國際文化交流中心 - 遊學小任務";
+  const description = series.name + "的系列頁。進入行程後，可使用任務學習、現場任務遊戲和現場 AR 導覽。";
+  const cards = (routes || [])
+    .map((route) => `<a class="route-card" href="${escapeHtml(route.path)}">
+          <span class="route-card-code">${escapeHtml(route.code)}</span>
+          <strong>${escapeHtml(route.title)}</strong>
+          <span class="route-card-meta">${escapeHtml(route.badge)}</span>
+          <span class="route-card-audience">對象：${escapeHtml(route.audience)}</span>
+          <span class="route-card-go">進入本行程 <span aria-hidden="true">→</span></span>
+        </a>`)
+    .join("\n");
+  const first = (routes || [])[0];
+  const objectives = first ? objectivesList(first) : "";
+  return `${siteHead({ title, description })}
+<body>
+  ${siteHeader({ current: "/" })}
+  ${breadcrumbs([{ href: "/", label: "主頁" }, { label: series.name }])}
+  <main id="main">
+    <section class="hero series-hero">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="programme-name">${escapeHtml(SHENZHEN_PROGRAMME_LINE)}</p>
+          <p class="eyebrow"><span class="dot"></span> Shenzhen study tour <span style="flex:1;height:1px;background:var(--line);max-width:64px"></span></p>
+          <h1>${escapeHtml(series.name)}</h1>
+          <p class="lede">這是「${escapeHtml(series.name)}」的系列頁，與同根同心內地交流計劃分開。進入行程後，可使用任務學習、現場任務遊戲和現場 AR 導覽。不必輸入共用隊伍代碼。</p>
+          <div class="hero-actions">
+            <a class="btn" href="#routes">查看行程 <span aria-hidden="true">→</span></a>
+            <a class="link-plain" href="/">返回遊學系列 <span aria-hidden="true">←</span></a>
+          </div>
+          <p class="note-star">不用手機 App，讓五感帶路。</p>
+        </div>
+        <div class="hero-art">
+          <span class="motif motif-lens" aria-hidden="true"></span>
+          <span class="motif motif-board" aria-hidden="true"></span>
+          <span class="sunburst" aria-hidden="true" title=""></span>
+          <div class="frame"><img src="/img/routes/sze-nantou-city.svg" alt="南頭古城線稿插圖" width="800" height="600"></div>
+          <p class="art-caption">每一步，都有新發現</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section routes-dir paper-deep" id="routes">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="section-index"><span class="index-ring">00</span> Itinerary</p>
+          <p class="aside">一日行程，三個參訪點</p>
+        </div>
+        <div class="section-head">
+          <div>
+            <p class="kicker">先選行程，再開始任務。</p>
+            <h2>一個一日行程，<br><span class="mark">一個專屬入口</span>。</h2>
+          </div>
+        </div>
+        <ul class="series-facts" style="margin:0 0 22px;max-width:48rem">
+          <li><span>計劃</span><strong>「薪火相傳」平台系列</strong></li>
+          <li><span>地點</span><strong>深圳</strong></li>
+          <li><span>行程日數</span><strong>1天</strong></li>
+          <li><span>對象</span><strong>小四至中三</strong></li>
+          <li><span>參訪點</span><strong>三趟快車博物館、南頭古城、大型書店</strong></li>
+        </ul>
+        <div class="route-grid" id="route-grid">
+${cards}
+        </div>
+        ${objectives ? `<div class="route-objectives card" style="margin-top:28px">
+          <p class="kicker">學習目標</p>
+          ${objectives}
+        </div>` : ""}
+      </div>
+    </section>
+  </main>
+  ${siteFooter()}
+</body>
+</html>`;
+}
+
 function renderHongKongSeries() {
   const series = SERIES[HK_FIELDWORK_SLUG];
   const title = "香港本地考察｜百利國際文化交流中心 - 遊學小任務";
@@ -730,4 +845,8 @@ module.exports = {
   renderRouteLearn,
   renderRouteMissing,
   renderHongKongSeries,
+  renderShenzhenSeries,
+  seriesCrumbs,
+  programmeLine,
+  isShenzhenRoute,
 };

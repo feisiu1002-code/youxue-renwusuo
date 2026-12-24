@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const { openDatabase, DB_PATH } = require("./db");
 const { hashPassword } = require("./auth");
-const { EXCHANGE_ROUTES } = require("./routes-data");
+const { EXCHANGE_ROUTES, SHENZHEN_ROUTES } = require("./routes-data");
 const { ROUTE_LEARNING_TASKS } = require("./route-tasks-data");
 const { ROUTE_ROLE_CARDS } = require("./route-roles-data");
 const { techElementForTask, techElementForRole } = require("./route-tech-data");
@@ -372,7 +372,7 @@ function seedExchangeRoutes(db) {
     )
     ON CONFLICT(code) DO NOTHING
   `);
-  for (const [index, route] of EXCHANGE_ROUTES.entries()) {
+  for (const [index, route] of [...EXCHANGE_ROUTES, ...SHENZHEN_ROUTES].entries()) {
     insertMissing.run({
       code: route.code,
       title: route.title,

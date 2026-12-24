@@ -4,9 +4,9 @@ const express = require("express");
 const { openDatabase } = require("./db");
 const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia } = require("./seed");
 const { hashPassword, verifyPassword, createToken, parseCookies } = require("./auth");
-const { normalizeRouteCode, publicRoute } = require("./routes-data");
-const { isOneDayRoute, renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries } = require("./public-pages");
-const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
+const { normalizeRouteCode, publicRoute, seriesSlugForCode } = require("./routes-data");
+const { isOneDayRoute, renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries, renderShenzhenSeries } = require("./public-pages");
+const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SHENZHEN_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
 const { renderArPage, renderArCardsPage } = require("./ar-pages");
 const { hasArTargets } = require("./ar-targets");
@@ -289,11 +289,20 @@ app.get("/api/demo-info", (_req, res) => {
   });
 });
 
-function listPublicRoutes() {
+function listAllRoutes() {
   return db
     .prepare("SELECT * FROM exchange_routes ORDER BY sort_order, code")
     .all()
     .map(publicRoute);
+}
+
+// 同根同心的 13 條線路；其他遊學系列（例如深圳經濟與歷史文化探索之旅）不列入。
+function listPublicRoutes() {
+  return listAllRoutes().filter((route) => route.seriesSlug === TONGGEN_SLUG);
+}
+
+function listShenzhenRoutes() {
+  return listAllRoutes().filter((route) => route.seriesSlug === SHENZHEN_SLUG);
 }
 
 function listPublicRoutesForCatalog() {
@@ -721,7 +730,7 @@ app.get("/api/admin/home", requireAuth("admin"), (req, res) => {
     module: bundle,
     groups,
     submissions,
-    routes: listPublicRoutes().map((route) => ({
+    routes: listAllRoutes().map((route) => ({
       ...route,
       tasks: loadRouteTasks(route.code),
       roles: loadRouteRoles(route.code),
@@ -1461,11 +1470,13 @@ function redirectLegacyRoute(req, res, suffix = "") {
     res.redirect(301, SERIES[TONGGEN_SLUG].path);
     return;
   }
-  res.redirect(301, tonggenRoutePath(code, suffix));
+  const target = findRouteByCode(code);
+  res.redirect(301, target ? target.path + suffix : tonggenRoutePath(code, suffix));
 }
 
-function sendRoutePage(req, res, mode) {
-  const route = findRouteByCode(req.params.code);
+function sendRoutePage(req, res, mode, seriesSlug = TONGGEN_SLUG) {
+  const found = findRouteByCode(req.params.code);
+  const route = found && found.seriesSlug === seriesSlug ? found : null;
   if (!route) {
     res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
     return;
@@ -1474,8 +1485,10 @@ function sendRoutePage(req, res, mode) {
   res.type("html").send(html);
 }
 
-function sendGamePage(req, res) {
-  const route = findRouteByCode(req.params.code);
+function sendGamePage(req, res, seriesSlug) {
+  if (typeof seriesSlug !== "string") seriesSlug = TONGGEN_SLUG;
+  const found = findRouteByCode(req.params.code);
+  const route = found && found.seriesSlug === seriesSlug ? found : null;
   const html = route ? renderGamePage(route) : null;
   if (!html) {
     res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
@@ -1484,8 +1497,12 @@ function sendGamePage(req, res) {
   res.type("html").send(html);
 }
 
-function sendAr(req, res, mode) {
+function sendAr(req, res, mode, seriesSlug = TONGGEN_SLUG) {
   const code = normalizeRouteCode(req.params.code);
+  if (seriesSlugForCode(code) !== seriesSlug) {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
   if (!hasArTargets(code)) {
     res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
     return;
@@ -1522,6 +1539,26 @@ app.get([`/series/${TONGGEN_SLUG}/routes/:code/ar`, `/series/${TONGGEN_SLUG}/rou
 });
 app.get([`/series/${TONGGEN_SLUG}/routes/:code`, `/series/${TONGGEN_SLUG}/routes/:code/`], (req, res) =>
   sendRoutePage(req, res, "entrance")
+);
+
+
+app.get(["/series/" + SHENZHEN_SLUG, "/series/" + SHENZHEN_SLUG + "/"], (_req, res) => {
+  res.type("html").send(renderShenzhenSeries(listShenzhenRoutes()));
+});
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/learn", "/series/" + SHENZHEN_SLUG + "/routes/:code/learn/"], (req, res) =>
+  sendRoutePage(req, res, "learn", SHENZHEN_SLUG)
+);
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/game", "/series/" + SHENZHEN_SLUG + "/routes/:code/game/"], (req, res) =>
+  sendGamePage(req, res, SHENZHEN_SLUG)
+);
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/ar/cards", "/series/" + SHENZHEN_SLUG + "/routes/:code/ar/cards/"], (req, res) => {
+  sendAr(req, res, "cards", SHENZHEN_SLUG);
+});
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/ar", "/series/" + SHENZHEN_SLUG + "/routes/:code/ar/"], (req, res) => {
+  sendAr(req, res, "tour", SHENZHEN_SLUG);
+});
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code", "/series/" + SHENZHEN_SLUG + "/routes/:code/"], (req, res) =>
+  sendRoutePage(req, res, "entrance", SHENZHEN_SLUG)
 );
 
 app.get(["/routes", "/routes/"], (_req, res) => {

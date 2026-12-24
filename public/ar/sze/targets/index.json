@@ -1,0 +1,23 @@
+[
+  {
+    "id": "three-express-museum",
+    "file": "three-express-museum.png",
+    "visitPoint": "三趟快車博物館",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "nantou-ancient-city",
+    "file": "nantou-ancient-city.png",
+    "visitPoint": "南頭古城*",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "large-bookstore",
+    "file": "large-bookstore.png",
+    "visitPoint": "大型書店",
+    "option": "",
+    "no": "03"
+  }
+]

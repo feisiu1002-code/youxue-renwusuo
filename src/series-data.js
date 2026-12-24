@@ -2,6 +2,7 @@
 
 const TONGGEN_SLUG = "tonggen-xintong";
 const HK_FIELDWORK_SLUG = "hong-kong-fieldwork";
+const SHENZHEN_SLUG = "shenzhen-economy-history";
 
 const SERIES = {
   [TONGGEN_SLUG]: {
@@ -12,6 +13,15 @@ const SERIES = {
     path: `/series/${TONGGEN_SLUG}`,
     studentOpen: true,
     teacherResourceNote: "各線路的角色卡、現場任務與課程扣連在該線路的任務學習頁。",
+  },
+  [SHENZHEN_SLUG]: {
+    slug: SHENZHEN_SLUG,
+    shortName: "深圳經濟與歷史文化探索之旅",
+    name: "深圳經濟與歷史文化探索之旅 (2026/27)",
+    programme: "「薪火相傳」平台系列",
+    theme: "中小學生主題式內地交流計劃",
+    path: "/series/" + SHENZHEN_SLUG,
+    studentOpen: true,
   },
   [HK_FIELDWORK_SLUG]: {
     slug: HK_FIELDWORK_SLUG,
@@ -34,6 +44,11 @@ function tonggenRoutePath(code, suffix = "") {
   return `/series/${TONGGEN_SLUG}/routes/${safe}${suffix}`;
 }
 
+function shenzhenRoutePath(code, suffix = "") {
+  const safe = String(code || "").trim();
+  return "/series/" + SHENZHEN_SLUG + "/routes/" + safe + suffix;
+}
+
 function legacyRoutePath(code, suffix = "") {
   const safe = String(code || "").trim();
   return `/routes/${safe}${suffix}`;
@@ -42,8 +57,10 @@ function legacyRoutePath(code, suffix = "") {
 module.exports = {
   TONGGEN_SLUG,
   HK_FIELDWORK_SLUG,
+  SHENZHEN_SLUG,
   SERIES,
   seriesPath,
   tonggenRoutePath,
+  shenzhenRoutePath,
   legacyRoutePath,
 };
