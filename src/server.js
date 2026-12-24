@@ -8,7 +8,8 @@ const { normalizeRouteCode, publicRoute } = require("./routes-data");
 const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries } = require("./public-pages");
 const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
-const { renderN1ArPage, renderN1ArCardsPage } = require("./n1-ar-pages");
+const { renderArPage, renderArCardsPage } = require("./ar-pages");
+const { hasArTargets } = require("./ar-targets");
 
 const PORT = Number(process.env.PORT || 3050);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -45,11 +46,11 @@ const app = express();
 app.disable("x-powered-by");
 app.use(express.json({ limit: "1mb" }));
 app.get(["/", "/index.html"], (req, res) => sendHomepage(req, res));
-app.get("/n1-ar-sw.js", (_req, res) => {
+app.get(["/ar-sw.js", "/n1-ar-sw.js"], (_req, res) => {
   res.set("Service-Worker-Allowed", "/");
   res.set("Cache-Control", "no-cache");
   res.type("application/javascript");
-  res.sendFile(path.join(PUBLIC_DIR, "n1-ar-sw.js"));
+  res.sendFile(path.join(PUBLIC_DIR, "ar-sw.js"));
 });
 app.use(express.static(PUBLIC_DIR, { index: false, redirect: false }));
 
@@ -1476,15 +1477,20 @@ function sendGamePage(req, res) {
   res.type("html").send(html);
 }
 
-function sendN1Ar(req, res, mode) {
-  const route = findRouteByCode("N1");
-  if (!route) {
-    res.status(404).type("html").send(renderRouteMissing("N1", listPublicRoutes()));
+function sendAr(req, res, mode) {
+  const code = normalizeRouteCode(req.params.code);
+  if (!hasArTargets(code)) {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
     return;
   }
-  const html = mode === "cards" ? renderN1ArCardsPage(route) : renderN1ArPage(route);
+  const route = findRouteByCode(code);
+  if (!route) {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  const html = mode === "cards" ? renderArCardsPage(route) : renderArPage(route);
   if (!html) {
-    res.status(404).type("html").send(renderRouteMissing("N1", listPublicRoutes()));
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
     return;
   }
   res.type("html").send(html);
@@ -1502,18 +1508,10 @@ app.get([`/series/${TONGGEN_SLUG}/routes/:code/learn`, `/series/${TONGGEN_SLUG}/
 );
 app.get([`/series/${TONGGEN_SLUG}/routes/:code/game`, `/series/${TONGGEN_SLUG}/routes/:code/game/`], sendGamePage);
 app.get([`/series/${TONGGEN_SLUG}/routes/:code/ar/cards`, `/series/${TONGGEN_SLUG}/routes/:code/ar/cards/`], (req, res) => {
-  if (normalizeRouteCode(req.params.code) !== "N1") {
-    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
-    return;
-  }
-  sendN1Ar(req, res, "cards");
+  sendAr(req, res, "cards");
 });
 app.get([`/series/${TONGGEN_SLUG}/routes/:code/ar`, `/series/${TONGGEN_SLUG}/routes/:code/ar/`], (req, res) => {
-  if (normalizeRouteCode(req.params.code) !== "N1") {
-    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
-    return;
-  }
-  sendN1Ar(req, res, "tour");
+  sendAr(req, res, "tour");
 });
 app.get([`/series/${TONGGEN_SLUG}/routes/:code`, `/series/${TONGGEN_SLUG}/routes/:code/`], (req, res) =>
   sendRoutePage(req, res, "entrance")

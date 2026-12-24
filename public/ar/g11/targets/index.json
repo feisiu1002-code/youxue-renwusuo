@@ -1,0 +1,30 @@
+[
+  {
+    "id": "dafen-art-museum",
+    "file": "dafen-art-museum.png",
+    "visitPoint": "大芬美術館",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "dafen-oil-painting-village",
+    "file": "dafen-oil-painting-village.png",
+    "visitPoint": "大芬油畫村",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "ocact-planning",
+    "file": "ocact-planning.png",
+    "visitPoint": "深圳當代藝術館與城市規劃館*",
+    "option": "選項一",
+    "no": "03"
+  },
+  {
+    "id": "guan-shanyue-museum",
+    "file": "guan-shanyue-museum.png",
+    "visitPoint": "關山月美術館",
+    "option": "選項二",
+    "no": "04"
+  }
+]

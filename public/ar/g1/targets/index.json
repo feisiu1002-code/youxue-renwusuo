@@ -1,0 +1,44 @@
+[
+  {
+    "id": "sustainable-enterprise",
+    "file": "sustainable-enterprise.png",
+    "visitPoint": "可持續發展企業（如垃圾焚燒發電廠或太陽能技術應用企業等）",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "haizhu-wetland",
+    "file": "haizhu-wetland.png",
+    "visitPoint": "廣州市海珠濕地公園#",
+    "option": "選項一",
+    "no": "02"
+  },
+  {
+    "id": "other-guangzhou-wetland",
+    "file": "other-guangzhou-wetland.png",
+    "visitPoint": "其他位於廣州的濕地公園#",
+    "option": "選項二",
+    "no": "03"
+  },
+  {
+    "id": "local-primary-school",
+    "file": "local-primary-school.png",
+    "visitPoint": "當地一間小學",
+    "option": "選項一",
+    "no": "04"
+  },
+  {
+    "id": "yunxi-botanical",
+    "file": "yunxi-botanical.png",
+    "visitPoint": "雲溪植物園",
+    "option": "選項二",
+    "no": "05"
+  },
+  {
+    "id": "organic-farm",
+    "file": "organic-farm.png",
+    "visitPoint": "有機種植農場（如東升有機農場）／農業企業",
+    "option": "",
+    "no": "06"
+  }
+]

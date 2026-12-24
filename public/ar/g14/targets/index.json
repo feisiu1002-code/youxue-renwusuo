@@ -1,0 +1,51 @@
+[
+  {
+    "id": "yangyuan-tiansheng",
+    "file": "yangyuan-tiansheng.png",
+    "visitPoint": "陽元山及天生橋#（全程需步行約2小時）",
+    "option": "選項一",
+    "no": "01"
+  },
+  {
+    "id": "wumazhai-agritech",
+    "file": "wumazhai-agritech.png",
+    "visitPoint": "韶關市五馬寨農業科技推廣中心",
+    "option": "選項二",
+    "no": "02"
+  },
+  {
+    "id": "wolonggang-forest",
+    "file": "wolonggang-forest.png",
+    "visitPoint": "臥龍崗原始森林景區#（全程需步行約2.5小時）",
+    "option": "",
+    "no": "03"
+  },
+  {
+    "id": "geology-museum",
+    "file": "geology-museum.png",
+    "visitPoint": "地質博物館",
+    "option": "",
+    "no": "04"
+  },
+  {
+    "id": "local-secondary",
+    "file": "local-secondary.png",
+    "visitPoint": "當地一間中學",
+    "option": "選項一",
+    "no": "05"
+  },
+  {
+    "id": "eco-institute",
+    "file": "eco-institute.png",
+    "visitPoint": "生態保育機構／企業（如南嶺生態系統與生物多樣性研究院（韶關）、粵北生態環境研究院或生態循環工廠等）",
+    "option": "選項二",
+    "no": "06"
+  },
+  {
+    "id": "jinshiyan",
+    "file": "jinshiyan.png",
+    "visitPoint": "錦石岩（全程需步行約2小時）",
+    "option": "",
+    "no": "07"
+  }
+]

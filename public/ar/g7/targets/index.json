@@ -1,0 +1,44 @@
+[
+  {
+    "id": "whampoa-military-academy",
+    "file": "whampoa-military-academy.png",
+    "visitPoint": "黃埔軍校舊址*",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "xinhai-revolution-museum",
+    "file": "xinhai-revolution-museum.png",
+    "visitPoint": "辛亥革命紀念館*",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "sun-yat-sen-marshal-mansion",
+    "file": "sun-yat-sen-marshal-mansion.png",
+    "visitPoint": "孫中山大元帥府紀念館*",
+    "option": "",
+    "no": "03"
+  },
+  {
+    "id": "sun-yat-sen-memorial-hall",
+    "file": "sun-yat-sen-memorial-hall.png",
+    "visitPoint": "中山紀念堂*",
+    "option": "",
+    "no": "04"
+  },
+  {
+    "id": "yellow-flower-mound",
+    "file": "yellow-flower-mound.png",
+    "visitPoint": "黃花崗七十二烈士陵園*",
+    "option": "選項一",
+    "no": "05"
+  },
+  {
+    "id": "guangzhou-cultural-centre",
+    "file": "guangzhou-cultural-centre.png",
+    "visitPoint": "廣州市文化館",
+    "option": "選項二",
+    "no": "06"
+  }
+]

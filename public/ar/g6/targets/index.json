@@ -1,0 +1,44 @@
+[
+  {
+    "id": "whampoa-ancient-port",
+    "file": "whampoa-ancient-port.png",
+    "visitPoint": "黃埔古港、黃埔及歷史陳列館",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "thirteen-hongs-museum",
+    "file": "thirteen-hongs-museum.png",
+    "visitPoint": "廣州十三行博物館",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "nanyue-king-museum",
+    "file": "nanyue-king-museum.png",
+    "visitPoint": "南越王博物院",
+    "option": "選項一",
+    "no": "03"
+  },
+  {
+    "id": "nanhan-tombs-museum",
+    "file": "nanhan-tombs-museum.png",
+    "visitPoint": "南漢二陵博物館",
+    "option": "選項二",
+    "no": "04"
+  },
+  {
+    "id": "xianxian-mosque",
+    "file": "xianxian-mosque.png",
+    "visitPoint": "先賢寺",
+    "option": "選項一",
+    "no": "05"
+  },
+  {
+    "id": "huaisheng-mosque",
+    "file": "huaisheng-mosque.png",
+    "visitPoint": "懷聖寺",
+    "option": "選項二",
+    "no": "06"
+  }
+]

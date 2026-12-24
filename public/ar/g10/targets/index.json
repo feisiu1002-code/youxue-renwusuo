@@ -1,0 +1,44 @@
+[
+  {
+    "id": "weiyuan-fort",
+    "file": "weiyuan-fort.png",
+    "visitPoint": "威遠炮台*",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "lin-zexu-memorial",
+    "file": "lin-zexu-memorial.png",
+    "visitPoint": "虎門林則徐紀念館*及銷煙池",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "naval-battle-museum",
+    "file": "naval-battle-museum.png",
+    "visitPoint": "海戰博物館",
+    "option": "選項一",
+    "no": "03"
+  },
+  {
+    "id": "local-school",
+    "file": "local-school.png",
+    "visitPoint": "當地一間小學／中學",
+    "option": "選項二",
+    "no": "04"
+  },
+  {
+    "id": "zhan-garden",
+    "file": "zhan-garden.png",
+    "visitPoint": "詹園",
+    "option": "選項三",
+    "no": "05"
+  },
+  {
+    "id": "cuiheng-sun-yat-sen",
+    "file": "cuiheng-sun-yat-sen.png",
+    "visitPoint": "中山故居紀念館（翠亨村）*",
+    "option": "",
+    "no": "06"
+  }
+]

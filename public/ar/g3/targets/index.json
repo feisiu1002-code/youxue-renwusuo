@@ -1,0 +1,16 @@
+[
+  {
+    "id": "dapeng-geology-museum",
+    "file": "dapeng-geology-museum.png",
+    "visitPoint": "大鵬半島國家地質公園博物館#",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "dapeng-ancient-city",
+    "file": "dapeng-ancient-city.png",
+    "visitPoint": "大鵬古城及大鵬古城博物館",
+    "option": "",
+    "no": "02"
+  }
+]

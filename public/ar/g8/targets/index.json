@@ -1,0 +1,65 @@
+[
+  {
+    "id": "sun-yat-sen-memorial-hall",
+    "file": "sun-yat-sen-memorial-hall.png",
+    "visitPoint": "中山紀念堂*",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "shamian",
+    "file": "shamian.png",
+    "visitPoint": "沙面建築群",
+    "option": "選項一",
+    "no": "02"
+  },
+  {
+    "id": "modern-history-museum",
+    "file": "modern-history-museum.png",
+    "visitPoint": "廣州近代史博物館*",
+    "option": "選項二",
+    "no": "03"
+  },
+  {
+    "id": "chen-clan-academy",
+    "file": "chen-clan-academy.png",
+    "visitPoint": "陳家祠",
+    "option": "",
+    "no": "04"
+  },
+  {
+    "id": "lingnan-impression",
+    "file": "lingnan-impression.png",
+    "visitPoint": "嶺南印象園",
+    "option": "選項一",
+    "no": "05"
+  },
+  {
+    "id": "chenghuang-temple",
+    "file": "chenghuang-temple.png",
+    "visitPoint": "城隍廟",
+    "option": "選項二",
+    "no": "06"
+  },
+  {
+    "id": "guangzhou-museum",
+    "file": "guangzhou-museum.png",
+    "visitPoint": "廣州博物館",
+    "option": "選項一",
+    "no": "07"
+  },
+  {
+    "id": "dafo-temple",
+    "file": "dafo-temple.png",
+    "visitPoint": "廣州大佛寺",
+    "option": "選項二",
+    "no": "08"
+  },
+  {
+    "id": "xiguan-mansion",
+    "file": "xiguan-mansion.png",
+    "visitPoint": "西關大屋",
+    "option": "選項三",
+    "no": "09"
+  }
+]

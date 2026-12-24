@@ -1,0 +1,37 @@
+[
+  {
+    "id": "yueju-art-museum",
+    "file": "yueju-art-museum.png",
+    "visitPoint": "粵劇藝術博物館（位於廣州市荔灣區新館）",
+    "option": "選項一",
+    "no": "01"
+  },
+  {
+    "id": "hung-sin-nui-centre",
+    "file": "hung-sin-nui-centre.png",
+    "visitPoint": "粵劇活動中心（紅線女藝術中心）",
+    "option": "選項二",
+    "no": "02"
+  },
+  {
+    "id": "guangdong-museum",
+    "file": "guangdong-museum.png",
+    "visitPoint": "廣東省博物館（新館）",
+    "option": "",
+    "no": "03"
+  },
+  {
+    "id": "shiwan-ceramics",
+    "file": "shiwan-ceramics.png",
+    "visitPoint": "南風古灶、廣東石灣陶瓷博物館及石灣公仔街",
+    "option": "",
+    "no": "04"
+  },
+  {
+    "id": "foshan-ancestral-temple",
+    "file": "foshan-ancestral-temple.png",
+    "visitPoint": "佛山祖廟",
+    "option": "",
+    "no": "05"
+  }
+]

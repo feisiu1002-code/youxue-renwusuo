@@ -1,6 +1,7 @@
 "use strict";
 
 const { tonggenRoutePath } = require("./series-data");
+const { hasArTargets } = require("./ar-targets");
 
 /**
  * Official exchange-route catalogue, copied from the company route pages.
@@ -216,7 +217,7 @@ function publicRoute(route) {
     path: tonggenRoutePath(code),
     learnPath: tonggenRoutePath(code, "/learn"),
     gamePath: tonggenRoutePath(code, "/game"),
-    arPath: code === "N1" ? tonggenRoutePath("N1", "/ar") : "",
+    arPath: hasArTargets(code) ? tonggenRoutePath(code, "/ar") : "",
   };
 }
 

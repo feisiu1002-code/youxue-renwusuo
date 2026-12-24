@@ -1,0 +1,58 @@
+[
+  {
+    "id": "danfu-courtyard",
+    "file": "danfu-courtyard.png",
+    "visitPoint": "澹浮院",
+    "option": "",
+    "no": "01"
+  },
+  {
+    "id": "chen-cihong-residence",
+    "file": "chen-cihong-residence.png",
+    "visitPoint": "陳慈黌故居",
+    "option": "",
+    "no": "02"
+  },
+  {
+    "id": "han-yu-temple",
+    "file": "han-yu-temple.png",
+    "visitPoint": "韓文公祠",
+    "option": "選項一",
+    "no": "03"
+  },
+  {
+    "id": "dawu-clay-museum",
+    "file": "dawu-clay-museum.png",
+    "visitPoint": "大吳泥塑博物館",
+    "option": "選項二",
+    "no": "04"
+  },
+  {
+    "id": "baishi-creative",
+    "file": "baishi-creative.png",
+    "visitPoint": "百師園創意館及陶瓷工作坊",
+    "option": "",
+    "no": "05"
+  },
+  {
+    "id": "guangji-bridge",
+    "file": "guangji-bridge.png",
+    "visitPoint": "廣濟橋",
+    "option": "",
+    "no": "06"
+  },
+  {
+    "id": "paifang-street",
+    "file": "paifang-street.png",
+    "visitPoint": "牌坊街及古城",
+    "option": "",
+    "no": "07"
+  },
+  {
+    "id": "local-school",
+    "file": "local-school.png",
+    "visitPoint": "當地一間小學／中學",
+    "option": "",
+    "no": "08"
+  }
+]
