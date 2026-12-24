@@ -27,7 +27,17 @@ function waitReady(port, tries = 40) {
 async function compileOne(browser, port, code) {
   const page = await browser.newPage();
   page.setDefaultTimeout(600000);
-  const url = "http://127.0.0.1:" + port + "/ar/compile.html?code=" + encodeURIComponent(code);
+  // 編譯頁只放喺 tools/，唔公開；測試時由 puppeteer 攔截同一個網址，回傳 tools/ar-compile.html。
+  const compileHtml = fs.readFileSync(path.join(__dirname, "ar-compile.html"), "utf8");
+  await page.setRequestInterception(true);
+  page.on("request", (req) => {
+    if (new URL(req.url()).pathname === "/tools-compile/ar-compile.html") {
+      req.respond({ status: 200, contentType: "text/html; charset=utf-8", body: compileHtml });
+    } else {
+      req.continue();
+    }
+  });
+  const url = "http://127.0.0.1:" + port + "/tools-compile/ar-compile.html?code=" + encodeURIComponent(code);
   console.log("compile", code, url);
   await page.goto(url, { waitUntil: "networkidle0", timeout: 120000 });
   await page.waitForFunction(
