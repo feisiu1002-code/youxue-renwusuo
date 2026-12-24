@@ -19,11 +19,9 @@
   --font: "Noto Sans TC", "PingFang TC", "PingFang HK", "Microsoft JhengHei", sans-serif;
   --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
   --font-index: Arial, "Noto Sans TC", sans-serif;
-  --width: 1120px;
-  --radius: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --shadow: 0 8px 24px rgba(16, 53, 47, 0.08);
+  --width: 1160px;
+  --radius: 0.65rem;
+  --shadow: 0 18px 40px rgba(37, 53, 46, 0.06);
 }
 
 * { box-sizing: border-box; }
@@ -33,9 +31,8 @@ body {
   font-family: var(--font);
   color: var(--ink);
   background: var(--paper);
-  line-height: 1.55;
+  line-height: 1.75;
   font-size: 16px;
-  font-weight: 400;
   min-height: 100vh;
 }
 img, svg { max-width: 100%; display: block; }
@@ -201,21 +198,16 @@ summary:focus-visible,
   font-size: 15px;
   margin: 0;
 }
-h1, h2, .serif {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.12;
-}
-h1 { font-size: clamp(40px, 5.2vw, 64px); margin: 0 0 20px; color: var(--moss-dark); }
-h2 { font-size: clamp(32px, 4vw, 48px); margin: 0 0 16px; color: var(--moss-dark); }
+h1, h2, .serif { font-family: var(--font-serif); font-weight: 700; letter-spacing: 0.01em; line-height: 1.25; }
+h1 { font-size: clamp(40px, 5vw, 56px); margin: 0 0 20px; color: var(--moss-dark); }
+h2 { font-size: clamp(32px, 4vw, 44px); margin: 0 0 16px; color: var(--moss-dark); }
 h2 .gold, h1 .gold, .title-gold { color: var(--sun); }
-h3 { font-size: 22px; margin: 0 0 8px; font-family: var(--font-serif); font-weight: 500; letter-spacing: -0.01em; }
-.lede { color: var(--ink-soft); margin: 0; max-width: 42ch; font-size: 17px; line-height: 1.55; }
+h3 { font-size: 22px; margin: 0 0 8px; font-family: var(--font-serif); }
+.lede { color: var(--ink-soft); margin: 0; max-width: 42ch; }
 
 /* Hero */
 .hero {
-  padding: 48px 0 96px;
+  padding: 36px 0 72px;
 }
 .hero-grid {
   display: grid;
@@ -304,7 +296,7 @@ h3 { font-size: 22px; margin: 0 0 8px; font-family: var(--font-serif); font-weig
 }
 
 /* Method */
-.section { padding: 96px 0; }
+.section { padding: 88px 0; }
 .section.tight { padding: 72px 0; }
 .paper-deep { background: var(--paper-deep); }
 .moss-block { background: var(--moss-dark); color: #f3eee3; }
@@ -517,7 +509,7 @@ h3 { font-size: 22px; margin: 0 0 8px; font-family: var(--font-serif); font-weig
 }
 
 /* Closing */
-.closing { text-align: center; padding: 96px 0 72px; position: relative; }
+.closing { text-align: center; padding: 96px 0; position: relative; }
 .you-are-here {
   position: absolute;
   right: 24px;

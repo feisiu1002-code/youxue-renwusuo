@@ -20,17 +20,10 @@
   --sun: #FFD34E;
   --blue-ink: #3A5A54;
   --series-tonggen: #1B6E5A;
-  /* Claude-like radius ladder mapped onto 百利 surfaces */
-  --radius: 8px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-  --radius-chunky: 12px;
+  --radius: 1.5rem;
+  --radius-chunky: 1.85rem;
   --radius-pill: 999px;
-  --shadow: 0 1px 0 rgba(16, 53, 47, 0.04);
-  --shadow-soft: 0 10px 28px rgba(16, 53, 47, 0.08);
-  --space-section: 96px;
-  --space-card: 32px;
+  --shadow: 0 16px 36px rgba(16, 53, 47, 0.14);
 }
 
 html, body {
@@ -38,38 +31,21 @@ html, body {
   color: var(--ink);
 }
 
-/* ---- Type (Claude editorial hierarchy + CJK-capable faces) ---- */
+/* ---- Type ---- */
 h1, h2, .serif {
-  font-family: var(--font-serif);
-  font-weight: 500; /* Claude display is 400; 500 keeps Traditional Chinese readable at size */
-  letter-spacing: -0.02em;
+  font-family: var(--font);
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.12;
   color: var(--ink);
 }
-h1 { font-size: clamp(40px, 5.4vw, 64px); margin: 0 0 22px; font-weight: 500; }
-h2 { font-size: clamp(30px, 3.8vw, 48px); margin: 0 0 16px; font-weight: 500; }
-h3 {
-  font-family: var(--font);
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  font-size: 22px;
-  line-height: 1.3;
-}
-.lede {
-  color: var(--ink-soft);
-  font-size: 17px;
-  max-width: 40ch;
-  line-height: 1.55;
-  font-weight: 400;
-}
-.kicker { color: var(--ink); font-weight: 500; letter-spacing: 0.06em; font-size: 13px; }
-.section-copy, .section-head .aside {
-  color: var(--ink-soft);
-  font-size: 16px;
-  line-height: 1.55;
-  max-width: 42ch;
-}
-.programme-name { color: var(--ink); font-weight: 500; }
+h1 { font-size: clamp(44px, 7vw, 78px); margin: 0 0 22px; }
+h2 { font-size: clamp(34px, 4.6vw, 56px); margin: 0 0 16px; }
+h3 { font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; }
+.lede { color: var(--ink-soft); font-size: 18px; max-width: 36ch; }
+.kicker { color: var(--ink); font-weight: 700; letter-spacing: 0.06em; }
+.section-copy, .section-head .aside { color: var(--ink-soft); }
+.programme-name { color: var(--ink); }
 
 .mark { white-space: nowrap; }
 .mark,
@@ -89,50 +65,35 @@ h1 .gold, h2 .gold, .title-gold {
   border-radius: 0.12em;
 }
 
-/* ---- Header / footer: cream editorial chrome on mint canvas ---- */
+/* ---- Header / footer as cream frames on the canvas ---- */
 .site-header {
   background: transparent;
   border: 0;
-  padding: 20px 0 0;
+  padding: 16px 0 0;
 }
 .site-header .wrap {
   background: var(--paper-card);
   color: var(--ink);
-  border-radius: var(--radius-xl);
-  padding: 12px 18px 12px 14px;
-  min-height: 64px;
+  border-radius: 28px;
+  padding: 10px 14px 10px 12px;
   box-shadow: var(--shadow);
-  border: 1px solid var(--line);
-  gap: 20px;
+  gap: 16px;
 }
 .site-header .brand,
 .site-footer .brand { color: var(--ink); }
-.brand-name {
-  color: var(--ink);
-  max-width: none;
-  font-family: var(--font-serif);
-  font-weight: 600;
-  font-size: 15px;
-  letter-spacing: -0.01em;
-}
+.brand-name { color: var(--ink); max-width: none; }
 .brand-name .brand-rest {
   display: block;
   white-space: nowrap;
 }
-.brand-en {
-  color: var(--ink-soft);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  font-weight: 500;
-  text-transform: uppercase;
-}
+.brand-en { color: var(--ink); font-size: 12px; letter-spacing: 0.08em; font-weight: 600; }
 .site-footer .footer-note { text-wrap: pretty; }
 
 .nav-row a, .nav-row .nav-link {
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-pill);
   padding: 8px 14px;
   color: var(--ink-soft);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 14px;
 }
 .nav-row a:hover,
@@ -144,11 +105,9 @@ h1 .gold, h2 .gold, .title-gold {
 .nav-row a.staff-link:hover { color: var(--ink); background: var(--cream-soft); }
 
 .btn {
-  border-radius: var(--radius-md);
-  padding: 12px 20px;
-  min-height: 40px;
-  font-weight: 500;
-  font-size: 14px;
+  border-radius: var(--radius-pill);
+  padding: 12px 22px;
+  font-weight: 800;
   background: var(--action);
   color: var(--ink);
   letter-spacing: 0;
@@ -165,7 +124,7 @@ summary:focus-visible,
 .btn.ghost {
   background: var(--paper-card);
   color: var(--ink);
-  border: 1px solid var(--line-strong);
+  border: 2px solid var(--ink);
 }
 .btn.ghost:hover { background: var(--cream-soft); border-color: var(--ink); color: var(--ink); }
 .btn.outline-light {
@@ -174,16 +133,16 @@ summary:focus-visible,
   border: 0;
 }
 .btn.outline-light:hover { background: #F5C83A; color: var(--ink); border: 0; }
-.btn.small { padding: 8px 14px; font-size: 14px; font-weight: 500; min-height: 36px; }
+.btn.small { padding: 8px 16px; font-size: 14px; font-weight: 800; }
 .btn.is-disabled,
 .btn[aria-disabled="true"] {
-  background: var(--cream-soft);
+  background: var(--paper-card);
   color: var(--ink-soft);
-  border: 1px solid var(--line);
+  border: 2px solid var(--ink-soft);
   opacity: 0.7;
 }
 
-.mobile-nav summary { border-radius: var(--radius-md); }
+.mobile-nav summary { border-radius: var(--radius-pill); }
 .mobile-nav {
   color: var(--ink);
 }
@@ -192,11 +151,10 @@ summary:focus-visible,
 }
 .mobile-nav-panel {
   background: var(--paper-card);
-  box-shadow: var(--shadow-soft);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow);
+  border-radius: 18px;
 }
-.mobile-nav-panel a { color: var(--ink); font-weight: 500; }
+.mobile-nav-panel a { color: var(--ink); font-weight: 600; }
 .mobile-nav-panel a:hover,
 .mobile-nav-panel a[aria-current="page"] {
   background: var(--cream-soft);
@@ -206,28 +164,27 @@ summary:focus-visible,
 .site-footer {
   background: transparent;
   border: 0;
-  padding: 8px 0 48px;
+  padding: 8px 0 28px;
   color: var(--ink);
 }
 .site-footer .wrap {
   background: var(--paper-card);
-  border-radius: var(--radius-lg);
-  padding: 28px 32px;
+  border-radius: var(--radius-chunky);
+  padding: 20px 22px;
   box-shadow: var(--shadow);
-  border: 1px solid var(--line);
   color: var(--ink);
 }
-.site-footer .programme-name { color: var(--moss); margin: 0; font-family: var(--font); font-weight: 500; }
+.site-footer .programme-name { color: var(--moss); margin: 0; }
 .site-footer .provider,
-.site-footer .footer-note { color: var(--ink-soft); font-size: 14px; line-height: 1.55; }
+.site-footer .footer-note { color: var(--ink-soft); }
 
 /* ---- Hero ---- */
-.hero { padding: 40px 0 96px; position: relative; }
-.hero-grid { gap: 56px; align-items: center; }
-.eyebrow { color: var(--ink-soft); font-weight: 500; }
+.hero { padding: 28px 0 56px; position: relative; }
+.hero-grid { gap: 48px; align-items: center; }
+.eyebrow { color: var(--ink-soft); }
 .eyebrow span[style] { background: rgba(20, 40, 38, 0.22) !important; }
 .dot { background: var(--highlight); }
-.hero-actions { gap: 12px; margin: 32px 0 20px; }
+.hero-actions { gap: 16px; margin: 28px 0 18px; }
 .hero-team-entry { display: none; }
 @media (max-width: 900px) {
   .hero-team-entry { display: inline-flex; }
@@ -235,21 +192,21 @@ summary:focus-visible,
 
 .link-plain {
   color: var(--ink);
-  border-bottom: 1px solid var(--highlight);
-  font-weight: 500;
+  border-bottom: 2px solid var(--highlight);
+  font-weight: 700;
 }
 .link-plain:hover { color: var(--moss-dark); border-color: var(--ink); }
-.note-star { color: var(--ink-soft); font-size: 14px; }
-.note-star::before { color: var(--action); }
+.note-star { color: var(--ink-soft); }
+.note-star::before { color: var(--highlight); }
 .scroll-hint { color: var(--ink-soft); }
 
-.hero-art { position: relative; padding: 12px 4px 4px 12px; }
+.hero-art { position: relative; padding: 18px 10px 8px 18px; }
 .hero-art .frame {
-  border-radius: var(--radius-xl);
+  border-radius: 36px;
   overflow: hidden;
   background: var(--paper);
-  box-shadow: var(--shadow-soft);
-  border: 1px solid var(--line);
+  box-shadow: 0 22px 48px rgba(8, 40, 36, 0.22);
+  border: 6px solid var(--paper-card);
 }
 .hero-art .frame img { width: 100%; height: auto; display: block; }
 .hero-tag {
@@ -263,9 +220,9 @@ summary:focus-visible,
   border-radius: var(--radius-pill);
   font-size: 11px;
   letter-spacing: 0.1em;
-  padding: 8px 12px;
+  padding: 10px 16px;
   z-index: 3;
-  font-weight: 500;
+  font-weight: 700;
 }
 .sunburst {
   position: absolute;
@@ -324,12 +281,8 @@ summary:focus-visible,
 .hero .wrap { position: relative; }
 
 /* ---- Sections / cards ---- */
-.section { padding: var(--space-section) 0; }
-/* Cream reading band — Claude cream-canvas pacing, 百利 #FFF8E8 */
-.paper-deep {
-  background: var(--paper);
-  border-block: 1px solid var(--line);
-}
+.section { padding: 72px 0; }
+.paper-deep { background: transparent; }
 .section-index { color: var(--ink-soft); }
 .index-ring {
   width: auto;
@@ -354,25 +307,24 @@ summary:focus-visible,
 .role-card {
   background: var(--paper-card);
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
+  border: 0;
+  border-radius: var(--radius-chunky);
   box-shadow: var(--shadow);
 }
-.route-card { padding: var(--space-card); }
-.route-card:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: var(--shadow-soft); }
-.route-card strong { color: var(--ink); font-family: var(--font); font-weight: 500; letter-spacing: -0.01em; font-size: 18px; }
+.route-card { padding: 22px 22px 20px; }
+.route-card:hover { transform: translateY(-4px); border-color: transparent; }
+.route-card strong { color: var(--ink); font-family: var(--font); font-weight: 800; letter-spacing: -0.02em; font-size: 18px; }
 .route-card-code {
   border-radius: var(--radius-pill);
   background: var(--highlight);
   color: var(--ink);
   padding: 4px 10px;
-  font-weight: 500;
 }
-.route-card-go { color: var(--moss-dark); font-weight: 500; }
+.route-card-go { color: var(--moss-dark); font-weight: 800; }
 .route-grid { gap: 20px; }
 
-.learn-task { padding: var(--space-card); }
-.learn-task h3 { color: var(--ink); font-weight: 500; }
+.learn-task { padding: 24px; }
+.learn-task h3 { color: var(--ink); font-weight: 800; }
 .task-option-label {
   background: var(--highlight);
   color: var(--ink);
@@ -383,19 +335,18 @@ summary:focus-visible,
 .step {
   background: var(--paper-card);
   color: var(--ink);
-  border-radius: var(--radius-lg);
-  padding: 24px 20px;
+  border-radius: var(--radius-chunky);
+  padding: 20px 18px;
   box-shadow: var(--shadow);
-  border: 1px solid var(--line);
 }
 .step h3 { color: var(--ink); }
 .step p { color: var(--ink-soft); }
 .step-num { color: var(--moss-dark); }
 
 .roles-layout {
-  border: 1px solid var(--line);
+  border: 0;
   background: var(--paper-card);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-chunky);
   overflow: hidden;
   box-shadow: var(--shadow);
   color: var(--ink);
@@ -410,7 +361,7 @@ summary:focus-visible,
 }
 .moss-block .wrap {
   background: var(--canvas-deep);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-chunky);
   padding: 48px 40px 56px;
   box-sizing: border-box;
 }
@@ -450,16 +401,7 @@ summary:focus-visible,
 .route-curriculum h2,
 .card h1, .card h2, .card h3 { color: var(--ink); }
 
-.closing { color: var(--ink); padding: var(--space-section) 0 72px; }
-.closing h2 { max-width: 16ch; margin-left: auto; margin-right: auto; }
-.closing-actions {
-  margin-top: 32px;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
+.closing { color: var(--ink); }
 .you-are-here { color: var(--ink); }
 
 /* Staff / login / guide / team: keep cream surfaces readable */
@@ -470,11 +412,11 @@ summary:focus-visible,
   color: var(--ink);
 }
 .quiet-header a { color: var(--ink); }
-.login-card { color: var(--ink); border-radius: var(--radius-lg); border: 1px solid var(--line); }
+.login-card { color: var(--ink); border-radius: var(--radius-chunky); }
 .login-card h1 { color: var(--ink); font-size: clamp(28px, 4vw, 36px); }
 .hint-box { border-radius: 16px; }
 input:not([type="radio"]):not([type="checkbox"]):not([type="hidden"]),
-textarea, select { border-radius: var(--radius-md); color: var(--ink); }
+textarea, select { border-radius: 16px; color: var(--ink); }
 
 .app-shell { color: var(--ink); }
 .app-shell .wrap > h1,
@@ -492,38 +434,30 @@ textarea, select { border-radius: var(--radius-md); color: var(--ink); }
 .guide-hero h1 { color: var(--ink); }
 .guide-nav a { color: var(--ink-soft); }
 .quest-shell, .role-grid, .score-card, .play-item { color: var(--ink); }
-.role-grid, .quest-shell { border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow); }
-.care-bar { background: var(--canvas-deep); color: var(--ink); border-radius: var(--radius-lg); margin: 24px auto; }
+.role-grid, .quest-shell { border: 0; border-radius: var(--radius-chunky); overflow: hidden; box-shadow: var(--shadow); }
+.care-bar { background: var(--canvas-deep); color: var(--ink); border-radius: var(--radius-chunky); margin: 24px auto; }
 
 /* Admin table text must stay dark */
 table.data { color: var(--ink); }
 
 @media (max-width: 900px) {
-  h1 { font-size: clamp(34px, 9vw, 48px); line-height: 1.15; }
-  h2 { font-size: clamp(26px, 7vw, 36px); line-height: 1.2; }
+  h1 { font-size: clamp(36px, 11vw, 52px); }
+  h2 { font-size: clamp(28px, 8vw, 40px); }
   .site-header { padding: 12px 0 0; }
-  .site-header .wrap {
-    gap: 10px;
-    padding: 10px 12px;
-    border-radius: var(--radius-lg);
-    min-height: 56px;
-  }
-  .brand-name { font-size: 13px; max-width: none; line-height: 1.28; }
-  .hero { padding: 20px 0 56px; }
-  .hero-actions { margin: 22px 0 14px; gap: 10px; }
+  .site-header .wrap { gap: 10px; padding: 8px 10px 8px 8px; border-radius: 22px; }
+  .brand-name { font-size: 14px; max-width: none; line-height: 1.28; }
+  .hero { padding: 10px 0 24px; }
+  .hero-actions { margin: 16px 0 10px; }
   .scroll-hint { margin-top: 16px; }
-  .lede { font-size: 16px; max-width: 36ch; }
-  .hero-art { padding: 8px 0 0; }
+  .lede { font-size: 16px; }
+  .hero-art { padding: 12px 0 0; }
   .motif-lens { width: 68px; height: 68px; left: -8px; }
   .motif-board { width: 58px; height: 68px; right: -6px; }
   .sunburst { width: 64px; height: 64px; right: -2px; }
   .hero-tag { left: 16px; bottom: 28px; font-size: 10px; padding: 8px 12px; }
   .hero .wrap.hero-grid::before { display: none; }
   .moss-block .wrap { padding: 28px 20px 36px; }
-  .section { padding: 64px 0; }
-  .closing { padding: 64px 0 48px; }
-  .site-footer { padding-bottom: 32px; }
-  .site-footer .wrap { padding: 22px 18px; }
+  .section { padding: 48px 0; }
 }
 
 @media print {
@@ -549,20 +483,19 @@ table.data { color: var(--ink); }
 .game-how strong { color: var(--ink); }
 .game-role-chip {
   background: var(--paper-card);
-  border: 1px solid var(--line);
+  border: 0;
   border-top: 0;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-chunky);
   box-shadow: var(--shadow);
   color: var(--ink);
 }
-.game-role-name { color: var(--ink); font-family: var(--font); font-weight: 500; }
+.game-role-name { color: var(--ink); font-family: var(--font); font-weight: 800; }
 .game-role-brief, .game-role-tools { color: var(--ink-soft); }
 .game-map {
   background: var(--paper-card);
   color: var(--ink);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-chunky);
   box-shadow: var(--shadow);
-  border: 1px solid var(--line);
 }
 .game-open .game-ar-entry a { color: var(--ink); border-bottom-color: var(--highlight); }
 .game-open .game-ar-entry a:hover { color: var(--moss-dark); }
@@ -576,10 +509,9 @@ body.quiet-page .app-shell.wrap,
 body.quiet-page main.wrap {
   background: var(--paper-card);
   color: var(--ink);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-chunky);
   box-shadow: var(--shadow);
-  border: 1px solid var(--line);
-  padding: 32px 28px 48px;
+  padding: 28px 24px 48px;
   margin-top: 20px;
   margin-bottom: 40px;
 }
@@ -613,10 +545,10 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
 #series .section-head {
   display: block;
   align-items: stretch;
-  margin-bottom: 16px;
+  margin-bottom: 8px;
 }
 #series .section-copy {
-  margin-top: 16px;
+  margin-top: 12px;
   max-width: 42ch;
   word-break: keep-all;
   text-wrap: pretty;
@@ -625,8 +557,8 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
 .series-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 24px;
-  margin-top: 40px;
+  gap: 22px;
+  margin-top: 28px;
 }
 .series-grid.is-pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -637,44 +569,39 @@ body.quiet-page main.wrap h1 { color: var(--ink); }
   .series-grid.is-pair { grid-template-columns: 1fr; }
 }
 .series-card {
-  background: var(--cream-soft);
-  border-radius: var(--radius-lg);
-  padding: var(--space-card);
-  box-shadow: none;
-  border: 1px solid var(--line);
+  background: var(--paper-card);
+  border-radius: 28px;
+  padding: 26px 24px 24px;
+  box-shadow: 0 10px 0 rgba(19, 78, 74, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   min-height: 100%;
 }
 .series-card h2 {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  font-weight: 500;
-  letter-spacing: -0.015em;
+  font-size: 1.45rem;
   line-height: 1.3;
   margin: 0;
   color: var(--ink);
 }
 .series-card-kicker {
   margin: 0;
-  font-size: 12px;
-  letter-spacing: 1.5px;
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-weight: 500;
-  color: var(--ink-soft);
+  font-weight: 700;
+  color: var(--moss-dark);
 }
 .series-badge {
   display: inline-flex;
   align-self: flex-start;
   margin: 0;
   padding: 4px 12px;
-  border-radius: var(--radius-pill);
+  border-radius: 999px;
   background: var(--highlight);
   color: var(--ink);
-  font-weight: 500;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+  font-weight: 800;
+  font-size: 0.82rem;
 }
 .series-facts {
   list-style: none;
@@ -946,13 +873,11 @@ button.link-plain:hover { text-decoration: underline; }
 
 /* Modest 同根同心 series accent — a small bar/chip, not a second palette */
 .series-hero .programme-name {
-  border-top: 3px solid var(--series-tonggen);
-  padding-top: 12px;
+  border-top: 6px solid var(--series-tonggen);
 }
 .series-card.is-tonggen {
-  /* Modest series accent — top edge only, fits 12px Claude-like cards */
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--series-tonggen);
+  /* Avoid a 6px top bar fighting the 28px radius; use a full edge instead. */
+  border: 2px solid var(--series-tonggen);
 }
 .series-chip.is-tonggen {
   background: var(--paper);
