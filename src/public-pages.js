@@ -406,14 +406,24 @@ function renderRouteEntrance(route) {
   ${siteFooter()}`;
 }
 
-function serializeRouteRoles(roles) {
+// 一天團（duration「1天」）不設晚上分享：公開頁不顯示晚間論壇，角色任務亦不帶「供隊伍晚上分享」的尾巴。
+function isOneDayRoute(route) {
+  return String((route && route.duration) || "").replace(/\s+/g, "") === "1天";
+}
+
+function withoutEveningShareTail(text) {
+  return String(text || "").replace(/，\s*供隊伍晚上分享(?=。|$)/g, "");
+}
+
+function serializeRouteRoles(roles, route) {
+  const oneDay = isOneDayRoute(route);
   const payload = (roles || []).map((role, index) => ({
     key: role.key || `role-${index + 1}`,
     no: role.no || String(index + 1).padStart(2, "0"),
     name: role.name || "",
     brief: role.brief || "",
     tools: role.tools || "",
-    mission: role.mission || "",
+    mission: oneDay ? withoutEveningShareTail(role.mission) : role.mission || "",
     bring: role.bring || "",
     techElement: role.techElement || "",
     tone: role.tone || `r${(index % 4) + 1}`,
@@ -441,6 +451,7 @@ function renderRouteEntryActions(route) {
 }
 
 function renderRouteLearn(route) {
+  const oneDay = isOneDayRoute(route);
   const title = `${route.code} 任務學習｜百利國際文化交流中心 - 遊學小任務`;
   const description = `${route.title}的任務式學習區。現場任務按本線路的學習活動及學習重點編排。`;
   return `${siteHead({ title, description })}
@@ -499,7 +510,7 @@ function renderRouteLearn(route) {
         <div class="method-banner">
           <p class="kicker">可沿用的任務式學習方法</p>
           <h2>按本線路領取角色，再用工具與論壇完成發現。</h2>
-          <p class="lede" style="max-width:58ch">上方是本線路的專屬現場任務。以下角色卡按本線路的參訪點與建議學習重點編成。工具包與晚間論壇是可沿用的學習方法，方便隊伍分工觀察、記錄與分享。</p>
+          <p class="lede" style="max-width:58ch">上方是本線路的專屬現場任務。以下角色卡按本線路的參訪點與建議學習重點編成。${oneDay ? "工具包是可沿用的學習方法" : "工具包與晚間論壇是可沿用的學習方法"}，方便隊伍分工觀察、記錄與分享。</p>
         </div>
         <div class="steps">
           <article class="step"><div class="step-num">01</div><h3>領取角色</h3><p>每個人都是隊上的專家</p></article>
@@ -541,8 +552,8 @@ function renderRouteLearn(route) {
             <p class="kicker" style="margin-top:28px">簡單、實在，交到學生手上就能出發。</p>
             <h2>把好奇心，<br>裝進任務包。</h2>
             <p class="lede">不用螢幕，也能留下真實觀察。每件工具都有一個用處，每個用處都連著一個學習任務。</p>
-            <p style="margin-top:16px"><a class="link-plain" href="#forum">白天的發現，晚上繼續 <span aria-hidden="true">↓</span></a></p>
-          </div>
+${oneDay ? "" : `            <p style="margin-top:16px"><a class="link-plain" href="#forum">白天的發現，晚上繼續 <span aria-hidden="true">↓</span></a></p>
+`}          </div>
           <figure class="kit-art">
             <img src="/img/toolkit.svg" alt="捲尺、色卡、放大鏡與速寫板放在桌上">
             <figcaption class="kit-art-caption">✳ 每一件工具，都是發現的開始。</figcaption>
@@ -558,7 +569,7 @@ function renderRouteLearn(route) {
       </div>
     </section>
 
-    <section class="section paper-deep" id="forum">
+${oneDay ? "" : `    <section class="section paper-deep" id="forum">
       <div class="wrap">
         <div class="section-head">
           <p class="section-index"><span class="index-ring">04</span> The evening forum</p>
@@ -598,7 +609,7 @@ function renderRouteLearn(route) {
       </div>
     </section>
 
-    <section class="closing">
+`}    <section class="closing">
       <div class="wrap">
         <p class="kicker">需要記下本隊成果時</p>
         <h2>老師可用隊伍代碼，<br>開啟本隊記錄。</h2>
@@ -610,7 +621,7 @@ function renderRouteLearn(route) {
       </div>
     </section>
   </main>
-  <script>window.ROUTE_CODE = ${JSON.stringify(route.code)}; window.ROUTE_ROLES = ${serializeRouteRoles(route.roles)};</script>
+  <script>window.ROUTE_CODE = ${JSON.stringify(route.code)}; window.ROUTE_ROLES = ${serializeRouteRoles(route.roles, route)};</script>
   <script type="module" src="/js/home.js"></script>
   <script type="module" src="/js/learn.js"></script>
   ${siteFooter()}`;
@@ -706,6 +717,7 @@ function renderHongKongSeries() {
 }
 
 module.exports = {
+  isOneDayRoute,
   escapeHtml,
   siteHead,
   siteHeader,

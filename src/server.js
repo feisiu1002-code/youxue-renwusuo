@@ -5,7 +5,7 @@ const { openDatabase } = require("./db");
 const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechElements, fillRouteTaskMedia } = require("./seed");
 const { hashPassword, verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute } = require("./routes-data");
-const { renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries } = require("./public-pages");
+const { isOneDayRoute, renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries } = require("./public-pages");
 const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
 const { renderArPage, renderArCardsPage } = require("./ar-pages");
@@ -375,6 +375,13 @@ function findRouteByCode(code) {
   const route = publicRoute(row);
   route.tasks = loadRouteTasks(row.code);
   route.roles = loadRouteRoles(row.code);
+  if (isOneDayRoute(route)) {
+    // 一天團公開頁不顯示「，供隊伍晚上分享」；資料庫內容不改。
+    route.roles = route.roles.map((role) => ({
+      ...role,
+      mission: String(role.mission || "").replace(/，\s*供隊伍晚上分享(?=。|$)/g, ""),
+    }));
+  }
   return route;
 }
 

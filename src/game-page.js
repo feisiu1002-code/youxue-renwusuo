@@ -1,7 +1,7 @@
 "use strict";
 
 const { mediaForTask } = require("./route-media-data");
-const { escapeHtml, siteHead, siteHeader, siteFooter, tonggenCrumbs } = require("./public-pages");
+const { escapeHtml, siteHead, siteHeader, siteFooter, tonggenCrumbs, isOneDayRoute } = require("./public-pages");
 const { getGame, groupGameLevels } = require("./game-data");
 
 function alternativeCountLabel(count) {
@@ -28,6 +28,7 @@ function rolesJson(roles) {
 function renderGamePage(route) {
   const game = getGame(route.code);
   if (!game) return null;
+  const oneDay = isOneDayRoute(route);
 
   const title = `${route.code} 現場任務遊戲｜百利國際文化交流中心 - 遊學小任務`;
   const description = `${route.title}的現場任務遊戲。到了參訪點才玩，不是在網頁上作答。`;
@@ -86,8 +87,8 @@ function renderGamePage(route) {
           <li><strong>分組抽角色。</strong>在下面的牌桌上洗牌、收牌，再憑直覺抽一張。每人一張本線路角色卡。</li>
           <li><strong>一點一關。</strong>每個參訪點是一關。到了現場，按自己的角色行動去做，不用在螢幕上填寫。</li>
           <li><strong>帶上工具。</strong>使用角色卡已寫的任務線索卡、速寫板或觀察卡。如現場用得上捲尺、色卡或放大鏡，亦可帶上。</li>
-          <li><strong>晚上分享。</strong>研學論壇上，各組把白天和隊友說過的發現作短分享，不必交文字紀錄。</li>
-        </ol>
+${oneDay ? "" : `          <li><strong>晚上分享。</strong>研學論壇上，各組把白天和隊友說過的發現作短分享，不必交文字紀錄。</li>
+`}        </ol>
         ${route.arPath ? `<p class="game-ar-entry"><a href="${escapeHtml(route.arPath)}">現場 AR 導覽試樣</a><span>到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</span></p>` : ""}
       </div>
     </section>
@@ -131,7 +132,7 @@ function renderGamePage(route) {
       </div>
     </section>
 
-    <section class="game-forum" id="game-forum">
+${oneDay ? "" : `    <section class="game-forum" id="game-forum">
       <div class="wrap game-forum-grid">
         <div>
           <p class="game-kicker">收局</p>
@@ -148,7 +149,7 @@ function renderGamePage(route) {
         </aside>
       </div>
     </section>
-  </main>
+`}  </main>
   <script type="application/json" id="game-draw-roles">${rolesJson(game.roles)}</script>
   <script src="/js/game-draw.js" defer></script>
   ${siteFooter()}`;
