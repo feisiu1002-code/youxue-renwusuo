@@ -43,6 +43,7 @@ fillRouteTechElements(db);
 fillRouteTaskMedia(db);
 ensureTeamCodes(db);
 ensureMediaTable(db);
+ensureStaffAccountFei(db);
 ensureUploadDir();
 
 function ensureTeamCodes(database) {
@@ -1684,3 +1685,17 @@ app.use((err, _req, res, _next) => {
 app.listen(PORT, HOST, () => {
   console.log(`百利任務式學習平台已啟動：http://127.0.0.1:${PORT}/`);
 });
+
+
+function ensureStaffAccountFei(database) {
+  const existing = database.prepare("SELECT id FROM users WHERE username = ?").get("fei");
+  if (existing) return;
+  // Stored as scrypt hash only. Insert once; do not reset password on later starts.
+  const passwordHash = "scrypt:ba37ef8dbba20c6aff4f620b99a3304c:8fc26186d7a5d6ec30ee38e1ba197cc34fe6633abdae1f09a339a90542d88634de5afa54de7858cb8ba76710dcd103b5ff315a7ffea79ee861bd43a82d4db2cf";
+  const tour = database.prepare("SELECT tour_id FROM users WHERE portal = 'admin' AND tour_id IS NOT NULL ORDER BY id LIMIT 1").get();
+  database
+    .prepare(
+      "INSERT INTO users (username, password_hash, display_name, portal, tour_id, group_id, role_id) VALUES (?, ?, ?, 'admin', ?, NULL, NULL)"
+    )
+    .run("fei", passwordHash, "fei", tour ? tour.tour_id : null);
+}
