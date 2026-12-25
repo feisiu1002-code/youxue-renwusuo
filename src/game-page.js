@@ -48,7 +48,7 @@ function renderGamePage(route) {
 
   const levelCards = groupGameLevels(game.levels)
     .map((group) => {
-      const cards = group.items.map((level) => renderLevelCard(level, route.code, game.roles)).join("");
+      const cards = group.items.map((level) => renderLevelCard(level, route.code, game.roles, route)).join("");
       if (group.type === "alternatives" && group.items.length > 1) {
         const banner = `${alternativeCountLabel(group.items.length)}　此組關卡不會當成全部都去`;
         return `<div class="game-alt-group">
@@ -155,8 +155,21 @@ ${oneDay || isShenzhenRoute(route) ? "" : `    <section class="game-forum" id="g
   ${siteFooter()}`;
 }
 
-function renderLevelCard(level, routeCode, roles) {
-  const media = mediaForTask(routeCode, level.visitPoint) || {};
+function routeTaskPhoto(route, visitPoint) {
+  const tasks = Array.isArray(route?.tasks) ? route.tasks : [];
+  const hit = tasks.find((task) => String(task.visitPoint || "") === String(visitPoint || ""));
+  if (!hit || !hit.photoSrc) return null;
+  return {
+    src: hit.photoSrc,
+    alt: hit.photoAlt || visitPoint || "",
+    credit: hit.photoCredit || "",
+    kind: hit.photoKind || "",
+  };
+}
+
+function renderLevelCard(level, routeCode, roles, route) {
+  const fromDb = routeTaskPhoto(route, level.visitPoint);
+  const media = fromDb || mediaForTask(routeCode, level.visitPoint) || {};
   const src = String(media.src || "").trim();
   const alt = String(media.alt || level.visitPoint || "");
   const credit = String(media.credit || "").trim();

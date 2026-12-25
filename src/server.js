@@ -10,6 +10,18 @@ const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SHENZHEN_SLUG, SERIES, tonggenRoutePath
 const { renderGamePage } = require("./game-page");
 const { renderArPage, renderArCardsPage } = require("./ar-pages");
 const { hasArTargets } = require("./ar-targets");
+const {
+  ensureMediaTable,
+  ensureUploadDir,
+  buildCatalog,
+  saveUpload,
+  restoreMedia,
+  getOverrideByPublicPath,
+  absoluteUploadPath,
+  isSafeStoredName,
+  UPLOAD_DIR,
+  MAX_BYTES,
+} = require("./media-store");
 
 const PORT = Number(process.env.PORT || 3050);
 const HOST = process.env.HOST || "0.0.0.0";
@@ -30,6 +42,8 @@ seedRouteRoles(db);
 fillRouteTechElements(db);
 fillRouteTaskMedia(db);
 ensureTeamCodes(db);
+ensureMediaTable(db);
+ensureUploadDir();
 
 function ensureTeamCodes(database) {
   const defaults = { "第一組": "BL-DEMO", "第二組": "BL-DEMO-2" };
@@ -44,7 +58,7 @@ function ensureTeamCodes(database) {
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "1mb" }));
+app.use(express.json({ limit: "2mb" }));
 app.get(["/", "/index.html"], (req, res) => sendHomepage(req, res));
 app.get(["/ar-sw.js", "/n1-ar-sw.js"], (_req, res) => {
   res.set("Service-Worker-Allowed", "/");
@@ -52,6 +66,24 @@ app.get(["/ar-sw.js", "/n1-ar-sw.js"], (_req, res) => {
   res.type("application/javascript");
   res.sendFile(path.join(PUBLIC_DIR, "ar-sw.js"));
 });
+
+app.get("/media/u/:name", (req, res) => {
+  const name = String(req.params.name || "");
+  if (!isSafeStoredName(name)) return res.status(400).send("無效的檔案名稱。");
+  const file = absoluteUploadPath(name);
+  if (!fs.existsSync(file)) return res.status(404).send("找不到圖片。");
+  return res.sendFile(file);
+});
+
+app.use((req, res, next) => {
+  if (!req.path.startsWith("/img/")) return next();
+  const override = getOverrideByPublicPath(db, req.path);
+  if (!override?.stored_name) return next();
+  const file = absoluteUploadPath(override.stored_name);
+  if (!fs.existsSync(file)) return next();
+  return res.sendFile(file);
+});
+
 app.use(express.static(PUBLIC_DIR, { index: false, redirect: false }));
 
 function nowIso() {
@@ -546,6 +578,47 @@ const USERNAME_MIN = 3;
 const USERNAME_MAX = 32;
 const PASSWORD_MIN = 8;
 const PASSWORD_MAX = 128;
+
+
+app.get("/api/admin/media", requireAuth("admin"), (_req, res) => {
+  res.json({
+    items: buildCatalog(db),
+    limits: {
+      maxBytes: MAX_BYTES,
+      accept: ["image/jpeg", "image/png", "image/webp"],
+      persistNote:
+        "上載圖片與職員改過的文字一樣，保存在伺服器資料目錄（DATA_DIR）。同一部署內重啟會保留；重新部署或免費方案換機後可能清空，除非另行掛載持久磁碟。",
+    },
+  });
+});
+
+app.post(
+  "/api/admin/media/:key",
+  requireAuth("admin"),
+  express.raw({ type: ["image/jpeg", "image/png", "image/webp", "application/octet-stream"], limit: MAX_BYTES }),
+  (req, res) => {
+    const key = decodeURIComponent(String(req.params.key || ""));
+    const declared = String(req.headers["content-type"] || "application/octet-stream").split(";")[0].trim().toLowerCase();
+    const originalName = String(req.headers["x-original-name"] || "").slice(0, 180);
+    if (!["image/jpeg", "image/png", "image/webp", "application/octet-stream"].includes(declared)) {
+      return res.status(400).json({ error: "只接受 JPEG、PNG 或 WebP 圖片。" });
+    }
+    const buffer = Buffer.isBuffer(req.body) ? req.body : Buffer.alloc(0);
+    if (!buffer.length) {
+      return res.status(400).json({ error: "未收到圖片內容。" });
+    }
+    const result = saveUpload(db, { key, buffer, mime: declared, originalName });
+    if (result.error) return res.status(result.status || 400).json({ error: result.error });
+    res.json({ message: "圖片已更新。", item: result.item });
+  }
+);
+
+app.post("/api/admin/media/:key/restore", requireAuth("admin"), (req, res) => {
+  const key = decodeURIComponent(String(req.params.key || ""));
+  const result = restoreMedia(db, key);
+  if (result.error) return res.status(result.status || 400).json({ error: result.error });
+  res.json({ message: "已還原為原本圖片。", item: result.item });
+});
 
 app.put("/api/admin/account", requireAuth("admin"), (req, res) => {
   const currentPassword = String(req.body?.currentPassword ?? "");

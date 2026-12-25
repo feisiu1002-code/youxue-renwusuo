@@ -2,3 +2,8 @@ node_modules/
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/uploads/
+.qa-login-secret
+tmp-*.js
+tmp-*.txt
+tmp-*.json
