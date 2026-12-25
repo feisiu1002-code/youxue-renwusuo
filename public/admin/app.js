@@ -1046,7 +1046,7 @@ async function uploadMediaKey(key, file) {
     credentials: "same-origin",
     headers: {
       "Content-Type": prepared.mime,
-      "X-Original-Name": prepared.name || "upload",
+      "X-Original-Name": encodeURIComponent(prepared.name || "upload"),
     },
     body: prepared.blob,
   });

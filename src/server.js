@@ -593,6 +593,17 @@ app.get("/api/admin/media", requireAuth("admin"), (_req, res) => {
   });
 });
 
+function decodeOriginalName(raw) {
+  const value = String(raw || "");
+  let decoded = value;
+  try {
+    decoded = decodeURIComponent(value);
+  } catch {
+    decoded = value;
+  }
+  return decoded.slice(0, 180);
+}
+
 app.post(
   "/api/admin/media/:key",
   requireAuth("admin"),
@@ -600,7 +611,7 @@ app.post(
   (req, res) => {
     const key = decodeURIComponent(String(req.params.key || ""));
     const declared = String(req.headers["content-type"] || "application/octet-stream").split(";")[0].trim().toLowerCase();
-    const originalName = String(req.headers["x-original-name"] || "").slice(0, 180);
+    const originalName = decodeOriginalName(req.headers["x-original-name"]);
     if (!["image/jpeg", "image/png", "image/webp", "application/octet-stream"].includes(declared)) {
       return res.status(400).json({ error: "只接受 JPEG、PNG 或 WebP 圖片。" });
     }
