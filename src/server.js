@@ -6,7 +6,7 @@ const { seed, seedExchangeRoutes, seedRouteTasks, seedRouteRoles, fillRouteTechE
 const { hashPassword, verifyPassword, createToken, parseCookies } = require("./auth");
 const { normalizeRouteCode, publicRoute, seriesSlugForCode } = require("./routes-data");
 const { isOneDayRoute, renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries, renderShenzhenSeries } = require("./public-pages");
-const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SHENZHEN_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
+const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SHENZHEN_SLUG, SERIES, tonggenRoutePath, shenzhenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
 const { renderClearPage } = require("./clear-page");
 const { renderArPage, renderArCardsPage } = require("./ar-pages");
@@ -1557,6 +1557,10 @@ function redirectLegacyRoute(req, res, suffix = "") {
     return;
   }
   const target = findRouteByCode(code);
+  if (target && target.seriesSlug === SHENZHEN_SLUG && !suffix) {
+    res.redirect(302, target.learnPath);
+    return;
+  }
   res.redirect(301, target ? target.path + suffix : tonggenRoutePath(code, suffix));
 }
 
@@ -1628,9 +1632,12 @@ app.get([`/series/${TONGGEN_SLUG}/routes/:code`, `/series/${TONGGEN_SLUG}/routes
 );
 
 
-app.get(["/series/" + SHENZHEN_SLUG, "/series/" + SHENZHEN_SLUG + "/"], (_req, res) => {
-  res.type("html").send(renderShenzhenSeries(listShenzhenRoutes()));
-});
+function redirectShenzhenToLearn(req, res) {
+  const queryIndex = req.originalUrl.indexOf("?");
+  const query = queryIndex === -1 ? "" : req.originalUrl.slice(queryIndex);
+  res.redirect(302, shenzhenRoutePath("SZE", "/learn") + query);
+}
+app.get(["/series/" + SHENZHEN_SLUG, "/series/" + SHENZHEN_SLUG + "/"], redirectShenzhenToLearn);
 app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/learn", "/series/" + SHENZHEN_SLUG + "/routes/:code/learn/"], (req, res) =>
   sendRoutePage(req, res, "learn", SHENZHEN_SLUG)
 );
@@ -1653,9 +1660,14 @@ app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/ar/cards", "/series/" + SHE
 app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/ar", "/series/" + SHENZHEN_SLUG + "/routes/:code/ar/"], (req, res) => {
   sendAr(req, res, "tour", SHENZHEN_SLUG);
 });
-app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code", "/series/" + SHENZHEN_SLUG + "/routes/:code/"], (req, res) =>
-  sendRoutePage(req, res, "entrance", SHENZHEN_SLUG)
-);
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code", "/series/" + SHENZHEN_SLUG + "/routes/:code/"], (req, res) => {
+  const found = findRouteByCode(req.params.code);
+  if (found && found.seriesSlug === SHENZHEN_SLUG) {
+    redirectShenzhenToLearn(req, res);
+    return;
+  }
+  sendRoutePage(req, res, "entrance", SHENZHEN_SLUG);
+});
 
 app.get(["/routes", "/routes/"], (_req, res) => {
   res.redirect(301, SERIES[TONGGEN_SLUG].path);

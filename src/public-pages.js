@@ -74,13 +74,11 @@ function isShenzhenRoute(route) {
 
 function seriesCrumbs(route, currentLabel) {
   if (!isShenzhenRoute(route)) return tonggenCrumbs(route, currentLabel);
-  const series = SERIES[SHENZHEN_SLUG];
   const items = [
     { href: "/", label: "主頁" },
-    { href: series.path, label: series.name },
+    { href: route.learnPath, label: "任務學習" },
   ];
-  if (route) items.push({ href: route.path, label: route.place + " " + route.code });
-  if (currentLabel) items.push({ label: currentLabel });
+  if (currentLabel && currentLabel !== "任務學習") items.push({ label: currentLabel });
   return breadcrumbs(items);
 }
 
@@ -499,7 +497,9 @@ function renderRouteLearn(route) {
   <main id="main">
     <section class="route-hero compact">
       <div class="wrap">
-        <p class="route-kicker"><a href="${escapeHtml(route.path)}">← ${escapeHtml(route.code)} 線路入口</a></p>
+        <p class="route-kicker">${isShenzhenRoute(route)
+          ? '<a href="/">← 返回主頁</a>'
+          : `<a href="${escapeHtml(route.path)}">← ${escapeHtml(route.code)} 線路入口</a>`}</p>
         <p class="route-code-badge">${escapeHtml(route.code)}</p>
         <h1>${escapeHtml(route.title)}</h1>
         <p class="route-badge-line">${escapeHtml(route.badge)}　·　對象：${escapeHtml(route.audience)}</p>
@@ -666,7 +666,9 @@ ${oneDay || isShenzhenRoute(route) ? "" : `    <section class="section paper-dee
         <h2>老師可用隊伍代碼，<br>開啟本隊記錄。</h2>
         <p style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center">
           <a class="btn" href="/team">隊伍任務記錄入口 <span aria-hidden="true">→</span></a>
-          <a class="link-plain" href="${escapeHtml(route.path)}">返回 ${escapeHtml(route.code)} 入口</a>
+          ${isShenzhenRoute(route)
+            ? '<a class="link-plain" href="/">返回主頁</a>'
+            : `<a class="link-plain" href="${escapeHtml(route.path)}">返回 ${escapeHtml(route.code)} 入口</a>`}
         </p>
       </div>
     </section>
