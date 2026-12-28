@@ -8,6 +8,7 @@ const { normalizeRouteCode, publicRoute, seriesSlugForCode } = require("./routes
 const { isOneDayRoute, renderRouteEntrance, renderRouteLearn, renderRouteMissing, fillHomepageRouteGrid, renderHongKongSeries, renderShenzhenSeries } = require("./public-pages");
 const { TONGGEN_SLUG, HK_FIELDWORK_SLUG, SHENZHEN_SLUG, SERIES, tonggenRoutePath } = require("./series-data");
 const { renderGamePage } = require("./game-page");
+const { renderClearPage } = require("./clear-page");
 const { renderArPage, renderArCardsPage } = require("./ar-pages");
 const { hasArTargets } = require("./ar-targets");
 const {
@@ -1636,6 +1637,16 @@ app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/learn", "/series/" + SHENZH
 app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/game", "/series/" + SHENZHEN_SLUG + "/routes/:code/game/"], (req, res) =>
   sendGamePage(req, res, SHENZHEN_SLUG)
 );
+app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/clear", "/series/" + SHENZHEN_SLUG + "/routes/:code/clear/"], (req, res) => {
+  const found = findRouteByCode(req.params.code);
+  const route = found && found.seriesSlug === SHENZHEN_SLUG ? found : null;
+  const html = route ? renderClearPage(route) : null;
+  if (!html) {
+    res.status(404).type("html").send(renderRouteMissing(req.params.code, listPublicRoutes()));
+    return;
+  }
+  res.type("html").send(html);
+});
 app.get(["/series/" + SHENZHEN_SLUG + "/routes/:code/ar/cards", "/series/" + SHENZHEN_SLUG + "/routes/:code/ar/cards/"], (req, res) => {
   sendAr(req, res, "cards", SHENZHEN_SLUG);
 });

@@ -1,0 +1,218 @@
+/* Public-site motion and shorter first screens. Loaded only by public pages. */
+
+.motion-fold {
+  border: 2px solid #10352F;
+  border-radius: 22px;
+  background: #FFF8E8;
+  margin: 18px 0 0;
+  overflow: hidden;
+}
+.motion-fold > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  font-weight: 800;
+  color: #10352F;
+  background: #FFD34E;
+  transition: transform .18s ease, background-color .18s ease;
+}
+.motion-fold > summary::-webkit-details-marker { display: none; }
+.motion-fold > summary::after {
+  content: "＋";
+  flex: none;
+  width: 1.7em;
+  height: 1.7em;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #10352F;
+  color: #FFF8E8;
+  transition: transform .28s ease;
+}
+.motion-fold[open] > summary::after { content: "－"; transform: rotate(180deg); }
+.motion-fold > summary:active { transform: scale(.985); }
+.motion-fold-body { padding: 14px 18px 18px; }
+.motion-fold .route-objectives,
+.motion-fold .learn-toc { margin: 0; border: 0; box-shadow: none; background: transparent; padding: 0; }
+.motion-fold .learn-toc { margin-top: 0; }
+
+.clear-how-short {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 18px;
+}
+.clear-how-short li {
+  background: #FFD34E;
+  color: #10352F;
+  border: 2px solid #10352F;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-weight: 800;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1,
+  .series-hero h1,
+  .route-hero h1,
+  .game-open h1,
+  .ar-hero h1,
+  .clear-hero h1 {
+    animation: site-rise .7s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .hero .lede,
+  .hero-actions,
+  .programme-name,
+  .route-code-badge,
+  .game-kicker {
+    animation: site-rise .7s cubic-bezier(.2,.8,.2,1) .08s both;
+  }
+  .hero-art,
+  .hero-art .frame,
+  .section-illust,
+  .kit-art {
+    animation: site-pop .8s cubic-bezier(.2,.8,.2,1) .12s both;
+  }
+  .series-card,
+  .route-card,
+  .learn-task,
+  .game-level,
+  .clear-panel,
+  .clear-stop,
+  .ar-stop-list li,
+  .motion-fold {
+    animation: site-rise .65s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .series-card:nth-child(2),
+  .route-card:nth-child(2),
+  .clear-stop:nth-child(2) { animation-delay: .08s; }
+  .series-card:nth-child(3),
+  .route-card:nth-child(3),
+  .clear-stop:nth-child(3) { animation-delay: .16s; }
+  .route-card:nth-child(n+4) { animation-delay: .22s; }
+
+  .sunburst { animation: site-spin 28s linear infinite; }
+  .motif-lens { animation: site-float 4.6s ease-in-out infinite; }
+  .motif-board { animation: site-float 5.4s ease-in-out infinite reverse; }
+  .art-caption { animation: site-float 5s ease-in-out infinite; }
+  .hero-tag { animation: site-float 4.2s ease-in-out infinite; }
+
+  .btn,
+  .route-entry-btn,
+  .clear-btn,
+  .draw-btn,
+  .ar-btn,
+  .quiz-choice,
+  .learn-alt-tab,
+  .mobile-nav > summary {
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, filter .16s ease;
+  }
+  .btn:active,
+  .route-entry-btn:active,
+  .clear-btn:active,
+  .draw-btn:active,
+  .ar-btn:active,
+  .quiz-choice:active,
+  .learn-alt-tab:active,
+  .mobile-nav > summary:active {
+    transform: translateY(2px) scale(.97);
+  }
+  .series-card,
+  .route-card,
+  .learn-task,
+  .kit-item,
+  .step,
+  .clear-stop-btn {
+    transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+  }
+  .series-card:active,
+  .route-card:active,
+  .learn-task:active,
+  .clear-stop-btn:active {
+    transform: translateY(3px) scale(.985);
+  }
+  .series-card.is-tapped,
+  .route-card.is-tapped {
+    animation: site-tap .32s ease;
+  }
+  .mobile-nav[open] .mobile-nav-panel,
+  .mobile-nav[open] > nav {
+    animation: site-drop .28s ease both;
+  }
+
+  .quiz-card { animation: site-rise .5s cubic-bezier(.2,.8,.2,1) both; }
+  .quiz-card:nth-child(2) { animation-delay: .07s; }
+  .quiz-card:nth-child(3) { animation-delay: .14s; }
+  .quiz-card:nth-child(4) { animation-delay: .21s; }
+  .quiz-feedback.is-correct { animation: site-pop .42s cubic-bezier(.2,.9,.3,1.3) both; }
+  .quiz-feedback.is-wrong { animation: site-shake .42s ease both; }
+  .quiz-choice.is-correct { animation: site-pop .4s ease both; }
+  .quiz-choice.is-wrong { animation: site-shake .4s ease both; }
+  .clear-stop.is-unlocking { animation: site-unlock .7s cubic-bezier(.2,.9,.3,1.2) both; }
+  .clear-stamp:not([hidden]) { animation: site-stamp .5s cubic-bezier(.2,.9,.3,1.3) both; }
+  .clear-panel:not([hidden]) { animation: site-rise .45s ease both; }
+  .motion-fold[open] > .motion-fold-body { animation: site-drop .32s ease both; }
+}
+
+.reveal-wait { opacity: 0; transform: translateY(18px); }
+.reveal-in { animation: site-rise .6s cubic-bezier(.2,.8,.2,1) both; }
+
+@keyframes site-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes site-pop {
+  from { opacity: 0; transform: scale(.94); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes site-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes site-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes site-tap {
+  0% { transform: scale(1); }
+  40% { transform: scale(.97); }
+  100% { transform: scale(1); }
+}
+@keyframes site-drop {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes site-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  75% { transform: translateX(6px); }
+}
+@keyframes site-unlock {
+  0% { transform: scale(.96); filter: saturate(.6); }
+  55% { transform: scale(1.04); }
+  100% { transform: scale(1); filter: none; }
+}
+@keyframes site-stamp {
+  from { opacity: 0; transform: scale(1.6) rotate(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal-wait { opacity: 1; transform: none; }
+}
+
+@media (max-width: 700px) {
+  .section-head { flex-wrap: wrap; }
+  .section-illust { width: 100%; max-width: 100%; flex: 1 1 100%; }
+}

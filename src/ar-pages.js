@@ -18,6 +18,8 @@ function arHead({ title, description, extra = "" }) {
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/poster.css">
   <link rel="stylesheet" href="/css/n1-ar.css">
+  <link rel="stylesheet" href="/css/site-motion.css">
+  <script src="/js/site-motion.js" defer></script>
   ${extra}
 </head>`;
 }
@@ -82,20 +84,23 @@ function renderArPage(route) {
         <p class="route-code-badge">${escapeHtml(code)}</p>
         <p class="game-kicker">現場 AR 導覽試樣</p>
         <h1>${escapeHtml(route.title)}</h1>
-        <p class="lede ar-lede">到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。這是現場引導，不是網上答題，也不用另外下載 App。</p>
 
+        <details class="motion-fold">
+          <summary>怎樣使用</summary>
+          <div class="motion-fold-body">
         <ol class="ar-how">
-          <li><strong>出發前載入。</strong>用較穩定的網絡把本頁、程式庫、導覽卡和疊圖一次下載好，到了現場即使網絡不穩也可以開。</li>
-          <li><strong>帶上導覽卡。</strong>可列印，或在另一部裝置顯示。每一張卡對應一個參訪點；${isShenzhenRoute(route) ? "" : "標了選項一、選項二或選項三的，由學校選一，不會當成全部都去。"}</li>
-          <li><strong>到了現場再開鏡頭。</strong>瀏覽器會問你是否允許使用鏡頭。我們只用鏡頭對準導覽卡，不會拍照存檔。</li>
+          <li><strong>出發前載入</strong></li>
+          <li><strong>帶上導覽卡</strong></li>
+          <li><strong>到了現場再開鏡頭</strong></li>
         </ol>
+          </div>
+        </details>
 
         <div class="ar-actions">
           <button type="button" class="btn ar-btn" id="ar-preload">出發前載入 ${escapeHtml(code)} AR</button>
           <button type="button" class="btn ar-btn ar-btn-start" id="ar-start" disabled>請先載入，再開鏡頭</button>
           <a class="btn ghost ar-btn" href="${escapeHtml(arPath)}/cards">查看／列印導覽卡</a>
         </div>
-        <p class="ar-preload-note">載入約需數至十多 MB，視導覽卡數量而定。未載入也可以嘗試開鏡頭，但現場網絡不穩時，疊圖或程式庫可能開不到。</p>
         <div class="ar-progress" id="ar-progress" hidden>
           <div class="ar-progress-bar" aria-hidden="true"><span id="ar-progress-fill"></span></div>
           <p class="ar-progress-text" id="ar-progress-text" aria-live="polite"></p>

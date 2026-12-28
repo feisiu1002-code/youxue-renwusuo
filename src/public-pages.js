@@ -28,6 +28,8 @@ function siteHead({ title, description }) {
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/app.css">
   <link rel="stylesheet" href="/css/poster.css">
+  <link rel="stylesheet" href="/css/site-motion.css">
+  <script src="/js/site-motion.js" defer></script>
   <script src="/js/site-chrome.js" defer></script>
 </head>`;
 }
@@ -239,9 +241,10 @@ function renderLearnDirectory(route) {
     ? `<li><a href="#curriculum">與課程內容扣連的部分</a></li>`
     : "";
   return `
+        <details class="motion-fold learn-toc-fold">
+          <summary>本頁目錄</summary>
+          <div class="motion-fold-body">
         <nav class="learn-toc" aria-label="本頁目錄">
-          <p class="learn-toc-title">本頁目錄</p>
-          <p class="learn-toc-lead">先看現場要做什麼，再按參訪點跳轉。學習目標與課程扣連在頁面下段。</p>
           <ul class="learn-toc-list">
             <li><a href="#tasks">到了現場要做什麼</a></li>
             ${visitLinks.join("\n            ")}
@@ -249,7 +252,9 @@ function renderLearnDirectory(route) {
             ${curriculum}
             <li><a href="#roles">本線路角色卡</a></li>
           </ul>
-        </nav>`;
+        </nav>
+          </div>
+        </details>`;
 }
 
 function renderTechElement(text) {
@@ -381,7 +386,7 @@ function renderRouteTaskList(tasks, routeCode) {
           .join("");
         return `
         <div class="learn-alt-group" id="${escapeHtml(groupId)}" data-alt-group>
-          <p class="task-alt-banner">${escapeHtml(choiceLabel)}。下面只顯示你正在查看的一項；其他為備選，並非表示全部都會去。</p>
+          <p class="task-alt-banner">${escapeHtml(choiceLabel)}</p>
           <div class="learn-alt-tabs" role="tablist" aria-label="${escapeHtml(choiceLabel)}">${tabs}</div>
           <div class="learn-alt-panels">${panels}</div>
         </div>`;
@@ -414,16 +419,21 @@ function renderRouteEntrance(route) {
       <div class="wrap route-hero-grid">
         <div>
           ${routeMeta(route)}
-          <p class="lede">這是本線路的專屬入口。無需輸入共用隊伍代碼，即可進入本線路的任務學習區。</p>
           <div class="hero-actions">
             <a class="btn" href="${escapeHtml(route.learnPath)}">進入本線路任務學習 <span aria-hidden="true">→</span></a>
             <a class="link-plain" href="${escapeHtml(isShenzhenRoute(route) ? SERIES[SHENZHEN_SLUG].path : SERIES[TONGGEN_SLUG].path)}">返回${isShenzhenRoute(route) ? "本系列" : "同根同心"}線路目錄</a>
           </div>
         </div>
-        <aside class="route-objectives card">
-          <p class="kicker">學習目標</p>
-          ${objectivesList(route)}
-          ${renderCurriculumLinks(route.code)}
+        <aside class="route-objectives-wrap">
+          <details class="motion-fold">
+            <summary>學習目標</summary>
+            <div class="motion-fold-body">
+              <div class="route-objectives card">
+                ${objectivesList(route)}
+              </div>
+              ${renderCurriculumLinks(route.code)}
+            </div>
+          </details>
         </aside>
       </div>
     </section>
@@ -463,13 +473,16 @@ function renderRouteEntryActions(route) {
   const parts = [
     `<div class="route-entry-action">
       <a class="btn route-entry-btn" href="${gameHref}">本線路現場任務遊戲</a>
-      <p class="route-entry-hint">到了參訪點才玩，不是在網頁上作答。</p>
     </div>`,
   ];
   if (route.arPath) {
     parts.push(`<div class="route-entry-action">
       <a class="btn ghost route-entry-btn" href="${escapeHtml(route.arPath)}">現場 AR 導覽試樣</a>
-      <p class="route-entry-hint">到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</p>
+    </div>`);
+  }
+  if (route.code === "SZE") {
+    parts.push(`<div class="route-entry-action">
+      <a class="btn ghost route-entry-btn" href="${escapeHtml(route.path)}/clear">網頁互動通關遊戲</a>
     </div>`);
   }
   return `<div class="route-entry-actions">${parts.join("")}</div>`;
@@ -511,7 +524,6 @@ function renderRouteLearn(route) {
             <img src="/img/routes/header-tasks.jpg" alt="學生在參訪點觀察與記錄">
           </figure>
         </div>
-        <p class="section-copy" style="max-width:62ch;margin-bottom:22px">${Object.keys(ROUTE_FIELD_GUIDES[route.code] || {}).length ? "到了參訪點，按下面的現場引導去看、去比較，再和隊友說。以下內容根據教育局交流計劃該線路的「學習活動及學習重點」編成。若行程註明由學校選一，請用選項卡查看適用的一項；其他標為備選，並非表示全部都會去。" : "以下任務根據教育局交流計劃該線路的「學習活動及學習重點」編成。請在各參訪點觀察，並參考建議學習重點。若行程註明由學校選一，請用選項卡查看適用的一項；其他標為備選，並非表示全部都會去。"}</p>
         ${renderRouteTaskList(route.tasks, route.code)}
       </div>
     </section>
@@ -522,11 +534,15 @@ function renderRouteLearn(route) {
           <p class="section-index"><span class="index-ring">—</span> Learning aims</p>
           <p class="aside">本線路學習目標與課程扣連</p>
         </div>
-        <div class="route-objectives card">
-          <p class="kicker">學習目標</p>
-          ${objectivesList(route)}
-        </div>
-        ${renderCurriculumLinks(route.code)}
+        <details class="motion-fold">
+          <summary>學習目標</summary>
+          <div class="motion-fold-body">
+            <div class="route-objectives card">
+              ${objectivesList(route)}
+            </div>
+            ${renderCurriculumLinks(route.code)}
+          </div>
+        </details>
       </div>
     </section>
 
@@ -535,7 +551,6 @@ function renderRouteLearn(route) {
         <div class="method-banner">
           <p class="kicker">可沿用的任務式學習方法</p>
           <h2>按本行程領取角色，再用工具在現場完成發現。</h2>
-          <p class="lede" style="max-width:58ch">上方是本行程的專屬現場任務。以下角色卡按本行程的參訪點與建議學習重點編成，方便隊伍分工觀察。</p>
         </div>
         <div class="steps">
           <article class="step"><div class="step-num">01</div><h3>領取角色</h3><p>每個人都是隊上的專家</p></article>
@@ -549,7 +564,6 @@ function renderRouteLearn(route) {
         <div class="method-banner">
           <p class="kicker">可沿用的任務式學習方法</p>
           <h2>按本線路領取角色，再用工具與論壇完成發現。</h2>
-          <p class="lede" style="max-width:58ch">上方是本線路的專屬現場任務。以下角色卡按本線路的參訪點與建議學習重點編成。${oneDay ? "工具包是可沿用的學習方法" : "工具包與晚間論壇是可沿用的學習方法"}，方便隊伍分工觀察、記錄與分享。</p>
         </div>
         <div class="steps">
           <article class="step"><div class="step-num">01</div><h3>領取角色</h3><p>每個人都是隊上的專家</p></article>
@@ -575,7 +589,6 @@ function renderRouteLearn(route) {
             <img src="/img/routes/header-roles.jpg" alt="同學按角色分工觀察">
           </figure>
         </div>
-        <p class="section-copy" style="max-width:62ch;margin:0 0 8px">以下角色卡按本線路的參訪點與建議學習重點編成。${isShenzhenRoute(route) ? "分組後抽一張角色卡，按你的任務在現場觀察。" : "分組後抽一張角色卡，按你的任務在現場觀察與記錄。"}若行程註明由學校選一，角色卡會以選項方式列出，不會當成全部都去。</p>
       </div>
       <div class="wrap roles-layout">
         <div class="role-list" role="tablist" aria-label="角色卡" id="role-tabs"></div>
@@ -651,7 +664,6 @@ ${oneDay || isShenzhenRoute(route) ? "" : `    <section class="section paper-dee
       <div class="wrap">
         <p class="kicker">需要記下本隊成果時</p>
         <h2>老師可用隊伍代碼，<br>開啟本隊記錄。</h2>
-        <p class="lede" style="margin-top:16px;max-width:48ch">隊伍代碼是內部記錄機制，不是本線路的入口。學生進入本線路不必先輸入代碼。</p>
         <p style="margin-top:24px;display:flex;gap:18px;flex-wrap:wrap;align-items:center">
           <a class="btn" href="/team">隊伍任務記錄入口 <span aria-hidden="true">→</span></a>
           <a class="link-plain" href="${escapeHtml(route.path)}">返回 ${escapeHtml(route.code)} 入口</a>
@@ -751,7 +763,6 @@ function renderShenzhenSeries(routes) {
           <p class="programme-name">${escapeHtml(SHENZHEN_PROGRAMME_LINE)}</p>
           <p class="eyebrow"><span class="dot"></span> Shenzhen study tour <span style="flex:1;height:1px;background:var(--line);max-width:64px"></span></p>
           <h1>${escapeHtml(series.name)}</h1>
-          <p class="lede">這是「${escapeHtml(series.name)}」的系列頁，與同根同心內地交流計劃分開。進入行程後，可使用任務學習、現場任務遊戲和現場 AR 導覽。不必輸入共用隊伍代碼。</p>
           <div class="hero-actions">
             <a class="btn" href="#routes">查看行程 <span aria-hidden="true">→</span></a>
             <a class="link-plain" href="/">返回遊學系列 <span aria-hidden="true">←</span></a>
@@ -790,10 +801,10 @@ function renderShenzhenSeries(routes) {
         <div class="route-grid" id="route-grid">
 ${cards}
         </div>
-        ${objectives ? `<div class="route-objectives card" style="margin-top:28px">
-          <p class="kicker">學習目標</p>
-          ${objectives}
-        </div>` : ""}
+        ${objectives ? `<details class="motion-fold" style="margin-top:28px">
+          <summary>學習目標</summary>
+          <div class="motion-fold-body"><div class="route-objectives card">${objectives}</div></div>
+        </details>` : ""}
       </div>
     </section>
   </main>

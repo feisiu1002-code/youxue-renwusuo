@@ -81,15 +81,15 @@ function renderGamePage(route) {
         <p class="game-kicker">現場任務遊戲</p>
         <h1>${escapeHtml(route.title)}</h1>
         <p class="programme-name">${escapeHtml(programmeLine(route))}</p>
-        <p class="lede game-lede">這是一局現場遊戲，不是網上答題。請先在下面抽角色，再到了參訪點才按關卡去看、去比較，再和隊友說。</p>
 
         <ol class="game-how">
-          <li><strong>分組抽角色。</strong>在下面的牌桌上洗牌、收牌，再憑直覺抽一張。每人一張本線路角色卡。</li>
-          <li><strong>一點一關。</strong>每個參訪點是一關。到了現場，按自己的角色行動去做，不用在螢幕上填寫。</li>
-          <li><strong>帶上工具。</strong>使用角色卡已寫的任務線索卡、速寫板或觀察卡。如現場用得上捲尺、色卡或放大鏡，亦可帶上。</li>
-${oneDay || isShenzhenRoute(route) ? "" : `          <li><strong>晚上分享。</strong>研學論壇上，各組把白天和隊友說過的發現作短分享，不必交文字紀錄。</li>
+          <li><strong>分組抽角色</strong></li>
+          <li><strong>一點一關</strong></li>
+          <li><strong>帶上工具</strong></li>
+${oneDay || isShenzhenRoute(route) ? "" : `          <li><strong>晚上分享</strong></li>
 `}        </ol>
-        ${route.arPath ? `<p class="game-ar-entry"><a href="${escapeHtml(route.arPath)}">現場 AR 導覽試樣</a><span>到了參訪點先用；出發前先載入；對準導覽卡開鏡頭。</span></p>` : ""}
+        ${route.arPath ? `<p class="game-ar-entry"><a href="${escapeHtml(route.arPath)}">現場 AR 導覽試樣</a></p>` : ""}
+        ${route.code === "SZE" ? `<p class="game-ar-entry"><a href="${escapeHtml(route.path)}/clear">網頁互動通關遊戲</a></p>` : ""}
       </div>
     </section>
 
@@ -97,7 +97,7 @@ ${oneDay || isShenzhenRoute(route) ? "" : `          <li><strong>晚上分享。
       <div class="wrap">
         <p class="game-kicker game-draw-kicker">開局</p>
         <h2 id="draw-heading">分組抽角色</h2>
-        <p class="game-draw-lede">請先按住牌堆中心拖動洗牌，再收牌。發牌之後，憑直覺抽一張。已抽出的角色不會再出現，直到四張都抽齊。</p>
+        <p class="game-draw-lede">按住牌堆洗牌，再抽一張。</p>
 
         <div class="draw-table" id="draw-table">
           <p class="draw-hint" id="draw-hint" aria-live="polite">請按住牌堆中心，拖動洗牌。</p>
