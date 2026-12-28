@@ -1,36 +1,13 @@
 "use strict";
 
-const { mediaForTask } = require("./route-media-data");
 const {
   escapeHtml,
   siteHead,
   siteHeader,
   siteFooter,
   seriesCrumbs,
-  programmeLine,
 } = require("./public-pages");
 const { getGame } = require("./game-data");
-
-function routeTaskPhoto(route, visitPoint) {
-  const tasks = Array.isArray(route?.tasks) ? route.tasks : [];
-  const hit = tasks.find((task) => String(task.visitPoint || "") === String(visitPoint || ""));
-  if (!hit || !hit.photoSrc) return null;
-  return {
-    src: hit.photoSrc,
-    alt: hit.photoAlt || visitPoint || "",
-    credit: hit.photoCredit || "",
-  };
-}
-
-function photoFor(route, visitPoint) {
-  const fromDb = routeTaskPhoto(route, visitPoint);
-  const media = fromDb || mediaForTask(route.code, visitPoint) || {};
-  return {
-    src: String(media.src || "").trim(),
-    alt: String(media.alt || visitPoint || ""),
-    credit: String(media.credit || "").trim(),
-  };
-}
 
 function payloadJson(value) {
   return JSON.stringify(value).replace(/</g, "\\u003c");
@@ -158,69 +135,34 @@ function renderClearPage(route) {
   const game = getGame("SZE");
   if (!game) return null;
 
-  const levels = game.levels.map((level) => {
-    const photo = photoFor(route, level.visitPoint);
-    return {
-      index: level.index,
-      levelLabel: level.levelLabel,
-      visitPoint: level.visitPoint,
-      photo: photo.src,
-      alt: photo.alt,
-      credit: photo.credit,
-      questions: QUIZ[level.index] || [],
-    };
-  });
-
-  const roles = game.roles.map((role) => ({
-    key: role.key,
-    name: role.name,
-    brief: role.brief,
-    tools: role.tools,
-    art: role.art || "",
-    tone: role.tone || 1,
+  const levels = game.levels.map((level) => ({
+    index: level.index,
+    levelLabel: level.levelLabel,
+    visitPoint: level.visitPoint,
+    questions: QUIZ[level.index] || [],
   }));
 
-  const trail = levels
-    .map((level) => {
-      const locked = level.index > 1;
-      return `<li class="clear-stop${locked ? " is-locked" : " is-ready"}" data-stop="${level.index}">
-        <button type="button" class="clear-stop-btn" data-stop-btn="${level.index}" ${locked ? "disabled" : ""}>
-          <span class="clear-stop-photo">
-            <img src="${escapeHtml(level.photo)}" alt="${escapeHtml(level.alt)}">
-            <span class="clear-lock" data-lock="${level.index}" ${locked ? "" : "hidden"}>未解鎖</span>
-            <span class="clear-stamp" data-stamp="${level.index}" hidden>已過關</span>
-          </span>
-          <span class="clear-stop-copy">
-            <span class="clear-stop-no">${escapeHtml(level.levelLabel)}</span>
-            <span class="clear-stop-name">${escapeHtml(level.visitPoint)}</span>
-            <span class="clear-stop-state" data-state="${level.index}">${locked ? "未解鎖" : "待開始"}</span>
-          </span>
-        </button>
-      </li>`;
-    })
-    .join("");
+  const trail = levels.map((level) => {
+    const locked = level.index > 1;
+    return `<li class="clear-stop${locked ? " is-locked" : " is-ready is-current"}" data-stop="${level.index}">
+      <span class="clear-stop-no">${escapeHtml(level.levelLabel)}</span>
+      <span class="clear-stop-state" data-state="${level.index}">${locked ? "未解鎖" : "進行中"}</span>
+    </li>`;
+  }).join("");
 
-  const roleCards = roles
-    .map(
-      (role, index) => `<button type="button" class="clear-role" data-role-key="${escapeHtml(role.key)}" aria-pressed="false">
-        <span class="clear-role-inner">
-          <span class="clear-role-back" aria-hidden="true">
-            <span class="clear-role-back-mark">角色卡</span>
-            <span class="clear-role-back-no">${String(index + 1).padStart(2, "0")}</span>
-          </span>
-          <span class="clear-role-front">
-            <img src="${escapeHtml(role.art)}" alt="">
-            <span class="clear-role-name">${escapeHtml(role.name)}</span>
-            <span class="clear-role-brief">${escapeHtml(role.brief)}</span>
-            <span class="clear-role-tools">工具：${escapeHtml(role.tools)}</span>
-          </span>
-        </span>
-      </button>`
-    )
-    .join("");
+  const nums = ["一", "二", "三", "四", "五", "六"];
+  const first = levels[0];
+  const initialQuiz = first.questions.map((item, qi) => `<article class="quiz-card" data-quiz="${qi}">
+    <p class="quiz-no">問題${nums[qi]}</p>
+    <h3 class="quiz-question">${escapeHtml(item.q)}</h3>
+    <div class="quiz-choices" role="group" aria-label="問題${nums[qi]}的答案">
+      ${item.choices.map((choice, ci) => `<button type="button" class="quiz-choice" data-q="${qi}" data-choice="${ci}"><span class="quiz-choice-no">${String.fromCharCode(65 + ci)}</span><span>${escapeHtml(choice)}</span></button>`).join("")}
+    </div>
+    <p class="quiz-feedback" data-feedback="${qi}" aria-live="polite"></p>
+  </article>`).join("");
 
   const title = "SZE 網頁互動通關遊戲｜百利國際文化交流中心 - 遊學小任務";
-  const description = "深圳經濟與歷史文化探索之旅 (2026/27) 的網頁互動通關遊戲。先抽角色，再逐關在手機上回答選擇題並過關。";
+  const description = "深圳經濟與歷史文化探索之旅 (2026/27) 的網頁互動通關遊戲。逐關在手機上回答選擇題並過關。";
   const head = siteHead({ title, description }).replace(
     "</head>",
     '  <link rel="stylesheet" href="/css/sze-clear.css">\n</head>'
@@ -231,95 +173,32 @@ function renderClearPage(route) {
   ${siteHeader({ current: "/" })}
   ${seriesCrumbs(route, "網頁互動通關遊戲")}
   <main id="main">
-    <section class="clear-hero">
-      <div class="wrap">
-        <p class="route-kicker"><a href="${escapeHtml(route.learnPath)}">← ${escapeHtml(route.code)} 任務學習</a></p>
-        <p class="route-code-badge">${escapeHtml(route.code)}</p>
-        <p class="game-kicker">網頁互動通關遊戲</p>
-        <h1>${escapeHtml(route.title)}</h1>
-        <p class="programme-name">${escapeHtml(programmeLine(route))}</p>
-        <p class="lede clear-lede" id="clear-lede">先抽角色，再逐關答題。</p>
-      </div>
-    </section>
-
-    <section class="clear-stage wrap" id="clear-app" data-screen="start">
+    <section class="clear-stage wrap" id="clear-app" data-screen="level">
+      <h1>深圳通關問答</h1>
       <ol class="clear-trail" id="clear-trail" aria-label="三關進度">
         ${trail}
       </ol>
       <p class="clear-live" id="clear-live" aria-live="polite"></p>
 
-      <div class="clear-panel" id="screen-start" data-panel="start">
-        <p class="game-kicker">開局</p>
-        <h2>三關通關</h2>
-        <ol class="clear-how-short">
-          <li>抽角色</li>
-          <li>逐關答題</li>
-          <li>過關</li>
-        </ol>
-        <button type="button" class="clear-btn" id="clear-start">開始通關</button>
-      </div>
-
-      <div class="clear-panel" id="screen-role" data-panel="role" hidden>
-        <p class="game-kicker">抽角色</p>
-        <h2>翻開一張角色卡</h2>
-        <p class="clear-copy">洗牌，再點一張翻開。</p>
-        <div class="clear-role-toolbar">
-          <button type="button" class="clear-btn ghost" id="clear-shuffle">洗牌</button>
+      <div class="clear-panel" id="screen-level" data-panel="level">
+        <div class="clear-level-head" id="clear-level-head">
+          <h2 id="clear-level-title"><span id="clear-level-kicker">${escapeHtml(first.levelLabel)}</span> · <span id="clear-level-place">${escapeHtml(first.visitPoint)}</span></h2>
         </div>
-        <div class="clear-role-grid" id="clear-role-grid">
-          ${roleCards}
-        </div>
-        <p class="clear-role-picked" id="clear-role-picked">尚未翻開角色卡。</p>
-        <button type="button" class="clear-btn" id="clear-enter-level" disabled>進入第一關</button>
-      </div>
-
-      <div class="clear-panel" id="screen-level" data-panel="level" hidden>
-        <div class="clear-level-head">
-          <p class="game-kicker" id="clear-level-kicker">第一關</p>
-          <h2 id="clear-level-title">三趟快車博物館</h2>
-          <p class="clear-role-now" id="clear-role-now"></p>
-        </div>
-        <div class="world-stage" id="phone-world">
-          <canvas id="phone-canvas" aria-label="三維探索場景。點按地面移動角色。"></canvas>
-          <div class="world-labels" id="phone-labels" aria-hidden="true"></div>
-          <p class="world-objective" id="phone-objective">點按地面，移動角色前往本關參訪點。</p>
-          <div class="world-pad" aria-label="方向控制">
-            <button type="button" class="world-pad-btn" data-nudge="phone" data-dx="0" data-dz="-2.4" aria-label="向上移動">上</button>
-            <button type="button" class="world-pad-btn" data-nudge="phone" data-dx="-2.4" data-dz="0" aria-label="向左移動">左</button>
-            <button type="button" class="world-pad-btn" data-nudge="phone" data-dx="2.4" data-dz="0" aria-label="向右移動">右</button>
-            <button type="button" class="world-pad-btn" data-nudge="phone" data-dx="0" data-dz="2.4" aria-label="向下移動">下</button>
+        <div id="clear-questions">
+          <div class="clear-play">
+            <div class="clear-quiz" id="clear-quiz" aria-label="本關問題">${initialQuiz}</div>
           </div>
+          <p class="clear-hint" id="clear-hint">已答對 0 / ${first.questions.length}</p>
+          <button type="button" class="clear-btn" id="clear-pass" disabled>過關</button>
         </div>
-        <div class="world-actions">
-          <button type="button" class="clear-btn ghost" id="phone-walk">走向本關參訪點</button>
-        </div>
-        <figure class="world-photo">
-          <img id="clear-photo-img" src="${escapeHtml(levels[0].photo)}" alt="${escapeHtml(levels[0].alt)}">
-          <figcaption id="clear-photo-credit">${escapeHtml(levels[0].credit)}</figcaption>
-        </figure>
-        <div class="clear-play">
-          <div class="clear-quiz" id="clear-quiz" aria-label="本關問題"></div>
-        </div>
-        <p class="clear-hint" id="clear-hint">點選答案。</p>
-        <button type="button" class="clear-btn" id="clear-pass" disabled>過關</button>
-      </div>
-
-      <div class="clear-panel clear-done" id="screen-done" data-panel="done" hidden>
-        <p class="clear-done-stamp" aria-hidden="true">三關<br>已過關</p>
-        <p class="game-kicker">通關完成</p>
-        <h2>三個參訪點都已過關</h2>
-        <p class="clear-copy" id="clear-done-role"></p>
-        <ol class="clear-done-list" id="clear-done-list"></ol>
-        <div class="clear-done-actions">
+        <div class="clear-done" id="screen-done" hidden>
+          <h2>三個參訪點都已過關</h2>
           <button type="button" class="clear-btn" id="clear-again">再玩一次</button>
-          <a class="clear-btn ghost" href="${escapeHtml(route.gamePath)}">返回現場任務遊戲</a>
         </div>
       </div>
     </section>
-
   </main>
-  <script type="application/json" id="clear-data">${payloadJson({ roles, levels })}</script>
-  <script type="module" src="/js/sze-clear-3d.js"></script>
+  <script type="application/json" id="clear-data">${payloadJson({ levels })}</script>
   <script src="/js/sze-clear.js" defer></script>
   ${siteFooter()}`;
 }
